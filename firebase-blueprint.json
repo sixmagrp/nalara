@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID"
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name"
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "When the user profile was created"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Tracks the user's progress on practice questions",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID"
+        },
+        "topic": {
+          "type": "string",
+          "description": "The topic of the question"
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "The difficulty level"
+        },
+        "correctAnswers": {
+          "type": "number",
+          "description": "Number of correct answers"
+        },
+        "totalAttempts": {
+          "type": "number",
+          "description": "Total number of attempts"
+        },
+        "updatedAt": {
+          "type": "timestamp",
+          "description": "When the progress was last updated"
+        }
+      },
+      "required": ["uid", "topic", "difficulty", "correctAnswers", "totalAttempts", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Stores user profiles"
+    },
+    "/progress/{progressId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Stores user progress on different topics and difficulties"
+    }
+  }
+}

@@ -3,10 +3,14 @@
 import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { BrainCircuit, ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut } from "lucide-react";
 import Link from "next/link";
 import Papa from "papaparse";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/components/AuthProvider";
+import { db } from "@/lib/firebase";
+import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { handleFirestoreError, OperationType } from "@/lib/firestore-utils";
 
 const MODULES = [
   "Foundational Algebra",
@@ -37,6 +41,7 @@ interface Question {
 }
 
 export default function PracticePage() {
+  const { user, signInWithGoogle, logout } = useAuth();
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const [isTopicModalOpen, setIsTopicModalOpen] = useState(false);
@@ -82,15 +87,46 @@ export default function PracticePage() {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (selectedAnswer) {
       setShowFeedback(true);
+      
+      if (user && currentQuestion) {
+        try {
+          const isCorrect = selectedAnswer === currentQuestion.correct;
+          const progressId = `${user.uid}_${currentQuestion.topic}_${currentQuestion.difficulty}`.replace(/\s+/g, '_');
+          const progressRef = doc(db, 'progress', progressId);
+          
+          const progressSnap = await getDoc(progressRef);
+          
+          if (progressSnap.exists()) {
+            const data = progressSnap.data();
+            await setDoc(progressRef, {
+              uid: user.uid,
+              topic: currentQuestion.topic,
+              difficulty: currentQuestion.difficulty,
+              correctAnswers: data.correctAnswers + (isCorrect ? 1 : 0),
+              totalAttempts: data.totalAttempts + 1,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          } else {
+            await setDoc(progressRef, {
+              uid: user.uid,
+              topic: currentQuestion.topic,
+              difficulty: currentQuestion.difficulty,
+              correctAnswers: isCorrect ? 1 : 0,
+              totalAttempts: 1,
+              updatedAt: serverTimestamp()
+            });
+          }
+        } catch (error) {
+          handleFirestoreError(error, OperationType.WRITE, 'progress');
+        }
+      }
     }
   };
 
   const handleNextQuestion = () => {
-    // Since we only have 1 question per topic/difficulty, we just reset the state to simulate a new question
-    // and trigger the animation.
     setSelectedAnswer(null);
     setShowFeedback(false);
     setAnimationKey(prev => prev + 1);
@@ -98,6 +134,22 @@ export default function PracticePage() {
 
   return (
     <div className="space-y-8 relative">
+      {/* Auth Header */}
+      <div className="flex justify-end items-center mb-4">
+        {user ? (
+          <div className="flex items-center gap-4">
+            <span className="text-sm font-medium text-slate-600">Hi, {user.displayName || user.email}</span>
+            <Button variant="outline" size="sm" onClick={logout} className="flex items-center gap-2">
+              <LogOut className="w-4 h-4" /> Sign Out
+            </Button>
+          </div>
+        ) : (
+          <Button variant="primary" size="sm" onClick={signInWithGoogle} className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700">
+            <LogIn className="w-4 h-4" /> Sign In to Save Progress
+          </Button>
+        )}
+      </div>
+
       {/* Setup */}
       <section>
         <span className="text-indigo-600 font-semibold tracking-widest text-xs uppercase mb-2 block">
