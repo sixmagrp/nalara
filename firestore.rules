@@ -55,7 +55,7 @@ service cloud.firestore {
     // ===============================================================
     function isValidUserProfile() {
       return hasRequiredFields(['uid', 'email', 'createdAt']) &&
-             hasOnlyAllowedFields(['uid', 'email', 'displayName', 'createdAt', 'thinkMode', 'difficultyDefault', 'interests', 'pushNotifications', 'emailDigest', 'showcasedRewards', 'badges', 'scholarLevel']) &&
+             hasOnlyAllowedFields(['uid', 'email', 'displayName', 'createdAt', 'thinkMode', 'difficultyDefault', 'interests', 'pushNotifications', 'emailDigest', 'showcasedRewards', 'badges', 'scholarLevel', 'mastery', 'learningPathProgress', 'streakCount', 'lastActivityDate', 'dailyQuestionsDone', 'totalQuestionsDone', 'totalCorrect', 'accuracy', 'domainProficiency']) &&
              request.resource.data.uid is string &&
              request.resource.data.email is string &&
              (!('displayName' in request.resource.data) || request.resource.data.displayName is string) &&
@@ -67,7 +67,16 @@ service cloud.firestore {
              (!('emailDigest' in request.resource.data) || request.resource.data.emailDigest is bool) &&
              (!('showcasedRewards' in request.resource.data) || request.resource.data.showcasedRewards is list) &&
              (!('badges' in request.resource.data) || request.resource.data.badges is list) &&
-             (!('scholarLevel' in request.resource.data) || request.resource.data.scholarLevel is string);
+             (!('scholarLevel' in request.resource.data) || request.resource.data.scholarLevel is string) &&
+             (!('mastery' in request.resource.data) || request.resource.data.mastery is number) &&
+             (!('learningPathProgress' in request.resource.data) || request.resource.data.learningPathProgress is number) &&
+             (!('streakCount' in request.resource.data) || request.resource.data.streakCount is number) &&
+             (!('lastActivityDate' in request.resource.data) || request.resource.data.lastActivityDate is timestamp) &&
+             (!('dailyQuestionsDone' in request.resource.data) || request.resource.data.dailyQuestionsDone is number) &&
+             (!('totalQuestionsDone' in request.resource.data) || request.resource.data.totalQuestionsDone is number) &&
+             (!('totalCorrect' in request.resource.data) || request.resource.data.totalCorrect is number) &&
+             (!('accuracy' in request.resource.data) || request.resource.data.accuracy is number) &&
+             (!('domainProficiency' in request.resource.data) || request.resource.data.domainProficiency is map);
     }
 
     function isValidUserProgress() {

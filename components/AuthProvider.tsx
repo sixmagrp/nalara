@@ -47,7 +47,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               uid: currentUser.uid,
               email: currentUser.email,
               displayName: currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
-              createdAt: serverTimestamp()
+              createdAt: serverTimestamp(),
+              mastery: 0,
+              learningPathProgress: 0,
+              streakCount: 0,
+              lastActivityDate: serverTimestamp(),
+              dailyQuestionsDone: 0,
+              totalQuestionsDone: 0,
+              accuracy: 0,
+              domainProficiency: {}
             });
           }
         } catch (error) {

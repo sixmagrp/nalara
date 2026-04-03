@@ -6,30 +6,45 @@ import { TriangleAlert, Plus, Flame, Award, X, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
+import { doc, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
-const FULL_REPORT_MODULES = [
-  { name: "Foundational Algebra", progress: 66, status: "In Progress", href: "/learn" },
-  { name: "Trigonometric Functions", progress: 40, status: "In Progress", href: "/learn" },
-  { name: "Differential Calculus", progress: 0, status: "Current Focus", href: "/learn/calculus" },
-  { name: "Integral Calculus", progress: 0, status: "Locked", href: "/learn" },
-  { name: "Euclidean Geometry", progress: 100, status: "Mastered", href: "/learn" },
-  { name: "Matrix Algebra", progress: 20, status: "In Progress", href: "/learn" },
-  { name: "Probability Theory", progress: 0, status: "Locked", href: "/learn" },
-  { name: "Descriptive Statistics", progress: 0, status: "New", href: "/learn" },
-  { name: "Discrete Mathematics", progress: 0, status: "Locked", href: "/learn" },
-  { name: "Number Theory", progress: 0, status: "Locked", href: "/learn" },
+const MODULES_LIST = [
+  "Foundational Algebra",
+  "Trigonometric Functions",
+  "Differential Calculus",
+  "Integral Calculus",
+  "Euclidean Geometry",
+  "Matrix Algebra",
+  "Probability Theory",
+  "Descriptive Statistics",
+  "Discrete Mathematics",
+  "Number Theory"
 ];
 
 export default function MasteryPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [isFullReportOpen, setIsFullReportOpen] = useState(false);
+  const [userProfile, setUserProfile] = useState<any>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/auth");
     }
   }, [user, authLoading, router]);
+
+  useEffect(() => {
+    if (user) {
+      const userRef = doc(db, 'users', user.uid);
+      const unsubscribe = onSnapshot(userRef, (doc) => {
+        if (doc.exists()) {
+          setUserProfile(doc.data());
+        }
+      });
+      return () => unsubscribe();
+    }
+  }, [user]);
 
   if (authLoading || !user) {
     return (
@@ -41,6 +56,35 @@ export default function MasteryPage() {
   }
 
   const displayName = user.displayName || user.email?.split('@')[0] || "Scholar";
+  const masteryLevel = Math.floor((userProfile?.mastery || 0) / 10) + 1;
+  const accuracy = Math.round(userProfile?.accuracy || 0);
+  const streak = userProfile?.streakCount || 0;
+  const domainProficiency = userProfile?.domainProficiency || {};
+
+  const displayProficiencies = [
+    { name: "Algebra", key: "Foundational Algebra" },
+    { name: "Geometry", key: "Euclidean Geometry" },
+    { name: "Calculus", key: "Differential Calculus" },
+    { name: "Statistics", key: "Descriptive Statistics" },
+  ].map(p => {
+    const score = Math.round(domainProficiency[p.key] || 0);
+    return {
+      name: p.name,
+      score: score === 100 ? "Mastered" : `${score}%`,
+      val: score,
+      color: score === 100 ? "bg-gradient-to-r from-indigo-600 to-purple-600" : "bg-indigo-600",
+      textClass: score === 100 ? "text-indigo-600" : "text-slate-900"
+    };
+  });
+
+  const fullReportModules = MODULES_LIST.map(name => {
+    const progress = Math.round(domainProficiency[name] || 0);
+    let status = "New";
+    if (progress === 100) status = "Mastered";
+    else if (progress > 0) status = "In Progress";
+    
+    return { name, progress, status, href: "/learn" };
+  });
 
   return (
     <div className="space-y-10 pb-10 relative">
@@ -51,11 +95,12 @@ export default function MasteryPage() {
             {displayName}&apos;s Academic Status
           </span>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
-            Mastery Level 12
+            Mastery Level {masteryLevel}
           </h2>
           <p className="text-slate-600 text-lg leading-relaxed mt-2 max-w-md">
-            You&apos;re in the top 5% of Calculus students this week. Keep the
-            momentum.
+            {userProfile?.mastery > 80 
+              ? "You're in the top 5% of students this week. Keep the momentum."
+              : "Keep practicing to increase your mastery level and unlock new challenges."}
           </p>
         </div>
       </section>
@@ -65,17 +110,17 @@ export default function MasteryPage() {
         <div className="flex justify-between items-end mb-8">
           <div>
             <h3 className="text-lg font-bold text-slate-900">Accuracy Trend</h3>
-            <p className="text-sm text-slate-500">Last 7 days</p>
+            <p className="text-sm text-slate-500">Overall Performance</p>
           </div>
           <div className="text-right">
-            <span className="text-3xl font-black text-indigo-600">88%</span>
-            <p className="text-xs font-bold text-indigo-400">+4.2% avg</p>
+            <span className="text-3xl font-black text-indigo-600">{accuracy}%</span>
+            <p className="text-xs font-bold text-indigo-400">Current Accuracy</p>
           </div>
         </div>
 
-        {/* Mock Chart */}
+        {/* Mock Chart - Still mock for now as we don't have historical accuracy data in schema yet */}
         <div className="relative h-32 flex items-end justify-between gap-2">
-          {[60, 45, 75, 65, 94, 80, 85].map((val, i) => (
+          {[60, 45, 75, 65, accuracy, Math.max(0, accuracy - 5), Math.min(100, accuracy + 2)].map((val, i) => (
             <div
               key={i}
               className={`w-full rounded-t-lg relative group transition-all cursor-pointer ${i === 4 ? "bg-indigo-600 shadow-lg" : "bg-indigo-100 hover:bg-indigo-200"}`}
@@ -111,23 +156,7 @@ export default function MasteryPage() {
           </span>
         </div>
         <Card className="p-8 space-y-8 bg-slate-50 border-none">
-          {[
-            { name: "Algebra", score: "92%", val: 92, color: "bg-indigo-600" },
-            { name: "Geometry", score: "74%", val: 74, color: "bg-indigo-600" },
-            {
-              name: "Calculus",
-              score: "Mastered",
-              val: 100,
-              color: "bg-gradient-to-r from-indigo-600 to-purple-600",
-              textClass: "text-indigo-600",
-            },
-            {
-              name: "Statistics",
-              score: "61%",
-              val: 61,
-              color: "bg-indigo-600",
-            },
-          ].map((topic) => (
+          {displayProficiencies.map((topic) => (
             <Link href="/learn" key={topic.name} className="block space-y-3 group cursor-pointer active:scale-[0.99] transition-transform">
               <div className="flex justify-between items-center">
                 <span
@@ -202,16 +231,16 @@ export default function MasteryPage() {
         <div className="flex overflow-x-auto pb-4 gap-6 no-scrollbar">
           <Card className="flex-shrink-0 w-64 p-6 flex flex-col items-center text-center border-slate-100">
             <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mb-4">
-              <Flame className="w-8 h-8 text-indigo-600 fill-indigo-600" />
+              <Flame className={`w-8 h-8 ${streak > 0 ? 'text-indigo-600 fill-indigo-600' : 'text-slate-300'}`} />
             </div>
             <h4 className="font-bold text-lg text-slate-900">
               Thinking Streak
             </h4>
             <p className="text-xs text-slate-500 mt-1">
-              12 days of consistent practice
+              {streak} days of consistent practice
             </p>
-            <div className="mt-4 px-4 py-1 bg-indigo-600 text-white text-[10px] font-bold rounded-full uppercase tracking-widest">
-              Ongoing
+            <div className={`mt-4 px-4 py-1 text-white text-[10px] font-bold rounded-full uppercase tracking-widest ${streak > 0 ? 'bg-indigo-600' : 'bg-slate-400'}`}>
+              {streak > 0 ? 'Ongoing' : 'Inactive'}
             </div>
           </Card>
 
@@ -223,10 +252,10 @@ export default function MasteryPage() {
               Concept Mastery
             </h4>
             <p className="text-xs text-slate-500 mt-1">
-              First 5 calculus topics mastered
+              Reach 100% in any topic
             </p>
             <div className="mt-4 px-4 py-1 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-full uppercase tracking-widest">
-              Locked
+              {Object.values(domainProficiency).some(v => (v as number) >= 100) ? 'Unlocked' : 'Locked'}
             </div>
           </Card>
         </div>
@@ -246,7 +275,7 @@ export default function MasteryPage() {
               </button>
             </div>
             <div className="p-8 overflow-y-auto space-y-4 no-scrollbar">
-              {FULL_REPORT_MODULES.map(mod => (
+              {fullReportModules.map(mod => (
                 <Link href={mod.href} key={mod.name} className="block bg-slate-50 p-5 rounded-2xl hover:shadow-md transition-all active:scale-[0.98] group">
                   <div className="flex justify-between items-center mb-3">
                     <span className="font-bold text-[#131b2e] group-hover:text-[#2a14b4] transition-colors">{mod.name}</span>

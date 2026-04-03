@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut, Loader2 } from "lucide-react";
 import Link from "next/link";
 import Papa from "papaparse";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/components/AuthProvider";
 import { db } from "@/lib/firebase";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
@@ -92,9 +92,14 @@ export default function PracticePage() {
           const isCorrect = selectedAnswer === currentQuestion.correct;
           const progressId = `${user.uid}_${currentQuestion.topic}_${currentQuestion.difficulty}`.replace(/\s+/g, '_');
           const progressRef = doc(db, 'progress', progressId);
+          const userRef = doc(db, 'users', user.uid);
           
-          const progressSnap = await getDoc(progressRef);
+          const [progressSnap, userSnap] = await Promise.all([
+            getDoc(progressRef),
+            getDoc(userRef)
+          ]);
           
+          // Update Topic Progress
           if (progressSnap.exists()) {
             const data = progressSnap.data();
             await setDoc(progressRef, {
@@ -115,8 +120,65 @@ export default function PracticePage() {
               updatedAt: serverTimestamp()
             });
           }
+
+          // Update User Profile Metrics
+          if (userSnap.exists()) {
+            const userData = userSnap.data();
+            const now = new Date();
+            const lastActivity = userData.lastActivityDate?.toDate() || new Date(0);
+            
+            const isSameDay = now.toDateString() === lastActivity.toDateString();
+            const isYesterday = new Date(now.getTime() - 86400000).toDateString() === lastActivity.toDateString();
+            
+            let newDailyQuestions = isSameDay ? (userData.dailyQuestionsDone || 0) + 1 : 1;
+            let newStreak = userData.streakCount || 0;
+            
+            // Streak logic: if they reach 10 questions today
+            if (newDailyQuestions === 10) {
+              if (isYesterday || (newStreak === 0)) {
+                newStreak += 1;
+              } else if (!isSameDay && !isYesterday) {
+                newStreak = 1;
+              }
+            } else if (!isSameDay && !isYesterday && newDailyQuestions < 10) {
+              // If they missed a day and haven't reached 10 today yet, streak might be at risk or reset
+              // But we only reset if they finish the day without 10. 
+              // For simplicity, let's say streak resets if they haven't been active.
+              // Actually, most apps reset streak at the start of a new day if previous day was missed.
+              if (!isYesterday && !isSameDay) {
+                newStreak = 0;
+              }
+            }
+
+            const totalDone = (userData.totalQuestionsDone || 0) + 1;
+            const totalCorrect = (userData.totalCorrect || 0) + (isCorrect ? 1 : 0); // Need to add totalCorrect to schema if we want accurate overall accuracy
+            const newAccuracy = (totalCorrect / totalDone) * 100;
+
+            // Update domain proficiency
+            const domainProficiency = userData.domainProficiency || {};
+            const currentProficiency = domainProficiency[currentQuestion.topic] || 0;
+            // Simple proficiency logic: +1 for correct, -0.5 for incorrect, min 0, max 100
+            const newProficiency = Math.min(100, Math.max(0, currentProficiency + (isCorrect ? 2 : -1)));
+            domainProficiency[currentQuestion.topic] = newProficiency;
+
+            // Mastery is average of proficiencies
+            const proficiencies = Object.values(domainProficiency) as number[];
+            const newMastery = proficiencies.reduce((a, b) => a + b, 0) / (proficiencies.length || 1);
+
+            await setDoc(userRef, {
+              totalQuestionsDone: totalDone,
+              totalCorrect: totalCorrect,
+              dailyQuestionsDone: newDailyQuestions,
+              streakCount: newStreak,
+              lastActivityDate: serverTimestamp(),
+              accuracy: newAccuracy,
+              domainProficiency: domainProficiency,
+              mastery: newMastery,
+              learningPathProgress: Math.min(100, (totalDone / 500) * 100) // Example: 500 questions to finish path
+            }, { merge: true });
+          }
         } catch (error) {
-          handleFirestoreError(error, OperationType.WRITE, 'progress');
+          handleFirestoreError(error, OperationType.WRITE, 'progress/user');
         }
       }
     }

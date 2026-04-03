@@ -19,11 +19,14 @@ import {
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
+import { doc, getDoc, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [selectedWeakTopic, setSelectedWeakTopic] = useState<{title: string, mastery: string, desc: string} | null>(null);
+  const [userProfile, setUserProfile] = useState<any>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -31,11 +34,29 @@ export default function DashboardPage() {
     }
   }, [user, authLoading, router]);
 
+  useEffect(() => {
+    if (user) {
+      const userRef = doc(db, 'users', user.uid);
+      const unsubscribe = onSnapshot(userRef, (doc) => {
+        if (doc.exists()) {
+          setUserProfile(doc.data());
+        }
+      });
+      return () => unsubscribe();
+    }
+  }, [user]);
+
   if (authLoading || !user) {
     return null; // or a loading spinner
   }
 
   const displayName = user.displayName || user.email?.split('@')[0] || "Scholar";
+  
+  const totalQuestions = userProfile?.totalQuestionsDone || 0;
+  const accuracy = Math.round(userProfile?.accuracy || 0);
+  const streak = userProfile?.streakCount || 0;
+  const dailyDone = userProfile?.dailyQuestionsDone || 0;
+  const dailyTarget = 10;
 
   return (
     <div className="space-y-8 relative">
@@ -55,7 +76,7 @@ export default function DashboardPage() {
             <span className="text-sm font-semibold text-slate-500 block mb-1">
               Total Questions
             </span>
-            <span className="text-4xl font-black text-indigo-600">1,284</span>
+            <span className="text-4xl font-black text-indigo-600">{totalQuestions.toLocaleString()}</span>
           </div>
           <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center">
             <BookOpen className="w-8 h-8 text-indigo-600" />
@@ -67,7 +88,7 @@ export default function DashboardPage() {
             Accuracy
           </span>
           <div className="mt-4 flex items-baseline gap-1">
-            <span className="text-3xl font-black text-slate-900">88</span>
+            <span className="text-3xl font-black text-slate-900">{accuracy}</span>
             <span className="text-lg font-bold text-slate-500">%</span>
           </div>
         </Card>
@@ -77,8 +98,8 @@ export default function DashboardPage() {
             Current Streak
           </span>
           <div className="mt-4 flex items-center gap-2">
-            <span className="text-3xl font-black text-slate-900">12</span>
-            <Flame className="w-8 h-8 text-orange-500 fill-orange-500" />
+            <span className="text-3xl font-black text-slate-900">{streak}</span>
+            <Flame className={`w-8 h-8 ${streak > 0 ? 'text-orange-500 fill-orange-500' : 'text-slate-300'}`} />
           </div>
         </Card>
       </section>
@@ -90,18 +111,21 @@ export default function DashboardPage() {
             Daily Target
           </h2>
           <span className="text-sm font-bold text-indigo-600 px-3 py-1 bg-indigo-100 rounded-full">
-            3 / 5 solved
+            {Math.min(dailyDone, dailyTarget)} / {dailyTarget} solved
           </span>
         </div>
         <div className="flex gap-2">
-          <div className="h-3 flex-1 bg-indigo-600 rounded-full"></div>
-          <div className="h-3 flex-1 bg-indigo-600 rounded-full"></div>
-          <div className="h-3 flex-1 bg-indigo-600 rounded-full"></div>
-          <div className="h-3 flex-1 bg-indigo-100 rounded-full"></div>
-          <div className="h-3 flex-1 bg-indigo-100 rounded-full"></div>
+          {Array.from({ length: dailyTarget }).map((_, i) => (
+            <div 
+              key={i} 
+              className={`h-3 flex-1 rounded-full ${i < dailyDone ? 'bg-indigo-600' : 'bg-indigo-100'}`}
+            ></div>
+          ))}
         </div>
         <p className="mt-4 text-sm font-medium text-slate-500">
-          Finish 2 more to keep your streak alive!
+          {dailyDone >= dailyTarget 
+            ? "Daily target achieved! You're a math master!" 
+            : `Finish ${dailyTarget - dailyDone} more to keep your streak alive!`}
         </p>
       </Card>
 

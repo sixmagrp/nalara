@@ -55,6 +55,42 @@
         "scholarLevel": {
           "type": "string",
           "description": "User's scholar level"
+        },
+        "mastery": {
+          "type": "number",
+          "description": "Overall mastery score"
+        },
+        "learningPathProgress": {
+          "type": "number",
+          "description": "Progress in the learning path (0-100)"
+        },
+        "streakCount": {
+          "type": "number",
+          "description": "Current daily streak"
+        },
+        "lastActivityDate": {
+          "type": "timestamp",
+          "description": "Last date the user was active"
+        },
+        "dailyQuestionsDone": {
+          "type": "number",
+          "description": "Number of questions done today"
+        },
+        "totalQuestionsDone": {
+          "type": "number",
+          "description": "Total number of questions completed"
+        },
+        "totalCorrect": {
+          "type": "number",
+          "description": "Total number of correct answers"
+        },
+        "accuracy": {
+          "type": "number",
+          "description": "Overall accuracy percentage"
+        },
+        "domainProficiency": {
+          "type": "object",
+          "description": "Proficiency levels for different domains"
         }
       },
       "required": ["uid", "email", "createdAt"]

@@ -30,6 +30,7 @@ interface UserProfileData {
   showcasedRewards: string[];
   scholarLevel: string;
   badges: string[];
+  streakCount: number;
 }
 
 const DEFAULT_PROFILE: UserProfileData = {
@@ -40,7 +41,8 @@ const DEFAULT_PROFILE: UserProfileData = {
   emailDigest: false,
   showcasedRewards: ["Top 5% Thinker", "7-Day Streak"],
   scholarLevel: "Novice",
-  badges: ["Top 5% Thinker", "7-Day Streak", "First Derivation", "Logic Master"]
+  badges: ["Top 5% Thinker", "7-Day Streak", "First Derivation", "Logic Master"],
+  streakCount: 0
 };
 
 export default function ProfilePage() {
@@ -74,6 +76,7 @@ export default function ProfilePage() {
             showcasedRewards: data.showcasedRewards ?? DEFAULT_PROFILE.showcasedRewards,
             scholarLevel: data.scholarLevel ?? DEFAULT_PROFILE.scholarLevel,
             badges: data.badges ?? DEFAULT_PROFILE.badges,
+            streakCount: data.streakCount ?? 0,
           });
         }
       } catch (error) {
@@ -211,8 +214,8 @@ export default function ProfilePage() {
           </h3>
           <div className="grid grid-cols-2 gap-4 mb-6">
             <div className="bg-slate-50 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
-              <Flame className="w-6 h-6 text-orange-700 fill-orange-700 mb-2" />
-              <span className="text-2xl font-black text-slate-900">42</span>
+              <Flame className={`w-6 h-6 ${profileData.streakCount > 0 ? 'text-orange-700 fill-orange-700' : 'text-slate-300'} mb-2`} />
+              <span className="text-2xl font-black text-slate-900">{profileData.streakCount}</span>
               <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">Day Streak</span>
             </div>
             <div className="bg-slate-50 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
