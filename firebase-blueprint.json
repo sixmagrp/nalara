@@ -91,6 +91,19 @@
         "domainProficiency": {
           "type": "object",
           "description": "Proficiency levels for different domains"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "user", "scholar"],
+          "description": "The user's role for access control"
+        },
+        "completedLessons": {
+          "type": "object",
+          "description": "Map of moduleId to array of completed lesson IDs",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "integer" }
+          }
         }
       },
       "required": ["uid", "email", "createdAt"]

@@ -37,6 +37,11 @@ service cloud.firestore {
     function isDocOwner() {
       return isAuthenticated() && request.auth.uid == resource.data.uid;
     }
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "falisaku79@gmail.com" && request.auth.token.email_verified == true));
+    }
     function uidUnchanged() {
       return !('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid;
     }
@@ -53,13 +58,22 @@ service cloud.firestore {
     // ===============================================================
     // Domain Validators
     // ===============================================================
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
     function isValidUserProfile() {
       return hasRequiredFields(['uid', 'email', 'createdAt']) &&
-             hasOnlyAllowedFields(['uid', 'email', 'displayName', 'createdAt', 'thinkMode', 'difficultyDefault', 'interests', 'pushNotifications', 'emailDigest', 'showcasedRewards', 'badges', 'scholarLevel', 'mastery', 'learningPathProgress', 'streakCount', 'lastActivityDate', 'dailyQuestionsDone', 'totalQuestionsDone', 'totalCorrect', 'accuracy', 'domainProficiency']) &&
+             hasOnlyAllowedFields(['uid', 'email', 'displayName', 'createdAt', 'thinkMode', 'difficultyDefault', 'interests', 'pushNotifications', 'emailDigest', 'showcasedRewards', 'badges', 'scholarLevel', 'mastery', 'learningPathProgress', 'streakCount', 'lastActivityDate', 'dailyQuestionsDone', 'totalQuestionsDone', 'totalCorrect', 'accuracy', 'domainProficiency', 'role', 'completedLessons']) &&
              request.resource.data.uid is string &&
+             request.resource.data.uid.size() > 0 &&
              request.resource.data.email is string &&
-             (!('displayName' in request.resource.data) || request.resource.data.displayName is string) &&
+             request.resource.data.email.size() > 0 &&
+             (!('displayName' in request.resource.data) || (request.resource.data.displayName is string && request.resource.data.displayName.size() < 100)) &&
              request.resource.data.createdAt is timestamp &&
+             (!('role' in request.resource.data) || request.resource.data.role in ['admin', 'user', 'scholar']) &&
+             (!('completedLessons' in request.resource.data) || request.resource.data.completedLessons is map) &&
              (!('thinkMode' in request.resource.data) || request.resource.data.thinkMode is bool) &&
              (!('difficultyDefault' in request.resource.data) || request.resource.data.difficultyDefault is string) &&
              (!('interests' in request.resource.data) || request.resource.data.interests is list) &&
@@ -96,10 +110,10 @@ service cloud.firestore {
     // Rules
     // ===============================================================
     match /users/{userId} {
-      allow read: if isOwner(userId);
-      allow create: if isOwner(userId) && isValidUserProfile() && uidUnchanged();
-      allow update: if isOwner(userId) && isValidUserProfile() && uidNotModified() && request.resource.data.createdAt == resource.data.createdAt;
-      allow delete: if false; // Do not allow user deletion from client
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAuthenticated() && isValidUserProfile() && uidUnchanged() && ((isOwner(userId) && request.resource.data.role == 'scholar') || isAdmin());
+      allow update: if isAuthenticated() && isValidUserProfile() && uidNotModified() && request.resource.data.createdAt == resource.data.createdAt && ((isOwner(userId) && request.resource.data.role == resource.data.role) || isAdmin());
+      allow delete: if isAdmin();
     }
 
     match /progress/{progressId} {

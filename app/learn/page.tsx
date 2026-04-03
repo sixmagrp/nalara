@@ -6,68 +6,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { useEffect, useState } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-
-interface ModuleData {
-  id: string;
-  title: string;
-  description: string;
-  icon: any;
-  totalLessons: number;
-  domainKey: string;
-  color?: string;
-}
-
-const MODULES: ModuleData[] = [
-  {
-    id: "01",
-    title: "Foundational Algebra",
-    description: "The bedrock of mathematical reasoning and symbolic logic.",
-    icon: Sigma,
-    totalLessons: 12,
-    domainKey: "Algebra"
-  },
-  {
-    id: "02",
-    title: "Trigonometric Functions",
-    description: "Exploring periodic relationships and circular motion.",
-    icon: Triangle,
-    totalLessons: 10,
-    domainKey: "Trigonometry"
-  },
-  {
-    id: "03",
-    title: "Differential Calculus",
-    description: "Mastering the language of change and rates of flow.",
-    icon: TrendingUp,
-    totalLessons: 15,
-    domainKey: "Calculus",
-    color: "red"
-  },
-  {
-    id: "04",
-    title: "Integral Calculus",
-    description: "The accumulation of quantities and finding areas under curves.",
-    icon: GitMerge,
-    totalLessons: 10,
-    domainKey: "Calculus"
-  },
-  {
-    id: "05",
-    title: "Euclidean Geometry",
-    description: "The logical structure of space, points, and planes.",
-    icon: Shapes,
-    totalLessons: 12,
-    domainKey: "Geometry"
-  },
-  {
-    id: "06",
-    title: "Matrix Algebra",
-    description: "Linear transformations and multidimensional systems.",
-    icon: Grid3X3,
-    totalLessons: 15,
-    domainKey: "Algebra"
-  }
-];
+import { MODULES, ModuleData } from '@/lib/modules';
 
 export default function LearnPage() {
   const { user } = useAuth();
@@ -88,7 +27,7 @@ export default function LearnPage() {
   return (
     <div className="min-h-screen bg-[#faf8ff] pb-24 font-sans">
       {/* Header */}
-      <header className="sticky top-0 bg-[#faf8ff]/90 backdrop-blur-md z-50 px-6 py-4 flex items-center justify-between max-w-md mx-auto">
+      <header className="sticky top-0 bg-[#faf8ff]/90 backdrop-blur-md z-50 px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
         <Link href="/dashboard" className="p-2 -ml-2 text-[#131b2e] hover:bg-[#f2f3ff] rounded-full transition-colors active:scale-90 group">
           <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
         </Link>
@@ -96,18 +35,18 @@ export default function LearnPage() {
         <div className="w-8 h-8" /> {/* Spacer */}
       </header>
 
-      <main className="px-6 max-w-md mx-auto pt-2 space-y-8">
-        <div className="mb-10">
-          <h1 className="text-[3.5rem] font-black tracking-tighter text-[#131b2e] mb-4 leading-[1.1]">
+      <main className="px-6 max-w-6xl mx-auto pt-2 pb-12">
+        <div className="mb-10 max-w-2xl">
+          <h1 className="text-[3.5rem] md:text-[4.5rem] font-black tracking-tighter text-[#131b2e] mb-4 leading-[1.1]">
             Learning<br />Path
           </h1>
-          <p className="text-[#464554] text-lg leading-relaxed">
+          <p className="text-[#464554] text-lg md:text-xl leading-relaxed">
             Welcome to your intellectual sanctuary. Progress through these modules to achieve mathematical mastery.
           </p>
         </div>
 
-        <div className="space-y-6">
-          {MODULES.map((module) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {MODULES.map((module: ModuleData) => {
             const proficiency = domainProficiency[module.domainKey] || 0;
             const completedLessons = Math.floor((proficiency / 100) * module.totalLessons);
             const Icon = module.icon;
@@ -130,16 +69,16 @@ export default function LearnPage() {
                       <span>{proficiency}%</span>
                     </div>
                     <div className="flex gap-1.5">
-                      {[...Array(4)].map((_, i) => (
+                      {[...Array(module.totalLessons)].map((_, i) => (
                         <div 
                           key={i} 
-                          className={`h-1.5 flex-1 rounded-full ${i < (proficiency / 25) ? 'bg-white' : 'bg-white/30'}`}
+                          className={`h-1.5 flex-1 rounded-full ${i < completedLessons ? 'bg-white' : 'bg-white/30'}`}
                         ></div>
                       ))}
                     </div>
                   </div>
                   
-                  <Link href="/learn/calculus" className="block w-full bg-white text-red-700 text-center font-bold py-4 rounded-full hover:bg-red-50 transition-colors active:scale-[0.98]">
+                  <Link href={`/learn/${module.id}`} className="block w-full bg-white text-red-700 text-center font-bold py-4 rounded-full hover:bg-red-50 transition-colors active:scale-[0.98]">
                     Start Learning
                   </Link>
                 </div>
@@ -162,14 +101,14 @@ export default function LearnPage() {
                   <span className="text-[#2a14b4]">{proficiency}%</span>
                 </div>
                 <div className="flex gap-1.5 mb-8">
-                  {[...Array(3)].map((_, i) => (
+                  {[...Array(module.totalLessons)].map((_, i) => (
                     <div 
                       key={i} 
-                      className={`h-1.5 flex-1 rounded-full ${i < (proficiency / 33.4) ? 'bg-[#2a14b4]' : 'bg-[#e0e4ff]'}`}
+                      className={`h-1.5 flex-1 rounded-full ${i < completedLessons ? 'bg-[#2a14b4]' : 'bg-[#e0e4ff]'}`}
                     ></div>
                   ))}
                 </div>
-                <Link href="/learn/calculus" className="block w-full bg-[#f2f3ff] text-[#2a14b4] text-center font-bold py-4 rounded-full hover:bg-[#e0e4ff] transition-colors active:scale-[0.98]">
+                <Link href={`/learn/${module.id}`} className="block w-full bg-[#f2f3ff] text-[#2a14b4] text-center font-bold py-4 rounded-full hover:bg-[#e0e4ff] transition-colors active:scale-[0.98]">
                   Start Learning
                 </Link>
               </div>
