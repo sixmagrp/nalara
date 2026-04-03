@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/Card";
-import { TriangleAlert, Plus, Flame, Award, X } from "lucide-react";
+import { TriangleAlert, Plus, Flame, Award, X, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useAuth } from "@/components/AuthProvider";
+import { useRouter } from "next/navigation";
 
 const FULL_REPORT_MODULES = [
   { name: "Foundational Algebra", progress: 66, status: "In Progress", href: "/learn" },
@@ -19,7 +21,24 @@ const FULL_REPORT_MODULES = [
 ];
 
 export default function MasteryPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const [isFullReportOpen, setIsFullReportOpen] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/auth");
+    }
+  }, [user, authLoading, router]);
+
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center">
+        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <p className="text-slate-500 font-medium">Loading your mastery data...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-10 pb-10 relative">

@@ -3,14 +3,15 @@
 import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut } from "lucide-react";
+import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut, Loader2 } from "lucide-react";
 import Link from "next/link";
 import Papa from "papaparse";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { useAuth } from "@/components/AuthProvider";
 import { db } from "@/lib/firebase";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { handleFirestoreError, OperationType } from "@/lib/firestore-utils";
+import { useRouter } from "next/navigation";
 
 const MODULES = [
   "Foundational Algebra",
@@ -41,7 +42,9 @@ interface Question {
 }
 
 export default function PracticePage() {
-  const { user, signInWithGoogle, logout } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+  
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const [isTopicModalOpen, setIsTopicModalOpen] = useState(false);
@@ -52,6 +55,12 @@ export default function PracticePage() {
   const [allQuestions, setAllQuestions] = useState<Question[]>([]);
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
   const [animationKey, setAnimationKey] = useState(0);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/auth");
+    }
+  }, [user, authLoading, router]);
 
   useEffect(() => {
     fetch('/questions.csv')
@@ -132,24 +141,17 @@ export default function PracticePage() {
     setAnimationKey(prev => prev + 1);
   };
 
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center">
+        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <p className="text-slate-500 font-medium">Loading your sanctuary...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8 relative">
-      {/* Auth Header */}
-      <div className="flex justify-end items-center mb-4">
-        {user ? (
-          <div className="flex items-center gap-4">
-            <span className="text-sm font-medium text-slate-600">Hi, {user.displayName || user.email}</span>
-            <Button variant="outline" size="sm" onClick={logout} className="flex items-center gap-2">
-              <LogOut className="w-4 h-4" /> Sign Out
-            </Button>
-          </div>
-        ) : (
-          <Button variant="primary" size="sm" onClick={signInWithGoogle} className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700">
-            <LogIn className="w-4 h-4" /> Sign In to Save Progress
-          </Button>
-        )}
-      </div>
-
       {/* Setup */}
       <section>
         <span className="text-indigo-600 font-semibold tracking-widest text-xs uppercase mb-2 block">
@@ -324,16 +326,17 @@ export default function PracticePage() {
       </AnimatePresence>
 
       {/* Floating AI Assistant Button */}
-      <Link href="/assistant">
-        <button className="fixed bottom-24 md:bottom-8 right-6 bg-white shadow-2xl p-4 rounded-full border border-slate-100 flex items-center gap-3 active:scale-95 transition-transform z-40">
-          <div className="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center">
-            <BrainCircuit className="w-4 h-4 text-white" />
-          </div>
-          <span className="text-sm font-bold text-slate-900 mr-2">
-            Ask AI Assistant
-          </span>
-        </button>
-      </Link>
+      <button 
+        onClick={() => router.push('/assistant')}
+        className="fixed bottom-24 md:bottom-8 right-6 bg-white shadow-2xl p-4 rounded-full border border-slate-100 flex items-center gap-3 active:scale-95 transition-transform z-40"
+      >
+        <div className="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center">
+          <BrainCircuit className="w-4 h-4 text-white" />
+        </div>
+        <span className="text-sm font-bold text-slate-900 mr-2">
+          Ask AI Assistant
+        </span>
+      </button>
 
       {/* Topic Selection Modal */}
       {isTopicModalOpen && (

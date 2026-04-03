@@ -1,7 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { useAuth } from "@/components/AuthProvider";
+import { LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export function Navbar() {
+  const { user, logout } = useAuth();
+  const router = useRouter();
+
   return (
     <header className="fixed top-0 w-full px-6 py-4 flex justify-between items-center bg-white/80 backdrop-blur-xl z-50 border-b border-slate-100">
       <Link
@@ -22,14 +30,24 @@ export function Navbar() {
         </Link>
       </nav>
       <div className="flex items-center gap-4">
-        <Link href="/auth">
-          <Button variant="ghost" className="hidden md:inline-flex">
-            Log in
-          </Button>
-        </Link>
-        <Link href="/auth">
-          <Button>Get Started</Button>
-        </Link>
+        {user ? (
+          <>
+            <span className="hidden md:inline-block text-sm font-medium text-slate-600">
+              {user.displayName || user.email?.split('@')[0]}
+            </span>
+            <Button variant="ghost" onClick={logout} className="flex items-center gap-2 text-slate-500 hover:text-red-600">
+              <LogOut className="w-4 h-4" />
+              <span className="hidden md:inline-block">Sign Out</span>
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button variant="ghost" className="hidden md:inline-flex" onClick={() => router.push('/auth')}>
+              Log in
+            </Button>
+            <Button onClick={() => router.push('/auth')}>Get Started</Button>
+          </>
+        )}
       </div>
     </header>
   );

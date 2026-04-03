@@ -1,7 +1,13 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { User, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
+import { 
+  User, 
+  onAuthStateChanged, 
+  signInWithPopup, 
+  GoogleAuthProvider, 
+  signOut
+} from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-utils';
@@ -40,7 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             await setDoc(userRef, {
               uid: currentUser.uid,
               email: currentUser.email,
-              displayName: currentUser.displayName,
+              displayName: currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
               createdAt: serverTimestamp()
             });
           }
@@ -61,6 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await signInWithPopup(auth, provider);
     } catch (error) {
       console.error("Error signing in with Google", error);
+      throw error;
     }
   };
 

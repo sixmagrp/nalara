@@ -1,3 +1,5 @@
+"use client";
+
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -7,10 +9,16 @@ import {
   MessageSquare,
   ArrowRight,
   Sparkles,
+  LogIn,
+  LogOut
 } from "lucide-react";
-import Link from "next/link";
+import { useAuth } from "@/components/AuthProvider";
+import { useRouter } from "next/navigation";
 
 export default function LandingPage() {
+  const { user, signInWithGoogle, logout } = useAuth();
+  const router = useRouter();
+
   return (
     <div className="min-h-screen bg-[#faf8ff]">
       <Navbar />
@@ -32,12 +40,17 @@ export default function LandingPage() {
             building the mental models to solve any problem.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/auth">
-              <Button size="lg" className="w-full sm:w-auto group">
+            {user ? (
+              <Button size="lg" className="w-full sm:w-auto group" onClick={() => router.push('/practice')}>
+                Continue Practice
+                <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+              </Button>
+            ) : (
+              <Button size="lg" className="w-full sm:w-auto group" onClick={() => router.push('/auth')}>
                 Start Learning
                 <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
               </Button>
-            </Link>
+            )}
             <Button variant="secondary" size="lg" className="w-full sm:w-auto">
               Join Community
             </Button>
@@ -173,11 +186,9 @@ export default function LandingPage() {
           <p className="text-slate-600 mb-10 text-lg">
             Bersiaplah melihat matematika dari kacamata yang berbeda.
           </p>
-          <Link href="/auth">
-            <Button size="lg" className="px-12">
-              Join Now for Free
-            </Button>
-          </Link>
+          <Button size="lg" className="px-12" onClick={() => router.push('/auth')}>
+            Join Now for Free
+          </Button>
         </section>
       </main>
     </div>
