@@ -55,11 +55,19 @@ service cloud.firestore {
     // ===============================================================
     function isValidUserProfile() {
       return hasRequiredFields(['uid', 'email', 'createdAt']) &&
-             hasOnlyAllowedFields(['uid', 'email', 'displayName', 'createdAt']) &&
+             hasOnlyAllowedFields(['uid', 'email', 'displayName', 'createdAt', 'thinkMode', 'difficultyDefault', 'interests', 'pushNotifications', 'emailDigest', 'showcasedRewards', 'badges', 'scholarLevel']) &&
              request.resource.data.uid is string &&
              request.resource.data.email is string &&
              (!('displayName' in request.resource.data) || request.resource.data.displayName is string) &&
-             request.resource.data.createdAt is timestamp;
+             request.resource.data.createdAt is timestamp &&
+             (!('thinkMode' in request.resource.data) || request.resource.data.thinkMode is bool) &&
+             (!('difficultyDefault' in request.resource.data) || request.resource.data.difficultyDefault is string) &&
+             (!('interests' in request.resource.data) || request.resource.data.interests is list) &&
+             (!('pushNotifications' in request.resource.data) || request.resource.data.pushNotifications is bool) &&
+             (!('emailDigest' in request.resource.data) || request.resource.data.emailDigest is bool) &&
+             (!('showcasedRewards' in request.resource.data) || request.resource.data.showcasedRewards is list) &&
+             (!('badges' in request.resource.data) || request.resource.data.badges is list) &&
+             (!('scholarLevel' in request.resource.data) || request.resource.data.scholarLevel is string);
     }
 
     function isValidUserProgress() {

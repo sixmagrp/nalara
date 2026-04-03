@@ -1,15 +1,21 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Lightbulb, CheckCircle2, ArrowRight, Play, Pause, X } from 'lucide-react';
+import { ArrowLeft, Lightbulb, CheckCircle2, ArrowRight, Play, Pause, X, User } from 'lucide-react';
+import { useAuth } from '@/components/AuthProvider';
 
 export default function CalculusModulePage() {
   const [selectedVideo, setSelectedVideo] = useState<{title: string, image: string} | null>(null);
+  const { user } = useAuth();
 
   const handlePause = () => {
     window.location.href = 'https://youtube.com';
   };
+
+  const displayName = user?.displayName || user?.email?.split('@')[0] || "Scholar";
+  const avatarUrl = user?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}&backgroundColor=131b2e`;
 
   return (
     <div className="min-h-screen bg-[#faf8ff] pb-24 font-sans">
@@ -19,8 +25,12 @@ export default function CalculusModulePage() {
           <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
         </Link>
         <h1 className="text-lg font-bold text-[#131b2e]">Module Detail: Calculus</h1>
-        <div className="w-8 h-8 rounded-full bg-[#131b2e] overflow-hidden border-2 border-white shadow-sm">
-          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex&backgroundColor=131b2e" alt="Profile" className="w-full h-full object-cover opacity-80" />
+        <div className="w-8 h-8 rounded-full bg-[#131b2e] overflow-hidden border-2 border-white shadow-sm flex items-center justify-center">
+          {user?.photoURL ? (
+             <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover opacity-80" />
+          ) : (
+             <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover opacity-80" />
+          )}
         </div>
       </header>
 
@@ -57,15 +67,15 @@ export default function CalculusModulePage() {
           <div className="space-y-6">
             <div className="flex gap-4">
               <span className="text-[#2a14b4] font-black text-lg opacity-50">01</span>
-              <p className="text-[#464554] text-sm leading-relaxed">The derivative is not just a formula; it's the instantaneous slope of a curve at a single point.</p>
+              <p className="text-[#464554] text-sm leading-relaxed">The derivative is not just a formula; it&apos;s the instantaneous slope of a curve at a single point.</p>
             </div>
             <div className="flex gap-4">
               <span className="text-[#2a14b4] font-black text-lg opacity-50">02</span>
-              <p className="text-[#464554] text-sm leading-relaxed">Limits allow us to explore values that are "almost" at a point without ever truly touching it.</p>
+              <p className="text-[#464554] text-sm leading-relaxed">Limits allow us to explore values that are &quot;almost&quot; at a point without ever truly touching it.</p>
             </div>
             <div className="flex gap-4">
               <span className="text-[#2a14b4] font-black text-lg opacity-50">03</span>
-              <p className="text-[#464554] text-sm leading-relaxed">Continuity is the lack of "jumps"—it's the mathematical definition of a smooth journey.</p>
+              <p className="text-[#464554] text-sm leading-relaxed">Continuity is the lack of &quot;jumps&quot;—it&apos;s the mathematical definition of a smooth journey.</p>
             </div>
           </div>
         </div>
@@ -161,7 +171,7 @@ export default function CalculusModulePage() {
         <div className="bg-white rounded-[3rem] p-10 text-center shadow-[0_20px_40px_rgba(19,27,46,0.06)] mt-12">
           <h2 className="text-[2.5rem] font-black text-[#131b2e] leading-tight mb-4">Mastery<br />Challenge</h2>
           <p className="text-[#464554] text-sm leading-relaxed mb-8 max-w-[250px] mx-auto">
-            Ready to apply what you've learned? Step into the workspace for an interactive derivation exercise.
+            Ready to apply what you&apos;ve learned? Step into the workspace for an interactive derivation exercise.
           </p>
           <button className="w-full bg-gradient-to-br from-[#2a14b4] to-[#4338ca] text-white font-bold py-5 rounded-full mb-4 shadow-[0_20px_40px_rgba(42,20,180,0.2)] hover:opacity-90 active:scale-[0.98] transition-all">
             Start Session

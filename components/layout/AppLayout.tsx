@@ -8,10 +8,10 @@ import {
   BookOpen,
   BrainCircuit,
   LineChart,
-  Menu,
   User,
   GraduationCap,
 } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
 
 const navItems = [
   { name: "Learn", href: "/learn", icon: GraduationCap },
@@ -23,21 +23,27 @@ const navItems = [
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { user } = useAuth();
+  
+  const displayName = user?.displayName || user?.email?.split('@')[0] || "Scholar";
+  const avatarUrl = user?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}&backgroundColor=1e293b`;
 
   return (
     <div className="min-h-screen bg-[#faf8ff] text-slate-900 pb-24 md:pb-12 md:pl-64">
       {/* Mobile Header */}
       <header className="md:hidden fixed top-0 w-full px-6 py-4 flex justify-between items-center bg-white/80 backdrop-blur-xl z-50 shadow-sm">
         <div className="flex items-center gap-4">
-          <button className="p-2 -ml-2 text-slate-600 hover:bg-slate-100 rounded-full">
-            <Menu className="w-6 h-6" />
-          </button>
           <span className="text-2xl font-black tracking-tighter text-indigo-600">
             NALARA
           </span>
         </div>
-        <Link href="/profile" className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 hover:bg-indigo-200 transition-colors">
-          <User className="w-5 h-5" />
+        <Link href="/profile" className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 hover:bg-indigo-200 transition-colors overflow-hidden">
+          {user?.photoURL ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover" />
+          ) : (
+            <User className="w-5 h-5" />
+          )}
         </Link>
       </header>
 
@@ -74,11 +80,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="p-4 border-t border-slate-100">
           <Link href="/profile" className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer">
-            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
-              <User className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 shrink-0 overflow-hidden">
+              {user?.photoURL ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover" />
+              ) : (
+                <User className="w-5 h-5" />
+              )}
             </div>
             <div className="overflow-hidden">
-              <p className="text-sm font-bold text-slate-900 truncate">Alex Student</p>
+              <p className="text-sm font-bold text-slate-900 truncate">{displayName}</p>
               <p className="text-xs text-slate-500">Free Plan</p>
             </div>
           </Link>

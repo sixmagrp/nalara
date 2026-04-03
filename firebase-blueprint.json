@@ -20,6 +20,41 @@
         "createdAt": {
           "type": "timestamp",
           "description": "When the user profile was created"
+        },
+        "thinkMode": {
+          "type": "boolean",
+          "description": "Whether think mode is enabled"
+        },
+        "difficultyDefault": {
+          "type": "string",
+          "description": "Default difficulty level"
+        },
+        "interests": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "User's intellectual interests"
+        },
+        "pushNotifications": {
+          "type": "boolean",
+          "description": "Whether push notifications are enabled"
+        },
+        "emailDigest": {
+          "type": "boolean",
+          "description": "Whether email digest is enabled"
+        },
+        "showcasedRewards": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Rewards showcased on profile"
+        },
+        "badges": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Badges earned by the user"
+        },
+        "scholarLevel": {
+          "type": "string",
+          "description": "User's scholar level"
         }
       },
       "required": ["uid", "email", "createdAt"]

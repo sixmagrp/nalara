@@ -40,13 +40,15 @@ export default function MasteryPage() {
     );
   }
 
+  const displayName = user.displayName || user.email?.split('@')[0] || "Scholar";
+
   return (
     <div className="space-y-10 pb-10 relative">
       {/* Hero */}
       <section>
         <div className="flex flex-col gap-1">
           <span className="text-sm font-semibold text-indigo-600 tracking-widest uppercase">
-            Academic Status
+            {displayName}&apos;s Academic Status
           </span>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
             Mastery Level 12

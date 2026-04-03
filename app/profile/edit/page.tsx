@@ -1,7 +1,133 @@
+/* eslint-disable @next/next/no-img-element */
+"use client";
+
 import Link from 'next/link';
-import { ArrowLeft, User, Pencil, ShieldCheck, Award, BookOpen, Plus, Bell, Gift } from 'lucide-react';
+import { ArrowLeft, User, Pencil, ShieldCheck, Award, BookOpen, Plus, Bell, Gift, Loader2 } from 'lucide-react';
+import { useAuth } from '@/components/AuthProvider';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+
+interface UserProfileData {
+  thinkMode: boolean;
+  difficultyDefault: string;
+  interests: string[];
+  pushNotifications: boolean;
+  emailDigest: boolean;
+  showcasedRewards: string[];
+  scholarLevel: string;
+}
+
+const DEFAULT_PROFILE: UserProfileData = {
+  thinkMode: true,
+  difficultyDefault: "Advanced / Calculus II",
+  interests: ["Algebra", "Calculus", "Set Theory"],
+  pushNotifications: true,
+  emailDigest: false,
+  showcasedRewards: ["Top 5% Thinker", "7-Day Streak"],
+  scholarLevel: "Novice"
+};
 
 export default function EditProfilePage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+  
+  const [profileData, setProfileData] = useState<UserProfileData>(DEFAULT_PROFILE);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/auth");
+    }
+  }, [user, authLoading, router]);
+
+  useEffect(() => {
+    async function loadProfile() {
+      if (!user) return;
+      try {
+        const docRef = doc(db, "users", user.uid);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          setProfileData({
+            thinkMode: data.thinkMode ?? DEFAULT_PROFILE.thinkMode,
+            difficultyDefault: data.difficultyDefault ?? DEFAULT_PROFILE.difficultyDefault,
+            interests: data.interests ?? DEFAULT_PROFILE.interests,
+            pushNotifications: data.pushNotifications ?? DEFAULT_PROFILE.pushNotifications,
+            emailDigest: data.emailDigest ?? DEFAULT_PROFILE.emailDigest,
+            showcasedRewards: data.showcasedRewards ?? DEFAULT_PROFILE.showcasedRewards,
+            scholarLevel: data.scholarLevel ?? DEFAULT_PROFILE.scholarLevel,
+          });
+        }
+      } catch (error) {
+        console.error("Error loading profile:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadProfile();
+  }, [user]);
+
+  if (authLoading || !user || loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#faf8ff]">
+        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+      </div>
+    );
+  }
+
+  const displayName = user.displayName || user.email?.split('@')[0] || "Scholar";
+  const avatarUrl = user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}&backgroundColor=131b2e`;
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const docRef = doc(db, "users", user.uid);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        await updateDoc(docRef, { ...profileData });
+      } else {
+        await setDoc(docRef, {
+          uid: user.uid,
+          email: user.email,
+          displayName: displayName,
+          createdAt: new Date(),
+          ...profileData
+        });
+      }
+      router.push("/profile");
+    } catch (error) {
+      console.error("Error saving profile:", error);
+      alert("Failed to save profile.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDiscard = () => {
+    router.push("/profile");
+  };
+
+  const toggleInterest = (interest: string) => {
+    setProfileData(prev => ({
+      ...prev,
+      interests: prev.interests.includes(interest)
+        ? prev.interests.filter(i => i !== interest)
+        : [...prev.interests, interest]
+    }));
+  };
+
+  const toggleReward = (reward: string) => {
+    setProfileData(prev => ({
+      ...prev,
+      showcasedRewards: prev.showcasedRewards.includes(reward)
+        ? prev.showcasedRewards.filter(r => r !== reward)
+        : [...prev.showcasedRewards, reward]
+    }));
+  };
+
   return (
     <div className="min-h-screen bg-[#faf8ff] text-[#131b2e] pb-24 font-sans">
       <header className="sticky top-0 bg-[#faf8ff]/80 backdrop-blur-xl z-50 px-6 py-4 flex items-center justify-between">
@@ -20,14 +146,14 @@ export default function EditProfilePage() {
         <div className="flex flex-col items-center">
           <div className="relative mb-4">
             <div className="w-32 h-32 rounded-[2.5rem] bg-[#131b2e] overflow-hidden shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
-              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex&backgroundColor=131b2e" alt="Profile" className="w-full h-full object-cover opacity-80" />
+              <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover opacity-80" />
             </div>
             <button className="absolute -bottom-2 -right-2 w-10 h-10 bg-[#2a14b4] text-white rounded-full flex items-center justify-center shadow-[0_10px_20px_rgba(42,20,180,0.3)] hover:bg-[#4338ca] transition-colors">
               <Pencil className="w-5 h-5" />
             </button>
           </div>
-          <h1 className="text-3xl font-black tracking-tight text-[#131b2e]">Alex Mercer</h1>
-          <p className="text-[#464554] font-medium mt-1">Scholar ID: #44920</p>
+          <h1 className="text-3xl font-black tracking-tight text-[#131b2e]">{displayName}</h1>
+          <p className="text-[#464554] font-medium mt-1">Scholar ID: #{user.uid.substring(0, 5).toUpperCase()}</p>
         </div>
 
         <section className="bg-white rounded-[2.5rem] p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
@@ -35,12 +161,12 @@ export default function EditProfilePage() {
           <div className="space-y-5">
             <div>
               <label className="block text-sm font-bold text-[#464554] mb-2 ml-4">Full Name</label>
-              <input type="text" defaultValue="Alex Mercer" className="w-full bg-[#f2f3ff] text-[#131b2e] font-medium rounded-[2rem] px-6 py-4 focus:outline-none focus:bg-white focus:shadow-[0_20px_40px_rgba(19,27,46,0.06)] transition-all" />
+              <input type="text" defaultValue={displayName} className="w-full bg-[#f2f3ff] text-[#131b2e] font-medium rounded-[2rem] px-6 py-4 focus:outline-none focus:bg-white focus:shadow-[0_20px_40px_rgba(19,27,46,0.06)] transition-all" />
             </div>
             <div>
               <label className="block text-sm font-bold text-[#464554] mb-2 ml-4">Email Address (Read-only)</label>
               <div className="w-full bg-[#f2f3ff] text-[#464554] font-medium rounded-[2rem] px-6 py-4 flex items-center justify-between opacity-70">
-                <span>alex.mercer@axiom.edu</span>
+                <span>{user.email}</span>
                 <ShieldCheck className="w-5 h-5" />
               </div>
             </div>
@@ -65,26 +191,66 @@ export default function EditProfilePage() {
         <section>
           <h2 className="text-xl font-bold text-[#131b2e] mb-6 px-2">Scholar Level</h2>
           <div className="space-y-4">
-            <div className="bg-[#f2f3ff] rounded-[2rem] p-6 flex items-start gap-4">
-              <BookOpen className="w-6 h-6 text-[#2a14b4] shrink-0" />
+            <div 
+              onClick={() => setProfileData({...profileData, scholarLevel: "Novice"})}
+              className={`rounded-[2rem] p-6 flex items-start gap-4 cursor-pointer transition-all ${profileData.scholarLevel === "Novice" ? "bg-gradient-to-br from-[#2a14b4] to-[#4338ca] text-white shadow-[0_20px_40px_rgba(42,20,180,0.2)]" : "bg-[#f2f3ff] text-[#131b2e]"}`}
+            >
+              <BookOpen className={`w-6 h-6 shrink-0 ${profileData.scholarLevel === "Novice" ? "text-white" : "text-[#2a14b4]"}`} />
               <div>
-                <h3 className="font-bold text-[#131b2e]">Novice</h3>
-                <p className="text-sm text-[#464554] mt-1">Foundational axioms</p>
+                <h3 className="font-bold">Novice</h3>
+                <p className={`text-sm mt-1 ${profileData.scholarLevel === "Novice" ? "text-white/80" : "text-[#464554]"}`}>Foundational axioms</p>
               </div>
             </div>
-            <div className="bg-gradient-to-br from-[#2a14b4] to-[#4338ca] rounded-[2rem] p-6 flex items-start gap-4 text-white shadow-[0_20px_40px_rgba(42,20,180,0.2)]">
-              <Award className="w-6 h-6 shrink-0" />
+            <div 
+              onClick={() => setProfileData({...profileData, scholarLevel: "Specialist"})}
+              className={`rounded-[2rem] p-6 flex items-start gap-4 cursor-pointer transition-all ${profileData.scholarLevel === "Specialist" ? "bg-gradient-to-br from-[#2a14b4] to-[#4338ca] text-white shadow-[0_20px_40px_rgba(42,20,180,0.2)]" : "bg-[#f2f3ff] text-[#131b2e]"}`}
+            >
+              <Award className={`w-6 h-6 shrink-0 ${profileData.scholarLevel === "Specialist" ? "text-white" : "text-[#2a14b4]"}`} />
               <div>
                 <h3 className="font-bold">Specialist</h3>
-                <p className="text-sm text-white/80 mt-1">Advanced derivation</p>
+                <p className={`text-sm mt-1 ${profileData.scholarLevel === "Specialist" ? "text-white/80" : "text-[#464554]"}`}>Advanced derivation</p>
               </div>
             </div>
-            <div className="bg-[#f2f3ff] rounded-[2rem] p-6 flex items-start gap-4 opacity-60">
-              <Award className="w-6 h-6 text-[#131b2e] shrink-0" />
+            <div 
+              onClick={() => setProfileData({...profileData, scholarLevel: "Master"})}
+              className={`rounded-[2rem] p-6 flex items-start gap-4 cursor-pointer transition-all ${profileData.scholarLevel === "Master" ? "bg-gradient-to-br from-[#2a14b4] to-[#4338ca] text-white shadow-[0_20px_40px_rgba(42,20,180,0.2)]" : "bg-[#f2f3ff] text-[#131b2e] opacity-60 hover:opacity-100"}`}
+            >
+              <Award className={`w-6 h-6 shrink-0 ${profileData.scholarLevel === "Master" ? "text-white" : "text-[#131b2e]"}`} />
               <div>
-                <h3 className="font-bold text-[#131b2e]">Master</h3>
-                <p className="text-sm text-[#464554] mt-1">Theoretic architecture</p>
+                <h3 className="font-bold">Master</h3>
+                <p className={`text-sm mt-1 ${profileData.scholarLevel === "Master" ? "text-white/80" : "text-[#464554]"}`}>Theoretic architecture</p>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white rounded-[2.5rem] p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
+          <h2 className="text-xl font-bold text-[#131b2e] mb-6">Learning Preferences</h2>
+          <div className="space-y-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-bold text-[#131b2e]">Think Mode</h3>
+                <p className="text-sm text-[#464554] mt-1">Prioritizes proof-based logic</p>
+              </div>
+              <div 
+                onClick={() => setProfileData({...profileData, thinkMode: !profileData.thinkMode})}
+                className={`w-14 h-8 rounded-full relative shrink-0 transition-colors cursor-pointer ${profileData.thinkMode ? "bg-[#2a14b4] shadow-[0_10px_20px_rgba(42,20,180,0.2)]" : "bg-[#f2f3ff]"}`}
+              >
+                <div className={`w-6 h-6 bg-white rounded-full absolute top-1 shadow-sm transition-transform ${profileData.thinkMode ? "right-1" : "left-1"}`}></div>
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-[#464554] mb-2 ml-4">Difficulty Default</label>
+              <select 
+                value={profileData.difficultyDefault}
+                onChange={(e) => setProfileData({...profileData, difficultyDefault: e.target.value})}
+                className="w-full bg-[#f2f3ff] text-[#131b2e] font-medium rounded-[2rem] px-6 py-4 focus:outline-none focus:bg-white focus:shadow-[0_20px_40px_rgba(19,27,46,0.06)] transition-all appearance-none"
+              >
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced / Calculus II">Advanced / Calculus II</option>
+                <option value="Expert">Expert</option>
+              </select>
             </div>
           </div>
         </section>
@@ -92,10 +258,23 @@ export default function EditProfilePage() {
         <section className="bg-white rounded-[2.5rem] p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
           <h2 className="text-xl font-bold text-[#131b2e] mb-6">Intellectual Interests</h2>
           <div className="flex flex-wrap gap-3">
-            <span className="bg-[#2a14b4] text-white px-5 py-2.5 rounded-full text-sm font-medium flex items-center gap-2">Algebra <span className="opacity-60 text-xs cursor-pointer hover:opacity-100 transition-opacity">✕</span></span>
-            <span className="bg-[#2a14b4] text-white px-5 py-2.5 rounded-full text-sm font-medium flex items-center gap-2">Calculus <span className="opacity-60 text-xs cursor-pointer hover:opacity-100 transition-opacity">✕</span></span>
-            <span className="bg-[#2a14b4] text-white px-5 py-2.5 rounded-full text-sm font-medium flex items-center gap-2">Set Theory <span className="opacity-60 text-xs cursor-pointer hover:opacity-100 transition-opacity">✕</span></span>
-            <button className="bg-[#f2f3ff] text-[#2a14b4] px-5 py-2.5 rounded-full text-sm font-bold flex items-center gap-2 hover:bg-[#e0e4ff] transition-colors"><Plus className="w-4 h-4" /> Add Topic</button>
+            {profileData.interests.map(interest => (
+              <span key={interest} className="bg-[#2a14b4] text-white px-5 py-2.5 rounded-full text-sm font-medium flex items-center gap-2">
+                {interest} 
+                <span onClick={() => toggleInterest(interest)} className="opacity-60 text-xs cursor-pointer hover:opacity-100 transition-opacity">✕</span>
+              </span>
+            ))}
+            <button 
+              onClick={() => {
+                const newTopic = prompt("Enter a new topic:");
+                if (newTopic && !profileData.interests.includes(newTopic)) {
+                  toggleInterest(newTopic);
+                }
+              }}
+              className="bg-[#f2f3ff] text-[#2a14b4] px-5 py-2.5 rounded-full text-sm font-bold flex items-center gap-2 hover:bg-[#e0e4ff] transition-colors"
+            >
+              <Plus className="w-4 h-4" /> Add Topic
+            </button>
           </div>
         </section>
 
@@ -103,24 +282,31 @@ export default function EditProfilePage() {
           <h2 className="text-xl font-bold text-[#131b2e] mb-6">Rewards Display</h2>
           <p className="text-sm text-[#464554] mb-6">Choose which achievements to showcase on your public profile.</p>
           <div className="space-y-4">
-            <label className="flex items-center gap-4 p-5 rounded-[2rem] bg-gradient-to-br from-[#2a14b4] to-[#4338ca] text-white shadow-[0_20px_40px_rgba(42,20,180,0.2)] cursor-pointer transition-all">
-              <div className="w-6 h-6 rounded-full border-4 border-white/30 flex items-center justify-center shrink-0">
-                <div className="w-2.5 h-2.5 bg-white rounded-full"></div>
+            <label 
+              onClick={() => toggleReward("Top 5% Thinker")}
+              className={`flex items-center gap-4 p-5 rounded-[2rem] cursor-pointer transition-all ${profileData.showcasedRewards.includes("Top 5% Thinker") ? "bg-gradient-to-br from-[#2a14b4] to-[#4338ca] text-white shadow-[0_20px_40px_rgba(42,20,180,0.2)]" : "bg-[#f2f3ff] hover:bg-[#e0e4ff] text-[#131b2e]"}`}
+            >
+              <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${profileData.showcasedRewards.includes("Top 5% Thinker") ? "border-white/30 border-4" : "border-[#131b2e]/20"}`}>
+                {profileData.showcasedRewards.includes("Top 5% Thinker") && <div className="w-2.5 h-2.5 bg-white rounded-full"></div>}
               </div>
               <div className="flex-1">
                 <h3 className="font-bold">Top 5% Thinker</h3>
-                <p className="text-sm text-white/80">Calculus Module</p>
+                <p className={`text-sm ${profileData.showcasedRewards.includes("Top 5% Thinker") ? "text-white/80" : "text-[#464554]"}`}>Calculus Module</p>
               </div>
-              <Gift className="w-6 h-6 text-white/80" />
+              <Gift className={`w-6 h-6 ${profileData.showcasedRewards.includes("Top 5% Thinker") ? "text-white/80" : "text-[#131b2e]/40"}`} />
             </label>
-            <label className="flex items-center gap-4 p-5 rounded-[2rem] bg-[#f2f3ff] hover:bg-[#e0e4ff] cursor-pointer transition-all">
-              <div className="w-6 h-6 rounded-full border-2 border-[#131b2e]/20 flex items-center justify-center shrink-0">
+            <label 
+              onClick={() => toggleReward("7-Day Streak")}
+              className={`flex items-center gap-4 p-5 rounded-[2rem] cursor-pointer transition-all ${profileData.showcasedRewards.includes("7-Day Streak") ? "bg-gradient-to-br from-[#2a14b4] to-[#4338ca] text-white shadow-[0_20px_40px_rgba(42,20,180,0.2)]" : "bg-[#f2f3ff] hover:bg-[#e0e4ff] text-[#131b2e]"}`}
+            >
+              <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${profileData.showcasedRewards.includes("7-Day Streak") ? "border-white/30 border-4" : "border-[#131b2e]/20"}`}>
+                {profileData.showcasedRewards.includes("7-Day Streak") && <div className="w-2.5 h-2.5 bg-white rounded-full"></div>}
               </div>
               <div className="flex-1">
-                <h3 className="font-bold text-[#131b2e]">7-Day Streak</h3>
-                <p className="text-sm text-[#464554]">Consistent Practice</p>
+                <h3 className="font-bold">7-Day Streak</h3>
+                <p className={`text-sm ${profileData.showcasedRewards.includes("7-Day Streak") ? "text-white/80" : "text-[#464554]"}`}>Consistent Practice</p>
               </div>
-              <Gift className="w-6 h-6 text-[#131b2e]/40" />
+              <Gift className={`w-6 h-6 ${profileData.showcasedRewards.includes("7-Day Streak") ? "text-white/80" : "text-[#131b2e]/40"}`} />
             </label>
           </div>
         </section>
@@ -128,9 +314,12 @@ export default function EditProfilePage() {
         <section>
           <h2 className="text-xl font-bold text-[#131b2e] mb-6 px-2">Notifications</h2>
           <div className="space-y-4">
-            <div className="bg-white rounded-[2.5rem] p-6 shadow-[0_20px_40px_rgba(19,27,46,0.06)] flex items-center justify-between cursor-pointer">
+            <div 
+              onClick={() => setProfileData({...profileData, pushNotifications: !profileData.pushNotifications})}
+              className="bg-white rounded-[2.5rem] p-6 shadow-[0_20px_40px_rgba(19,27,46,0.06)] flex items-center justify-between cursor-pointer"
+            >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-[#f2f3ff] flex items-center justify-center text-[#2a14b4] shrink-0">
+                <div className={`w-12 h-12 rounded-full bg-[#f2f3ff] flex items-center justify-center shrink-0 ${profileData.pushNotifications ? "text-[#2a14b4]" : "text-[#131b2e] opacity-60"}`}>
                   <Bell className="w-5 h-5" />
                 </div>
                 <div>
@@ -138,14 +327,17 @@ export default function EditProfilePage() {
                   <p className="text-sm text-[#464554] mt-1">Daily practice reminders</p>
                 </div>
               </div>
-              <div className="w-14 h-8 bg-[#2a14b4] rounded-full relative shrink-0 transition-colors shadow-[0_10px_20px_rgba(42,20,180,0.2)]">
-                <div className="w-6 h-6 bg-white rounded-full absolute right-1 top-1 shadow-sm transition-transform"></div>
+              <div className={`w-14 h-8 rounded-full relative shrink-0 transition-colors ${profileData.pushNotifications ? "bg-[#2a14b4] shadow-[0_10px_20px_rgba(42,20,180,0.2)]" : "bg-[#f2f3ff]"}`}>
+                <div className={`w-6 h-6 bg-white rounded-full absolute top-1 shadow-sm transition-transform ${profileData.pushNotifications ? "right-1" : "left-1"}`}></div>
               </div>
             </div>
 
-            <div className="bg-white rounded-[2.5rem] p-6 shadow-[0_20px_40px_rgba(19,27,46,0.06)] flex items-center justify-between cursor-pointer">
+            <div 
+              onClick={() => setProfileData({...profileData, emailDigest: !profileData.emailDigest})}
+              className="bg-white rounded-[2.5rem] p-6 shadow-[0_20px_40px_rgba(19,27,46,0.06)] flex items-center justify-between cursor-pointer"
+            >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-[#f2f3ff] flex items-center justify-center text-[#131b2e] shrink-0 opacity-60">
+                <div className={`w-12 h-12 rounded-full bg-[#f2f3ff] flex items-center justify-center shrink-0 ${profileData.emailDigest ? "text-[#2a14b4]" : "text-[#131b2e] opacity-60"}`}>
                   <Bell className="w-5 h-5" />
                 </div>
                 <div>
@@ -153,18 +345,27 @@ export default function EditProfilePage() {
                   <p className="text-sm text-[#464554] mt-1">Weekly progress reports</p>
                 </div>
               </div>
-              <div className="w-14 h-8 bg-[#f2f3ff] rounded-full relative shrink-0 transition-colors">
-                <div className="w-6 h-6 bg-white rounded-full absolute left-1 top-1 shadow-sm transition-transform"></div>
+              <div className={`w-14 h-8 rounded-full relative shrink-0 transition-colors ${profileData.emailDigest ? "bg-[#2a14b4] shadow-[0_10px_20px_rgba(42,20,180,0.2)]" : "bg-[#f2f3ff]"}`}>
+                <div className={`w-6 h-6 bg-white rounded-full absolute top-1 shadow-sm transition-transform ${profileData.emailDigest ? "right-1" : "left-1"}`}></div>
               </div>
             </div>
           </div>
         </section>
 
         <div className="space-y-4 pt-4">
-          <button className="w-full bg-gradient-to-br from-[#2a14b4] to-[#4338ca] text-white font-bold text-lg py-5 rounded-[3rem] shadow-[0_20px_40px_rgba(42,20,180,0.2)] hover:opacity-90 transition-opacity">
-            Update Knowledge Profile
+          <button 
+            onClick={handleSave}
+            disabled={saving}
+            className="w-full bg-gradient-to-br from-[#2a14b4] to-[#4338ca] text-white font-bold text-lg py-5 rounded-[3rem] shadow-[0_20px_40px_rgba(42,20,180,0.2)] hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-70"
+          >
+            {saving && <Loader2 className="w-5 h-5 animate-spin" />}
+            {saving ? "Saving..." : "Update Knowledge Profile"}
           </button>
-          <button className="w-full text-[#131b2e] font-bold text-lg py-5 rounded-[3rem] hover:bg-[#f2f3ff] transition-colors">
+          <button 
+            onClick={handleDiscard}
+            disabled={saving}
+            className="w-full text-[#131b2e] font-bold text-lg py-5 rounded-[3rem] hover:bg-[#f2f3ff] transition-colors disabled:opacity-50"
+          >
             Discard Changes
           </button>
         </div>

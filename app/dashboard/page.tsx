@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import {
@@ -17,15 +17,31 @@ import {
   GraduationCap
 } from "lucide-react";
 import Link from "next/link";
+import { useAuth } from "@/components/AuthProvider";
+import { useRouter } from "next/navigation";
 
 export default function DashboardPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const [selectedWeakTopic, setSelectedWeakTopic] = useState<{title: string, mastery: string, desc: string} | null>(null);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/auth");
+    }
+  }, [user, authLoading, router]);
+
+  if (authLoading || !user) {
+    return null; // or a loading spinner
+  }
+
+  const displayName = user.displayName || user.email?.split('@')[0] || "Scholar";
 
   return (
     <div className="space-y-8 relative">
       <section>
         <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 mb-1">
-          Welcome back, Alex
+          Welcome back, {displayName}
         </h1>
         <p className="text-slate-500 font-medium">
           Ready for today&apos;s mathematical deep dive?

@@ -32,9 +32,9 @@ export function Navbar() {
       <div className="flex items-center gap-4">
         {user ? (
           <>
-            <span className="hidden md:inline-block text-sm font-medium text-slate-600">
+            <Link href="/profile" className="hidden md:inline-block text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">
               {user.displayName || user.email?.split('@')[0]}
-            </span>
+            </Link>
             <Button variant="ghost" onClick={logout} className="flex items-center gap-2 text-slate-500 hover:text-red-600">
               <LogOut className="w-4 h-4" />
               <span className="hidden md:inline-block">Sign Out</span>

@@ -53,7 +53,6 @@ export default function PracticePage() {
   const [selectedDifficulty, setSelectedDifficulty] = useState("Medium");
   
   const [allQuestions, setAllQuestions] = useState<Question[]>([]);
-  const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
   const [animationKey, setAnimationKey] = useState(0);
 
   useEffect(() => {
@@ -76,19 +75,7 @@ export default function PracticePage() {
       });
   }, []);
 
-  useEffect(() => {
-    if (allQuestions.length > 0) {
-      const filtered = allQuestions.filter(q => q.topic === selectedTopic && q.difficulty === selectedDifficulty);
-      if (filtered.length > 0) {
-        setCurrentQuestion(filtered[0]);
-      } else {
-        setCurrentQuestion(null);
-      }
-      setSelectedAnswer(null);
-      setShowFeedback(false);
-      setAnimationKey(prev => prev + 1);
-    }
-  }, [selectedTopic, selectedDifficulty, allQuestions]);
+  const currentQuestion = allQuestions.find(q => q.topic === selectedTopic && q.difficulty === selectedDifficulty) || null;
 
   const handleSelect = (id: string) => {
     if (!showFeedback) {
@@ -352,7 +339,13 @@ export default function PracticePage() {
               {MODULES.map(mod => (
                 <button 
                   key={mod} 
-                  onClick={() => { setSelectedTopic(mod); setIsTopicModalOpen(false); }} 
+                  onClick={() => { 
+                    setSelectedTopic(mod); 
+                    setIsTopicModalOpen(false); 
+                    setSelectedAnswer(null);
+                    setShowFeedback(false);
+                    setAnimationKey(prev => prev + 1);
+                  }} 
                   className={`w-full text-left p-4 rounded-xl transition-colors active:scale-[0.98] ${selectedTopic === mod ? 'bg-[#2a14b4] text-white' : 'bg-slate-50 hover:bg-slate-100 text-[#131b2e]'}`}
                 >
                   <span className="font-bold">{mod}</span>
@@ -376,7 +369,13 @@ export default function PracticePage() {
               {DIFFICULTIES.map(diff => (
                 <button 
                   key={diff} 
-                  onClick={() => { setSelectedDifficulty(diff); setIsDiffModalOpen(false); }} 
+                  onClick={() => { 
+                    setSelectedDifficulty(diff); 
+                    setIsDiffModalOpen(false); 
+                    setSelectedAnswer(null);
+                    setShowFeedback(false);
+                    setAnimationKey(prev => prev + 1);
+                  }} 
                   className={`w-full text-left p-4 rounded-xl transition-colors active:scale-[0.98] flex justify-between items-center ${selectedDifficulty === diff ? 'bg-[#2a14b4] text-white' : 'bg-slate-50 hover:bg-slate-100 text-[#131b2e]'}`}
                 >
                   <span className="font-bold">{diff}</span>
