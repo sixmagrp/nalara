@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut, Loader2 } from "lucide-react";
@@ -82,7 +82,7 @@ export default function PracticePage() {
       });
   }, []);
 
-  const [history, setHistory] = useState<Record<string, string[]>>({});
+  const historyRef = useRef<Record<string, string[]>>({});
 
   useEffect(() => {
     if (allQuestions.length === 0) return;
@@ -91,12 +91,14 @@ export default function PracticePage() {
     const matching = allQuestions.filter(q => q.topic === selectedTopic && q.difficulty === selectedDifficulty);
     
     if (matching.length === 0) {
-      setCurrentQuestion(null);
+      Promise.resolve().then(() => {
+        setCurrentQuestion(null);
+      });
       return;
     }
 
     // Get list of questions already seen in this category
-    const seenQuestions = history[categoryKey] || [];
+    const seenQuestions = historyRef.current[categoryKey] || [];
     
     // Filter out seen questions
     let available = matching.filter(q => !seenQuestions.includes(q.question));
@@ -111,19 +113,13 @@ export default function PracticePage() {
     const randomIndex = Math.floor(Math.random() * available.length);
     const nextQuestion = available[randomIndex];
 
-    // Update history
-    setHistory(prev => {
-      const currentSeen = prev[categoryKey] || [];
-      // If we reset (available length matches matching), start fresh with just the new question
-      if (available.length === matching.length && matching.length > 1) {
-        return { ...prev, [categoryKey]: [nextQuestion.question] };
-      }
-      // Otherwise append to seen
-      if (!currentSeen.includes(nextQuestion.question)) {
-        return { ...prev, [categoryKey]: [...currentSeen, nextQuestion.question] };
-      }
-      return prev;
-    });
+    // Update history ref
+    const currentSeen = historyRef.current[categoryKey] || [];
+    if (available.length === matching.length && matching.length > 1) {
+      historyRef.current[categoryKey] = [nextQuestion.question];
+    } else if (!currentSeen.includes(nextQuestion.question)) {
+      historyRef.current[categoryKey] = [...currentSeen, nextQuestion.question];
+    }
 
     // Use a microtask to avoid the synchronous setState warning in React 19
     Promise.resolve().then(() => {
@@ -157,12 +153,11 @@ export default function PracticePage() {
               
               // Quizizz-style Memes (You can replace these URLs with your own favorites)
               const memes = [
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMzN4NnBtejlhcTc2bjhmaHRseTdhNm9lMjQwNzR4ajZjMXJyd3I1byZlcD12MV9naWZzX3NlYXJjaCZjdD1n/gPUPaD3txjqNHPPfYB/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMzN4NnBtejlhcTc2bjhmaHRseTdhNm9lMjQwNzR4ajZjMXJyd3I1byZlcD12MV9naWZzX3NlYXJjaCZjdD1n/9vcbEvRWk4U0j7OT1m/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3eDJrdGQwcjduNnp4enF4OHI1Nm9sZHQwZHd6NHI3OGl4YTczc3BnbyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/55JJT4exMsJalal2pP/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3eDJrdGQwcjduNnp4enF4OHI1Nm9sZHQwZHd6NHI3OGl4YTczc3BnbyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ETBtaRrC614FsMCCkk/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMzN4NnBtejlhcTc2bjhmaHRseTdhNm9lMjQwNzR4ajZjMXJyd3I1byZlcD12MV9naWZzX3NlYXJjaCZjdD1n/0SxY33K4LkAUQq1ce5/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3VqNG56YzY4YzV5NjdmZDFrNWtmOWc2d3JiNHU1dWJvZ2Zzd2FocCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/qAAM7TDuynRfGgQVhF/giphy.gif"
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7abKhOpuMcmLj3S8/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/l41lI4b61g5S5j5S8/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7TKVUn7iM8FMEU24/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/26u49w435qnS1ySqc/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/l0HlHFRbmaZtBRhXG/giphy.gif"
               ];
               setCurrentMeme(memes[Math.floor(Math.random() * memes.length)]);
               setShowMilestoneModal(true);
@@ -521,7 +516,7 @@ export default function PracticePage() {
             )}
             
             <p className="text-slate-500 text-sm font-medium mb-6">
-              You've answered <span className="text-indigo-600 font-bold">{milestoneStreak} questions</span> correctly in a row!
+              You&apos;ve answered <span className="text-indigo-600 font-bold">{milestoneStreak} questions</span> correctly in a row!
             </p>
 
             {milestoneStreak === 7 && selectedDifficulty !== "Hard" ? (
