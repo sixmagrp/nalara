@@ -55,6 +55,11 @@ export default function PracticePage() {
   const [allQuestions, setAllQuestions] = useState<Question[]>([]);
   const [animationKey, setAnimationKey] = useState(0);
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
+  const [streak, setStreak] = useState(0);
+  const [failStreak, setFailStreak] = useState(0);
+  const [difficultyChangeMsg, setDifficultyChangeMsg] = useState<string | null>(null);
+  const [showMilestoneModal, setShowMilestoneModal] = useState(false);
+  const [milestoneStreak, setMilestoneStreak] = useState(0);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -76,12 +81,49 @@ export default function PracticePage() {
       });
   }, []);
 
+  const [history, setHistory] = useState<Record<string, string[]>>({});
+
   useEffect(() => {
+    if (allQuestions.length === 0) return;
+
+    const categoryKey = `${selectedTopic}_${selectedDifficulty}`;
     const matching = allQuestions.filter(q => q.topic === selectedTopic && q.difficulty === selectedDifficulty);
-    const nextQuestion = matching.length > 0 
-      ? matching[Math.floor(Math.random() * matching.length)] 
-      : null;
     
+    if (matching.length === 0) {
+      setCurrentQuestion(null);
+      return;
+    }
+
+    // Get list of questions already seen in this category
+    const seenQuestions = history[categoryKey] || [];
+    
+    // Filter out seen questions
+    let available = matching.filter(q => !seenQuestions.includes(q.question));
+
+    // 90% Rule: If remaining unseen questions are 10% or less of total, reset history
+    const threshold = Math.max(1, Math.floor(matching.length * 0.1));
+    if (available.length <= threshold || available.length === 0) {
+      available = matching;
+    }
+
+    // Pick a random one from available
+    const randomIndex = Math.floor(Math.random() * available.length);
+    const nextQuestion = available[randomIndex];
+
+    // Update history
+    setHistory(prev => {
+      const currentSeen = prev[categoryKey] || [];
+      // If we reset (available length matches matching), start fresh with just the new question
+      if (available.length === matching.length && matching.length > 1) {
+        return { ...prev, [categoryKey]: [nextQuestion.question] };
+      }
+      // Otherwise append to seen
+      if (!currentSeen.includes(nextQuestion.question)) {
+        return { ...prev, [categoryKey]: [...currentSeen, nextQuestion.question] };
+      }
+      return prev;
+    });
+
     // Use a microtask to avoid the synchronous setState warning in React 19
     Promise.resolve().then(() => {
       setCurrentQuestion(nextQuestion);
@@ -101,6 +143,36 @@ export default function PracticePage() {
       if (user && currentQuestion) {
         try {
           const isCorrect = selectedAnswer === currentQuestion.correct;
+          
+          // Adaptive Difficulty Logic
+          if (isCorrect) {
+            const newStreak = streak + 1;
+            setStreak(newStreak);
+            setFailStreak(0);
+            
+            const milestones = [3, 7, 10, 15, 30, 50, 100];
+            if (milestones.includes(newStreak)) {
+              setMilestoneStreak(newStreak);
+              setShowMilestoneModal(true);
+            }
+          } else {
+            const newFailStreak = failStreak + 1;
+            setFailStreak(newFailStreak);
+            setStreak(0);
+            
+            if (newFailStreak >= 2) {
+              if (selectedDifficulty === "Hard") {
+                setSelectedDifficulty("Medium");
+                setDifficultyChangeMsg("Adjusting... Difficulty set to Medium 🛡️");
+                setFailStreak(0);
+              } else if (selectedDifficulty === "Medium") {
+                setSelectedDifficulty("Easy");
+                setDifficultyChangeMsg("Back to basics... Difficulty set to Easy 🌱");
+                setFailStreak(0);
+              }
+            }
+          }
+
           const progressId = `${user.uid}_${currentQuestion.topic}_${currentQuestion.difficulty}`.replace(/\s+/g, '_');
           const progressRef = doc(db, 'progress', progressId);
           const userRef = doc(db, 'users', user.uid);
@@ -198,7 +270,15 @@ export default function PracticePage() {
   const handleNextQuestion = () => {
     setSelectedAnswer(null);
     setShowFeedback(false);
+    setDifficultyChangeMsg(null);
     setAnimationKey(prev => prev + 1);
+  };
+
+  const handleLevelUp = () => {
+    if (selectedDifficulty === "Easy") setSelectedDifficulty("Medium");
+    else if (selectedDifficulty === "Medium") setSelectedDifficulty("Hard");
+    setShowMilestoneModal(false);
+    setDifficultyChangeMsg("Level Up Successful! 🚀");
   };
 
   if (authLoading || !user) {
@@ -331,6 +411,11 @@ export default function PracticePage() {
                 // animate={{ opacity: 1, y: 0 }}
                 className="mt-8"
               >
+                {difficultyChangeMsg && (
+                  <div className="mb-4 p-3 bg-indigo-600 text-white text-center rounded-xl font-bold text-sm animate-bounce">
+                    {difficultyChangeMsg}
+                  </div>
+                )}
                 <Card className="p-6 bg-indigo-50 border-none">
                   <h4 className="font-bold text-lg text-slate-900 mb-2">
                     Logical Breakdown
@@ -396,6 +481,45 @@ export default function PracticePage() {
           Ask AI Assistant
         </span>
       </button>
+
+      {/* Milestone Appreciation Modal */}
+      {showMilestoneModal && (
+        <div className="fixed inset-0 z-[110] bg-[#131b2e]/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300">
+          <div className="bg-white rounded-[3rem] w-full max-w-md overflow-hidden shadow-[0_32px_64px_rgba(0,0,0,0.2)] flex flex-col animate-in zoom-in-95 duration-500 text-center p-10">
+            <div className="w-24 h-24 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
+              <BrainCircuit className="w-12 h-12 text-indigo-600" />
+            </div>
+            
+            <h3 className="text-3xl font-black text-[#131b2e] mb-2">
+              {milestoneStreak === 3 && "Nice Start! 🌟"}
+              {milestoneStreak === 7 && "Unstoppable! 🔥"}
+              {milestoneStreak === 10 && "Mathematical Genius! 🧠"}
+              {milestoneStreak === 15 && "Legendary Streak! 🏆"}
+              {milestoneStreak >= 30 && "Godlike Mastery! ⚡"}
+            </h3>
+            
+            <p className="text-slate-500 font-medium mb-8">
+              You've answered <span className="text-indigo-600 font-bold">{milestoneStreak} questions</span> correctly in a row!
+            </p>
+
+            {milestoneStreak === 7 && selectedDifficulty !== "Hard" ? (
+              <div className="space-y-3">
+                <p className="text-sm text-slate-400 mb-4 italic">You're crushing this level. Ready for a bigger challenge?</p>
+                <Button className="w-full py-6 text-lg" onClick={handleLevelUp}>
+                  Yes, Level Up! 🚀
+                </Button>
+                <Button variant="outline" className="w-full py-6 text-lg border-slate-200" onClick={() => setShowMilestoneModal(false)}>
+                  Stay in {selectedDifficulty}
+                </Button>
+              </div>
+            ) : (
+              <Button className="w-full py-6 text-lg" onClick={() => setShowMilestoneModal(false)}>
+                Keep Going! ⚡
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Topic Selection Modal */}
       {isTopicModalOpen && (
