@@ -153,11 +153,16 @@ export default function PracticePage() {
               
               // Quizizz-style Memes (You can replace these URLs with your own favorites)
               const memes = [
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7abKhOpuMcmLj3S8/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/l41lI4b61g5S5j5S8/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7TKVUn7iM8FMEU24/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/26u49w435qnS1ySqc/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/l0HlHFRbmaZtBRhXG/giphy.gif"
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNmlqbncxczN2dmt4ZW1zMnR5Y3lmcmxmbjZwb2p5dTM0a3Z1ankzMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/9vcbEvRWk4U0j7OT1m/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNmlqbncxczN2dmt4ZW1zMnR5Y3lmcmxmbjZwb2p5dTM0a3Z1ankzMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ejttVlCSBIWIWEGOaI/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3cXFocGo1MTM5a3Z3dXR3dHJrMnhsb3VrbHpsaXo4YTBoNWJjcnZvdyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/55JJT4exMsJalal2pP/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3cXFocGo1MTM5a3Z3dXR3dHJrMnhsb3VrbHpsaXo4YTBoNWJjcnZvdyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ETBtaRrC614FsMCCkk/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3cXFocGo1MTM5a3Z3dXR3dHJrMnhsb3VrbHpsaXo4YTBoNWJjcnZvdyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/T0R9PBc953RZxYavH9/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNjZqejQ1M25vYTI1ZHNidWIxNGIwNmQ0OW4xM2NhemRzZDZtbXhreCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/cj8Ih9aeqfQpkeqdUb/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMmtuamZvZXdsajRyY2pkdXp2amdiN3UzYXg0cThrdTZwYWc5eWwyYiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/2bj56Kx5pRx7LOj14m/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMmtuamZvZXdsajRyY2pkdXp2amdiN3UzYXg0cThrdTZwYWc5eWwyYiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/AoUZMOzfGnb8UMINWP/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExeWxia254dDJyZjFxYTVyM2ExcGoyZjY4OWp4enk0Ym9kdHJyZWx3NiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/IYJuAZB2DxUzdGxeGh/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExdGR1YThlZWZjejZ3cHg5ajIwcGRjNGEyOXU0YWZndGo5dTB3eThpOCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/7Wiozceem6Vt2eMFxO/giphy.gif"
               ];
               setCurrentMeme(memes[Math.floor(Math.random() * memes.length)]);
               setShowMilestoneModal(true);
