@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/Button";
 import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut, Loader2 } from "lucide-react";
 import Link from "next/link";
 import Papa from "papaparse";
-import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/components/AuthProvider";
 import { db } from "@/lib/firebase";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { handleFirestoreError, OperationType } from "@/lib/firestore-utils";
 import { useRouter } from "next/navigation";
+import MathRenderer from "@/components/MathRenderer";
 
 const MODULES = [
   "Foundational Algebra",
@@ -54,6 +54,7 @@ export default function PracticePage() {
   
   const [allQuestions, setAllQuestions] = useState<Question[]>([]);
   const [animationKey, setAnimationKey] = useState(0);
+  const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -75,7 +76,17 @@ export default function PracticePage() {
       });
   }, []);
 
-  const currentQuestion = allQuestions.find(q => q.topic === selectedTopic && q.difficulty === selectedDifficulty) || null;
+  useEffect(() => {
+    const matching = allQuestions.filter(q => q.topic === selectedTopic && q.difficulty === selectedDifficulty);
+    const nextQuestion = matching.length > 0 
+      ? matching[Math.floor(Math.random() * matching.length)] 
+      : null;
+    
+    // Use a microtask to avoid the synchronous setState warning in React 19
+    Promise.resolve().then(() => {
+      setCurrentQuestion(nextQuestion);
+    });
+  }, [allQuestions, selectedTopic, selectedDifficulty, animationKey]);
 
   const handleSelect = (id: string) => {
     if (!showFeedback) {
@@ -237,14 +248,14 @@ export default function PracticePage() {
       </section>
 
       {/* Question Card */}
-      <AnimatePresence mode="wait">
+      {/* <AnimatePresence mode="wait"> */}
         {currentQuestion ? (
-          <motion.div
+          <div
             key={animationKey}
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -50 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
+            // initial={{ opacity: 0, x: 50 }}
+            // animate={{ opacity: 1, x: 0 }}
+            // exit={{ opacity: 0, x: -50 }}
+            // transition={{ duration: 0.3, ease: "easeInOut" }}
           >
             <Card className="p-8">
               <div className="flex items-center gap-2 mb-6">
@@ -257,7 +268,7 @@ export default function PracticePage() {
               </div>
 
               <h3 className="text-2xl font-bold mb-10 text-slate-900 leading-snug">
-                {currentQuestion.question}
+                <MathRenderer text={currentQuestion.question} />
               </h3>
 
               <div className="space-y-3">
@@ -305,7 +316,7 @@ export default function PracticePage() {
                           {option.id}
                         </span>
                         <span className="text-lg font-semibold text-slate-900">
-                          {option.text}
+                          <MathRenderer text={option.text} />
                         </span>
                       </div>
                     </button>
@@ -314,11 +325,10 @@ export default function PracticePage() {
               </div>
             </Card>
 
-            {/* Feedback Section */}
             {showFeedback ? (
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+              <div 
+                // initial={{ opacity: 0, y: 20 }}
+                // animate={{ opacity: 1, y: 0 }}
                 className="mt-8"
               >
                 <Card className="p-6 bg-indigo-50 border-none">
@@ -327,15 +337,15 @@ export default function PracticePage() {
                   </h4>
                   <div className="space-y-4 mb-6">
                     <p className="text-slate-700">
-                      1. {currentQuestion.exp1}
+                      1. <MathRenderer text={currentQuestion.exp1} />
                     </p>
                     <p className="text-slate-700">
-                      2. <code className="bg-white px-2 py-1 rounded text-indigo-600 font-bold">{currentQuestion.exp2}</code>
+                      2. <MathRenderer text={currentQuestion.exp2} />
                     </p>
                   </div>
                   <Button className="w-full" onClick={handleNextQuestion}>Next Question</Button>
                 </Card>
-              </motion.div>
+              </div>
             ) : (
               <div className="bg-indigo-50/50 p-6 rounded-xl flex items-center gap-4 mt-8">
                 <BrainCircuit className="w-6 h-6 text-indigo-600 shrink-0" />
@@ -355,13 +365,13 @@ export default function PracticePage() {
                 Submit Answer
               </Button>
             )}
-          </motion.div>
+          </div>
         ) : (
-          <motion.div
+          <div
             key="loading"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            // initial={{ opacity: 0 }}
+            // animate={{ opacity: 1 }}
+            // exit={{ opacity: 0 }}
           >
             <Card className="p-8 flex flex-col items-center justify-center text-center min-h-[400px]">
               <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4 animate-pulse">
@@ -370,9 +380,9 @@ export default function PracticePage() {
               <h3 className="text-xl font-bold text-slate-900 mb-2">Loading Question...</h3>
               <p className="text-slate-500 text-sm">Or no question available for this combination.</p>
             </Card>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      {/* </AnimatePresence> */}
 
       {/* Floating AI Assistant Button */}
       <button 

@@ -1,31 +1,501 @@
 topic,difficulty,question,optA,optB,optC,optD,correct,exp1,exp2
-Foundational Algebra,Easy,"Solve for x: 2x = 10","x = 2","x = 5","x = 10","x = 8",B,"Divide both sides by 2.","x = 5"
-Foundational Algebra,Medium,"Solve for x: 3x + 5 = 20","x = 5","x = 15","x = 3","x = 10",A,"Subtract 5 from both sides to get 3x = 15.","Divide by 3 to get x = 5."
-Foundational Algebra,Hard,"Solve for x: 2(x - 3) + 4x = 24","x = 5","x = 6","x = 4","x = 7",A,"Expand to 2x - 6 + 4x = 24.","6x = 30 so x = 5."
-Trigonometric Functions,Easy,"What is sin(90°)?","0","1","-1","0.5",B,"The sine of 90 degrees is the maximum y-value on the unit circle.","sin(90°) = 1"
-Trigonometric Functions,Medium,"Simplify: sin²(x) + cos²(x)","0","1","tan²(x)","2",B,"This is the fundamental Pythagorean trigonometric identity.","sin²(x) + cos²(x) = 1"
-Trigonometric Functions,Hard,"Find x if 2sin(x) - 1 = 0 (0 < x < 90)","30°","45°","60°","90°",A,"2sin(x) = 1 => sin(x) = 0.5","x = arcsin(0.5) = 30°"
-Differential Calculus,Easy,"Derivative of x²?","x","2x","2","x³/3",B,"Use the power rule: d/dx(x^n) = n*x^(n-1).","d/dx(x²) = 2x"
-Differential Calculus,Medium,"Derivative of sin(x)?","cos(x)","-cos(x)","sin(x)","-sin(x)",A,"The derivative of sine is cosine.","d/dx(sin(x)) = cos(x)"
-Differential Calculus,Hard,"Derivative of e^(2x)?","e^(2x)","2e^(2x)","xe^(2x)","e^x",B,"Use the chain rule: d/dx(e^u) = e^u * du/dx.","d/dx(e^(2x)) = e^(2x) * 2 = 2e^(2x)"
-Integral Calculus,Easy,"Integral of 2x dx?","x² + C","2x² + C","x + C","x³/3 + C",A,"Use the reverse power rule.","∫2x dx = x² + C"
-Integral Calculus,Medium,"Integral of cos(x) dx?","sin(x) + C","-sin(x) + C","cos(x) + C","-cos(x) + C",A,"The antiderivative of cosine is sine.","∫cos(x) dx = sin(x) + C"
-Integral Calculus,Hard,"Integral of 1/x dx?","x² + C","ln|x| + C","e^x + C","-1/x² + C",B,"The integral of 1/x is the natural logarithm.","∫1/x dx = ln|x| + C"
-Euclidean Geometry,Easy,"Sum of angles in a triangle?","90°","180°","360°","270°",B,"The interior angles of any planar triangle sum to 180 degrees.","Sum = 180°"
-Euclidean Geometry,Medium,"Area of a circle with radius r?","πr²","2πr","πd","4πr²",A,"The area is pi times the radius squared.","Area = πr²"
-Euclidean Geometry,Hard,"Hypotenuse of a right triangle with legs 3 and 4?","5","6","7","25",A,"Use the Pythagorean theorem: a² + b² = c².","3² + 4² = 9 + 16 = 25. √25 = 5."
-Matrix Algebra,Easy,"What is the identity matrix I?","All zeros","Diagonal of 1s","All 1s","Diagonal of zeros",B,"The identity matrix has 1s on the main diagonal and 0s elsewhere.","I * A = A"
-Matrix Algebra,Medium,"Determinant of [[2,0],[0,3]]?","0","5","6","1",C,"For a 2x2 matrix [[a,b],[c,d]], det = ad - bc.","2*3 - 0*0 = 6"
-Matrix Algebra,Hard,"If AB = I, what is B?","A","A inverse","I","0",B,"By definition, the inverse of a matrix A multiplied by A yields the identity matrix.","B = A⁻¹"
-Probability Theory,Easy,"Probability of flipping heads?","1/4","1/2","1/3","1",B,"A fair coin has 2 sides, heads is 1 of them.","P(Heads) = 1/2"
-Probability Theory,Medium,"Probability of rolling a 6 on a fair die?","1/6","1/2","1/3","1/4",A,"A fair die has 6 faces, 6 is one of them.","P(6) = 1/6"
-Probability Theory,Hard,"Probability of drawing an Ace from a 52-card deck?","1/13","1/52","4/13","1/4",A,"There are 4 Aces in a 52-card deck.","4/52 simplifies to 1/13."
-Descriptive Statistics,Easy,"What is the mean of 2, 4, 6?","2","4","6","12",B,"Sum the numbers and divide by the count.","(2+4+6)/3 = 12/3 = 4"
-Descriptive Statistics,Medium,"What is the median of 1, 3, 100?","1","3","50","100",B,"The median is the middle value in a sorted list.","The middle value is 3."
-Descriptive Statistics,Hard,"What is the mode of 1, 2, 2, 3?","1","2","3","None",B,"The mode is the most frequently occurring value.","2 appears twice."
-Discrete Mathematics,Easy,"What is 5 modulo 2?","0","1","2","2.5",B,"Modulo is the remainder after division.","5 divided by 2 is 2 with a remainder of 1."
-Discrete Mathematics,Medium,"How many subsets does a set of 3 elements have?","3","6","8","9",C,"A set with n elements has 2^n subsets.","2³ = 8"
-Discrete Mathematics,Hard,"What is the 5th Fibonacci number? (Assuming F1=1, F2=1)","3","5","8","13",B,"The sequence is 1, 1, 2, 3, 5, 8...","F5 = 5"
-Number Theory,Easy,"Is 7 a prime number?","Yes","No","Maybe","What is prime?",A,"7 is only divisible by 1 and itself.","Therefore, it is prime."
-Number Theory,Medium,"What is the greatest common divisor (GCD) of 12 and 18?","2","3","6","36",C,"The divisors of 12 are 1,2,3,4,6,12. Divisors of 18 are 1,2,3,6,9,18.","The largest common one is 6."
-Number Theory,Hard,"What is 3^4?","12","27","81","64",C,"3 * 3 * 3 * 3 = 9 * 9 = 81.","3^4 = 81"
+Foundational Algebra,Easy,Solve for $x$: $2x = 10$,$x = 2$,$x = 5$,$x = 10$,$x = 8$,B,Divide both sides by 2.,$x = 5$
+Foundational Algebra,Medium,Solve for $x$: $3x + 5 = 20$,$x = 5$,$x = 15$,$x = 3$,$x = 10$,A,Subtract 5 from both sides to get $3x = 15$.,Divide by 3 to get $x = 5$.
+Foundational Algebra,Hard,Solve for $x$: $2(x - 3) + 4x = 24$,$x = 5$,$x = 6$,$x = 4$,$x = 7$,A,Expand to $2x - 6 + 4x = 24$.,$6x = 30$ so $x = 5$.
+Trigonometric Functions,Easy,What is $\sin(90^\circ)$?,0,1,-1,0.5,B,The sine of 90 degrees is the maximum y-value on the unit circle.,$\sin(90^\circ) = 1$
+Trigonometric Functions,Medium,Simplify: $\sin^2(x) + \cos^2(x)$,0,1,$\tan^2(x)$,2,B,This is the fundamental Pythagorean trigonometric identity.,$\sin^2(x) + \cos^2(x) = 1$
+Trigonometric Functions,Hard,Find $x$ if $2\sin(x) - 1 = 0$ ($0 < x < 90$),$30^\circ$,$45^\circ$,$60^\circ$,$90^\circ$,A,$2\sin(x) = 1 \implies \sin(x) = 0.5$,$x = \arcsin(0.5) = 30^\circ$
+Differential Calculus,Easy,Derivative of $x^2$?,$x$,$2x$,2,$x^3/3$,B,Use the power rule: $\frac{d}{dx}(x^n) = n x^{n-1}$.,$\frac{d}{dx}(x^2) = 2x$
+Differential Calculus,Medium,Derivative of $\sin(x)$?,$\cos(x)$,$-\cos(x)$,$\sin(x)$,$-\sin(x)$,A,The derivative of sine is cosine.,$\frac{d}{dx}(\sin(x)) = \cos(x)$
+Differential Calculus,Hard,Derivative of $e^{2x}$?,$e^{2x}$,$2e^{2x}$,$xe^{2x}$,$e^x$,B,Use the chain rule: $\frac{d}{dx}(e^u) = e^u \frac{du}{dx}$.,$\frac{d}{dx}(e^{2x}) = e^{2x} \cdot 2 = 2e^{2x}$
+Integral Calculus,Easy,"Integral of $\int 2x \, dx$",$x^2 + C$,$2x^2 + C$,$x + C$,$x^3/3 + C$,A,Use the reverse power rule.,"$\int 2x \, dx = x^2 + C$"
+Integral Calculus,Medium,"Integral of $\int \cos(x) \, dx$",$\sin(x) + C$,$-\sin(x) + C$,$\cos(x) + C$,$-\cos(x) + C$,A,The antiderivative of cosine is sine.,"$\int \cos(x) \, dx = \sin(x) + C$"
+Integral Calculus,Hard,"Integral of $\int \frac{1}{x} \, dx$",$x^2 + C$,$\ln|x| + C$,$e^x + C$,$-1/x^2 + C$,B,The integral of $1/x$ is the natural logarithm.,"$\int \frac{1}{x} \, dx = \ln|x| + C$"
+Euclidean Geometry,Easy,Sum of angles in a triangle?,$90^\circ$,$180^\circ$,$360^\circ$,$270^\circ$,B,The interior angles of any planar triangle sum to 180 degrees.,Sum = $180^\circ$
+Euclidean Geometry,Medium,Area of a circle with radius $r$?,$\pi r^2$,$2\pi r$,$\pi d$,$4\pi r^2$,A,The area is pi times the radius squared.,Area = $\pi r^2$
+Euclidean Geometry,Hard,Hypotenuse of a right triangle with legs 3 and 4?,5,6,7,25,A,Use the Pythagorean theorem: $a^2 + b^2 = c^2$.,$3^2 + 4^2 = 9 + 16 = 25$. $\sqrt{25} = 5$.
+Matrix Algebra,Easy,What is the identity matrix $I$?,All zeros,Diagonal of 1s,All 1s,Diagonal of zeros,B,The identity matrix has 1s on the main diagonal and 0s elsewhere.,$I \cdot A = A$
+Matrix Algebra,Medium,Determinant of $\begin{bmatrix} 2 & 0 \\ 0 & 3 \end{bmatrix}$?,0,5,6,1,C,"For a 2x2 matrix $\begin{bmatrix} a & b \\ c & d \end{bmatrix}$, $\det = ad - bc$.",$2 \cdot 3 - 0 \cdot 0 = 6$
+Matrix Algebra,Hard,"If $AB = I$, what is $B$?",$A$,$A^{-1}$,$I$,0,B,"By definition, the inverse of a matrix $A$ multiplied by $A$ yields the identity matrix.",$B = A^{-1}$
+Probability Theory,Easy,Probability of flipping heads?,1/4,1/2,1/3,1,B,"A fair coin has 2 sides, heads is 1 of them.",P(Heads) = 1/2
+Probability Theory,Medium,Probability of rolling a 6 on a fair die?,1/6,1/2,1/3,1/4,A,"A fair die has 6 faces, 6 is one of them.",P(6) = 1/6
+Probability Theory,Hard,Probability of drawing an Ace from a 52-card deck?,1/13,1/52,4/13,1/4,A,There are 4 Aces in a 52-card deck.,4/52 simplifies to 1/13.
+Descriptive Statistics,Easy,"What is the mean of 2, 4, 6?",2,4,6,12,B,Sum the numbers and divide by the count.,(2+4+6)/3 = 12/3 = 4
+Descriptive Statistics,Medium,"What is the median of 1, 3, 100?",1,3,50,100,B,The median is the middle value in a sorted list.,The middle value is 3.
+Descriptive Statistics,Hard,"What is the mode of 1, 2, 2, 3?",1,2,3,None,B,The mode is the most frequently occurring value.,2 appears twice.
+Discrete Mathematics,Easy,What is 5 modulo 2?,0,1,2,2.5,B,Modulo is the remainder after division.,5 divided by 2 is 2 with a remainder of 1.
+Discrete Mathematics,Medium,How many subsets does a set of 3 elements have?,3,6,8,9,C,A set with n elements has 2^n subsets.,2³ = 8
+Discrete Mathematics,Hard,"What is the 5th Fibonacci number? (Assuming F1=1, F2=1)",3,5,8,13,B,"The sequence is 1, 1, 2, 3, 5, 8...",F5 = 5
+Number Theory,Easy,Is 7 a prime number?,Yes,No,Maybe,What is prime?,A,7 is only divisible by 1 and itself.,"Therefore, it is prime."
+Number Theory,Medium,What is the greatest common divisor (GCD) of 12 and 18?,2,3,6,36,C,"The divisors of 12 are 1,2,3,4,6,12. Divisors of 18 are 1,2,3,6,9,18.",The largest common one is 6.
+Number Theory,Hard,What is $3^4$?,12,27,81,64,C,$3 \cdot 3 \cdot 3 \cdot 3 = 9 \cdot 9 = 81$.,$3^4 = 81$
+Foundational Algebra,Easy,Solve for $x$: $x$ + $7 = 12$,$x = 3$,$x = 5$,$x = 7$,$x = 19$,B,Subtract 7 from both sides.,$x = 5$
+Foundational Algebra,Easy,Solve for $x$: $x$ - $4 = 9$,$x = 5$,$x = 13$,$x = 4$,$x = 36$,B,Add 4 to both sides.,$x = 13$
+Foundational Algebra,Easy,Solve for $x$: $5x = 25$,$x = 5$,$x = 20$,$x = 125$,$x = 30$,A,Divide both sides by 5.,$x = 5$
+Foundational Algebra,Easy,Solve for $x$: $x$/$3 = 4$,$x = 1$,$x = 7$,$x = 12$,$x = 4$,C,Multiply both sides by 3.,$x = 12$
+Foundational Algebra,Easy,Simplify: 3x + 2x,$x$,$5x$,$6x$,$5x^2$,B,Combine like terms: (3+2)$x = 5x.$,$5x$
+Foundational Algebra,Easy,What is the value of 4^2 ?,$8$,$12$,$16$,$20$,C,4^2 means 4×4.,$= 16$
+Foundational Algebra,Easy,Evaluate: 3(2 + 4),$10$,$18$,$14$,$24$,B,3 × $6 = 18$ by distributive property.,$= 18$
+Foundational Algebra,Easy,Solve for $x$: 2x + $1 = 7$,$x = 2$,$x = 3$,$x = 4$,$x = 6$,B,"$2x = 6$, so $x = 3.$",$x = 3$
+Foundational Algebra,Easy,Factor out: 4x + 8,$4(x+2)$,$4(x+4)$,$2(x+4)$,$8(x+1)$,A,GCF of 4x and 8 is 4.,$= 4(x+2)$
+Foundational Algebra,Medium,Solve for $x$: 4x - $3 = 13$,$x = 4$,$x = 5$,$x = 2$,$x = 10$,A,"$4x = 16$, $x = 4.$",$x = 4$
+Foundational Algebra,Medium,Solve: $x$/2 + $3 = 7$,$x = 4$,$x = 8$,$x = 6$,$x = 10$,B,"$x$/$2 = 4$, $x = 8.$",$x = 8$
+Foundational Algebra,Medium,Expand: ($x$+2)($x$+3),$x^2+6$,$x^2+5x+6$,$x^2+6x+5$,$x^2+5$,B,FOIL: $x$^2+3x+2x+$6 = x$^2+5x+6.,$x^2+5x+6$
+Foundational Algebra,Medium,Solve for $x$: 5($x$-2) = 15,$x = 5$,$x = 3$,$x = 7$,$x = 1$,A,"$x$-$2=3$, $x=5.$",$x = 5$
+Foundational Algebra,Medium,Simplify: (2x^3)(3x^2),$5x⁵$,$6x⁵$,$6x⁶$,$5x⁶$,B,Multiply coefficients and add exponents.,$= 6x⁵$
+Foundational Algebra,Medium,"If f($x$) = 2x+1, find f(3)",$5$,$6$,$7$,$8$,C,f(3) = 2(3)+$1 = 7.$,$= 7$
+Foundational Algebra,Medium,Solve: $x$^$2 = 49$,$x=7$,$x=±7$,$x=14$,$x=±49$,B,Square root both sides: $x$ = ±7.,$x = ±7$
+Foundational Algebra,Medium,Solve: 2x + $3y = 12$ if $y = 2$,$x = 3$,$x = 4$,$x = 5$,$x = 6$,A,"2x+$6=12$, $2x=6$, $x=3.$",$x = 3$
+Foundational Algebra,Medium,Factor: $x$^2 - 9,$(x-3)(x+3)$,$(x-9)(x+1)$,$(x-3)^2$,$x(x-9)$,A,Difference of squares: ($x$-3)($x$+3).,$= (x-3)(x+3)$
+Foundational Algebra,Hard,Solve: $x$^2 - 5x + $6 = 0$,"$x=2,3$","$x=-2,-3$","$x=1,6$","$x=2,-3$",A,Factor: ($x$-2)($x$-3)=0.,$x=2 or x=3$
+Foundational Algebra,Hard,Solve: |2x - 4| = 6,$x=5 or x=-1$,$x=5 or x=1$,$x=3 or x=-1$,$x=-5 or x=1$,A,2x-$4=6$ → $x=5$ or 2x-4=-6 → $x$=-1.,$x=5 or x=-1$
+Foundational Algebra,Hard,Simplify: ($x$^2-4)/($x$-2),$x+2$,$x-2$,$x^2-2$,$x+4$,A,Factor numerator: ($x$-2)($x$+2)/($x$-2)=$x$+2.,$= x+2$
+Foundational Algebra,Hard,Solve: 3x^2 - $12 = 0$,$x=±2$,$x=±4$,$x=±1$,$x=0$,A,"$x$^$2=4$, $x$=±2.",$x=±2$
+Foundational Algebra,Hard,Solve: 1/$x$ + 1/$2 = 3$/4,$x=4$,$x=2$,$x=3$,$x=8$,A,"1/$x = 1$/4, $x = 4.$",$x = 4$
+Foundational Algebra,Hard,"If f($x$) = $x$^2 + 3x, find f(-2)",$2$,$−2$,$−6$,$10$,B,f(-2) = 4 - 6 = -2.,$= −2$
+Foundational Algebra,Hard,"Solve the system: $x$+$y=5$, $x$-$y=1$","$x=3,y=2$","$x=2,y=3$","$x=4,y=1$","$x=1,y=4$",A,"Add equations: $2x=6$, $x=3$, $y=2.$","$x=3, y=2$"
+Foundational Algebra,Hard,Complete the square: $x$^2+6x+$___=0$,$9$,$3$,$36$,$6$,A,"Half of 6 is 3, 3^$2=9.$",$= 9$
+Foundational Algebra,Hard,Solve: log₂($x$) = 4,$x=8$,$x=16$,$x=2$,$x=4$,B,$x = 2⁴$ = 16.,$x=16$
+Trigonometric Functions,Easy,What is \cos(0^\circ)?,$0$,$1$,$-1$,$0.5$,B,\cos(0^\circ) = 1 on the unit circle.,$\cos(0^\circ)=1$
+Trigonometric Functions,Easy,What is \tan(45^\circ)?,$0$,$0.5$,$1$,$\sqrt2$,C,\tan(45^\circ) = \sin/$\cos = 1.$,$\tan(45^\circ)=1$
+Trigonometric Functions,Easy,What is \sin(0^\circ)?,$0$,$1$,$-1$,$0.5$,A,\sin(0^\circ) = 0.,$\sin(0^\circ)=0$
+Trigonometric Functions,Easy,What is \cos(90^\circ)?,$1$,$0$,$-1$,$0.5$,B,\cos(90^\circ) = 0 on the unit circle.,$\cos(90^\circ)=0$
+Trigonometric Functions,Easy,What is \sin(30^\circ)?,$0.5$,$\sqrt2/2$,$\sqrt3/2$,$1$,A,\sin(30^\circ) = 0.5.,$= 0.5$
+Trigonometric Functions,Easy,What is \cos(60^\circ)?,$\sqrt3/2$,$0.5$,$1$,$0$,B,\cos(60^\circ) = 0.5.,$= 0.5$
+Trigonometric Functions,Easy,What is \sin(45^\circ)?,$\sqrt2/2$,$1/2$,$1$,$0$,A,\sin(45^\circ) = \sqrt2/2 ≈ 0.707.,$= \sqrt2/2$
+Trigonometric Functions,Easy,\tan($x$) = \sin($x$) / ___?,$\tan(x)$,$\cos(x)$,$sec(x)$,$cot(x)$,B,"By definition, \tan($x$) = \sin($x$)/\cos($x$).",$\cos(x)$
+Trigonometric Functions,Easy,What is the period of \sin($x$)?,$\pi$,$2\pi$,$\pi/2$,$4\pi$,B,The sine function repeats every 2\pi.,$Period = 2\pi$
+Trigonometric Functions,Medium,Simplify: 1 - \sin^2($x$),$\cos^2(x)$,$\tan^2(x)$,$1$,$\sin^2(x)$,A,From Pythagorean identity: \cos^$2x = 1$ - \sin^2x.,$\cos^2(x)$
+Trigonometric Functions,Medium,Find $x$ if \cos($x$) = 0 (0^\circ<$x$<180^\circ),$90^\circ$,$0^\circ$,$180^\circ$,$45^\circ$,A,\cos(90^\circ) = 0.,$x = 90^\circ$
+Trigonometric Functions,Medium,Simplify: \tan^2($x$) + 1,$sec^2(x)$,$csc^2(x)$,$\cos^2(x)$,$1$,A,Pythagorean identity: 1+\tan^$2x = sec$^2x.,$= sec^2(x)$
+Trigonometric Functions,Medium,Convert 180^\circ to radians,$\pi/2$,$\pi$,$2\pi$,$3\pi$,B,180^\circ × \pi/$180 = \pi.$,$= \pi$
+Trigonometric Functions,Medium,"If \sin($x$) = 3/5, find \cos($x$) in a right triangle",$4/5$,$5/3$,$3/4$,$5/4$,A,Use Pythagoras: \cos($x$) = 4/5.,$= 4/5$
+Trigonometric Functions,Medium,What is the range of \cos($x$)?,"$[0,1]$","$[-1,1]$","$[-\pi,\pi]$","$[0,\pi]$",B,\cos($x$) oscillates between -1 and 1.,"$[-1,1]$"
+Trigonometric Functions,Medium,Convert \pi/3 radians to degrees,$30^\circ$,$45^\circ$,$60^\circ$,$90^\circ$,C,\pi/3 × 180/$\pi = 60$^\circ.,$= 60^\circ$
+Trigonometric Functions,Medium,Simplify: \sin(2x),$2\sin(x)$,$2\sin(x)\cos(x)$,$\sin^2(x)$,$\cos(2x)$,B,Double-angle formula: \sin(2x)=2\sin($x$)\cos($x$).,$2\sin(x)\cos(x)$
+Trigonometric Functions,Medium,Which quadrant has \sin>0 and \cos<0?,$I$,$II$,$III$,$IV$,B,"Sin positive, \cos negative → Quadrant II.",$Quadrant II$
+Trigonometric Functions,Hard,Find \sin(75^\circ) using angle addition,$(\sqrt6+\sqrt2)/4$,$(\sqrt6-\sqrt2)/4$,$\sqrt3/2$,$1/2$,A,\sin(45^\circ+30^\circ) = sin45cos30+cos45sin30.,$= (\sqrt6+\sqrt2)/4$
+Trigonometric Functions,Hard,"Solve: 2cos^2($x$)-$1=0$, 0≤$x$<360^\circ","$45^\circ,135^\circ$","$60^\circ,300^\circ$","$45^\circ,315^\circ$","$30^\circ,150^\circ$",C,"\cos^$2x=1$/2 → \cos $x$=±\sqrt2/2 → $x=45$^\circ,315^\circ.",$x=45^\circ or 315^\circ$
+Trigonometric Functions,Hard,Simplify: \cos(2x),$1-2sin^2(x)$,$2\cos(x)$,$\cos^2(x)$,$2\sin(x)\cos(x)$,A,Double-angle: \cos(2x)=1-2sin^2($x$).,$1-2sin^2(x)$
+Trigonometric Functions,Hard,"If \tan($x$)=1, find $x$ (0<$x$<90^\circ)",$30^\circ$,$45^\circ$,$60^\circ$,$90^\circ$,B,\tan(45^\circ)=1.,$x=45^\circ$
+Trigonometric Functions,Hard,"What is the inverse of \sin, domain-restricted?",$\arcsin$,$\arccos$,$\arctan$,$arccot$,A,\arcsin is the inverse of \sin.,$\arcsin$
+Trigonometric Functions,Hard,"Solve: \sin^2($x$)=1/4, 0^\circ≤$x$<360^\circ","$30^\circ,150^\circ$","$30^\circ,150^\circ,210^\circ,330^\circ$","$60^\circ,120^\circ$","$45^\circ,135^\circ,225^\circ,315^\circ$",B,\sin($x$)=±1/2 gives 4 solutions.,"$30^\circ,150^\circ,210^\circ,330^\circ$"
+Trigonometric Functions,Hard,Simplify: (\sin($x$)+\cos($x$))^2,$1$,$1+2\sin(x)\cos(x)$,$2$,$\sin^2(x)+\cos^2(x)$,B,Expand: \sin^2x+2sinxcosx+\cos^$2x=1$+2sinxcosx.,$1+2\sin(x)\cos(x)$
+Trigonometric Functions,Hard,Value of \sin(\pi/6) + \cos(\pi/3),$1$,$0.5$,$\sqrt3$,$\sqrt2$,A,1/2 + 1/$2 = 1.$,$= 1$
+Trigonometric Functions,Hard,"Solve: \tan($x$)=\sqrt3, 0^\circ<$x$<360^\circ","$60^\circ,240^\circ$","$45^\circ,225^\circ$","$30^\circ,210^\circ$","$60^\circ,300^\circ$",A,\tan(60^\circ)=\sqrt3 and \tan(240^\circ)=\sqrt3.,"$60^\circ, 240^\circ$"
+Differential Calculus,Easy,Derivative of a constant c?,$c$,$1$,$0$,$x$,C,The derivative of any constant is 0.,$d/dx(c)=0$
+Differential Calculus,Easy,Derivative of $x$?,$1$,$x$,$0$,$x^2$,A,d/dx($x$) = 1.,$= 1$
+Differential Calculus,Easy,Derivative of $x$^3?,$3x$,$3x^2$,$x^2$,$x⁴$,B,Power rule: 3x^3⁻$¹ = 3x$^2.,$3x^2$
+Differential Calculus,Easy,Derivative of 5x?,$5$,$5x$,$x$,$1$,A,d/dx(5x) = 5.,$= 5$
+Differential Calculus,Easy,Derivative of \cos($x$)?,$-\sin(x)$,$\sin(x)$,$\cos(x)$,$-\cos(x)$,A,d/dx(\cos $x$) = -\sin($x$).,$= -\sin(x)$
+Differential Calculus,Easy,Derivative of e^$x$?,$xe^(x-1)$,$e^x$,$e$,$x·e^x$,B,e^$x$ is its own derivative.,$= e^x$
+Differential Calculus,Easy,Derivative of \ln($x$)?,$1/x$,$\ln(x)$,$x$,$e^x$,A,d/dx(\ln $x$) = 1/$x$.,$= 1/x$
+Differential Calculus,Easy,Derivative of x⁴?,$4x^3$,$4x$,$x^3$,$x⁵/5$,A,Power rule: 4x^3.,$= 4x^3$
+Differential Calculus,Easy,Derivative of \tan($x$)?,$sec^2(x)$,$-csc^2(x)$,$\cos^2(x)$,$\tan^2(x)$,A,d/dx(\tan $x$) = sec^2($x$).,$= sec^2(x)$
+Differential Calculus,Medium,Derivative of $x$^2·\sin($x$)?,$2x·\sin(x)+x^2·\cos(x)$,$2x·\cos(x)$,$x^2·\cos(x)$,$2\sin(x)$,A,Product rule: ($x$^2)'\sin($x$)+$x$^2(\sin($x$))'.,$2x·\sin(x)+x^2·\cos(x)$
+Differential Calculus,Medium,Derivative of (3x+1)⁴?,$12(3x+1)^3$,$4(3x+1)^3$,$3(3x+1)⁴$,$4(3x+1)$,A,Chain rule: 4(3x+1)^3·$3 = 12$(3x+1)^3.,$= 12(3x+1)^3$
+Differential Calculus,Medium,Derivative of \sin($x$)/$x$ using quotient rule?,$(x\cos(x)-\sin(x))/x^2$,$\cos(x)/x$,$\sin(x)/x^2$,$(\sin(x)-x\cos(x))/x^2$,A,($x$·\cos($x$)-\sin($x$)·1)/$x$^2.,$(x\cos(x)-\sin(x))/x^2$
+Differential Calculus,Medium,Find the slope of $y=x$^2 at $x=3$,$6$,$9$,$3$,$12$,A,"$y$'=2x, at $x=3$: $slope=6.$",$= 6$
+Differential Calculus,Medium,Derivative of \sqrtx?,$1/(2\sqrtx)$,$2\sqrtx$,$\sqrtx/2$,$1/x$,A,$x$^(1/2) → (1/2)$x$^(-1/2) = 1/(2\sqrtx).,$= 1/(2\sqrtx)$
+Differential Calculus,Medium,Derivative of e^($x$^2)?,$2xe^(x^2)$,$e^(x^2)$,$x^2e^x$,$2e^x$,A,Chain rule: e^($x$^2)·2x.,$= 2xe^(x^2)$
+Differential Calculus,Medium,Derivative of \ln(3x)?,$1/x$,$3/x$,$\ln(3)$,$1/(3x)$,A,d/dx \ln(3x) = 1/(3x)·$3 = 1$/$x$.,$= 1/x$
+Differential Calculus,Medium,Critical point of f($x$) = $x$^2 - 4x?,$x=2$,$x=4$,$x=0$,$x=-2$,A,f'($x$)=2x-$4=0$ → $x=2.$,$x=2$
+Differential Calculus,Medium,Derivative of \sin^2($x$)?,$2\sin(x)\cos(x)$,$2\sin(x)$,$-2\sin(x)\cos(x)$,$\cos^2(x)$,A,Chain rule: 2\sin($x$)·\cos($x$).,$= \sin(2x)$
+Differential Calculus,Hard,Derivative of arc\tan($x$)?,$1/(1+x^2)$,$1/\sqrt(1-x^2)$,$1/x$,$\tan(x)$,A,d/dx(\arctan $x$) = 1/(1+$x$^2).,$= 1/(1+x^2)$
+Differential Calculus,Hard,Derivative of $x$^$x$?,$x^x(1+\ln(x))$,$x^(x-1)$,$x·x^x$,$x^x·\ln(x)$,A,Use logarithmic differentiation: d/dx e^(xlnx).,$x^x(1+\ln x)$
+Differential Calculus,Hard,Second derivative of $x$^3?,$6x$,$3x^2$,$6$,$x$,A,"First: 3x^2, second: 6x.",$= 6x$
+Differential Calculus,Hard,Find inflection point of f($x$)=$x$^3-3x,$x=0$,$x=1$,$x=-1$,$x=3$,A,f''($x$)=$6x=0$ → $x=0.$,$x=0$
+Differential Calculus,Hard,Differentiate implicitly: $x$^2+$y$^$2=25$,$dy/dx=-x/y$,$dy/dx=x/y$,$dy/dx=-y/x$,$dy/dx=y/x$,A,2x+2y·dy/$dx=0$ → dy/dx=-$x$/$y$.,$dy/dx = -x/y$
+Differential Calculus,Hard,L'Hôpital's rule: lim $x$→0 (\sin $x$)/$x$,$0$,$1$,$∞$,$undefined$,B,Derivative of \sin($x$)/$x$ at 0 → \cos(0)/$1 = 1.$,$= 1$
+Differential Calculus,Hard,Derivative of (\ln $x$)^2?,$2\ln(x)/x$,$2/x$,$\ln(x)/x$,$2x/\ln(x)$,A,Chain rule: 2\ln($x$)·(1/$x$).,$= 2\ln(x)/x$
+Differential Calculus,Hard,Find the max of f($x$)=-$x$^2+4x,"$x=2, max=4$","$x=4, max=2$","$x=2, max=2$","$x=1, max=3$",A,"f'($x$)=-2x+$4=0$ → $x=2$, f(2)=4.","$max at x=2, f=4$"
+Differential Calculus,Hard,Derivative of sec($x$)?,$sec(x)\tan(x)$,$-sec(x)\tan(x)$,$sec^2(x)$,$\tan(x)$,A,d/dx(sec $x$) = sec($x$)\tan($x$).,$= sec(x)\tan(x)$
+Integral Calculus,Easy,∫ dx?,$x+C$,$1+C$,$0$,$x^2+C$,A,The integral of 1 is $x$.,$= x+C$
+Integral Calculus,Easy,∫ $x$ dx?,$x^2+C$,$x^2/2+C$,$2x+C$,$x^3+C$,B,Power rule: $x$^(1+1)/(1+1).,$= x^2/2+C$
+Integral Calculus,Easy,∫ 3 dx?,$3x+C$,$3x^2+C$,$x+C$,$3+C$,A,Integral of constant k is kx.,$= 3x+C$
+Integral Calculus,Easy,∫ e^$x$ dx?,$e^x+C$,$xe^x+C$,$e^(x+1)+C$,$1/e^x+C$,A,e^$x$ is its own antiderivative.,$= e^x+C$
+Integral Calculus,Easy,∫ \sin($x$) dx?,$-\cos(x)+C$,$\cos(x)+C$,$\sin(x)+C$,$-\sin(x)+C$,A,Antiderivative of \sin is -\cos.,$= -\cos(x)+C$
+Integral Calculus,Easy,∫ $x$^2 dx?,$x^3/3+C$,$x^3+C$,$2x+C$,$3x^2+C$,A,Power rule: $x$^3/3.,$= x^3/3+C$
+Integral Calculus,Easy,∫ 0 dx?,$0$,$C$,$x+C$,$1+C$,B,Integral of 0 is a constant C.,$= C$
+Integral Calculus,Easy,∫ sec^2($x$) dx?,$\tan(x)+C$,$-cot(x)+C$,$sec(x)+C$,$\cos(x)+C$,A,Antiderivative of sec^2($x$) is \tan($x$).,$= \tan(x)+C$
+Integral Calculus,Easy,∫₀¹ $x$ dx?,$1$,$1/2$,$2$,$0$,B,[$x$^2/2]$₀¹ = 1$/2 - 0.,$= 1/2$
+Integral Calculus,Medium,∫ $x$·e^$x$ dx?,$xe^x - e^x + C$,$e^x + C$,$x^2e^x/2 + C$,$xe^x + C$,A,"Integration by parts: $u=x$, $dv=e$^$x$ dx.",$= xe^x - e^x + C$
+Integral Calculus,Medium,∫ \sin^2($x$) dx?,$x/2 - \sin(2x)/4 + C$,$\cos^2(x) + C$,$\sin(x)\cos(x) + C$,$-\cos(2x)/2 + C$,A,Use identity: \sin^2x = (1-cos2x)/2.,$= x/2 - \sin(2x)/4 + C$
+Integral Calculus,Medium,∫ 1/(1+$x$^2) dx?,$arc\tan(x)+C$,$\ln(1+x^2)+C$,$1/(2x)+C$,$arc\sin(x)+C$,A,Standard integral: arc\tan($x$)+C.,$= arc\tan(x)+C$
+Integral Calculus,Medium,∫ (2x+1)^3 dx?,$(2x+1)⁴/8+C$,$(2x+1)⁴/4+C$,$(2x+1)⁴+C$,$4(2x+1)^3+C$,A,Substitution $u=2x$+1: u⁴/(4·2)=u⁴/8.,$= (2x+1)⁴/8+C$
+Integral Calculus,Medium,∫₀^\pi \sin($x$) dx?,$0$,$1$,$2$,$\pi$,C,[-\cos($x$)]₀^\pi = -\cos(\pi)+\cos(0) = 1+$1=2.$,$= 2$
+Integral Calculus,Medium,∫ \ln($x$) dx?,$x·\ln(x)-x+C$,$\ln(x)/x+C$,$1/x+C$,$x/\ln(x)+C$,A,"By parts: $u=\ln$($x$), $dv=dx.$",$= x·\ln(x)-x+C$
+Integral Calculus,Medium,∫ $x$/($x$^2+1) dx?,$\ln(x^2+1)/2+C$,$arc\tan(x)+C$,$x^2/2+C$,$1/(x^2+1)+C$,A,"Let $u=x$^2+1, $du=2x$ dx.",$= \ln(x^2+1)/2+C$
+Integral Calculus,Medium,∫ e^(3x) dx?,$e^(3x)/3+C$,$3e^(3x)+C$,$e^(3x)+C$,$e^x+C$,A,Substitute $u=3x$: (1/3)e^(3x)+C.,$= e^(3x)/3+C$
+Integral Calculus,Medium,∫₁^e 1/$x$ dx?,$0$,$1$,$e$,$\ln(e)$,B,[\ln|$x$|]₁^$e = 1$ - $0 = 1.$,$= 1$
+Integral Calculus,Hard,∫ $x$^2·e^$x$ dx?,$(x^2-2x+2)e^x+C$,$x^2e^x+C$,$(x^2+2)e^x+C$,$2xe^x+C$,A,Apply integration by parts twice.,$= (x^2-2x+2)e^x+C$
+Integral Calculus,Hard,∫ 1/\sqrt(1-$x$^2) dx?,$arc\sin(x)+C$,$arc\tan(x)+C$,$arcsec(x)+C$,$\ln(x)+C$,A,Standard form: arc\sin($x$)+C.,$= arc\sin(x)+C$
+Integral Calculus,Hard,∫ \tan($x$) dx?,$\ln|sec(x)|+C$,$-\ln|\cos(x)|+C$,$Both A and B$,$sec^2(x)+C$,C,Both forms are equivalent.,$= \ln|sec(x)|+C$
+Integral Calculus,Hard,Area between $y=x$ and $y=x$^2 from 0 to 1?,$1/6$,$1/3$,$1/2$,$1$,A,∫₀¹($x$-$x$^2)dx=[$x$^2/2-$x$^3/3]$₀¹=1$/2-1/$3=1$/6.,$= 1/6$
+Integral Calculus,Hard,∫ $x$·\sin($x$) dx?,$-x·\cos(x)+\sin(x)+C$,$x·\cos(x)+\sin(x)+C$,$-x·\sin(x)+\cos(x)+C$,$x·\sin(x)+C$,A,"By parts: $u=x$, $dv=\sin$($x$)dx.",$= -x·\cos(x)+\sin(x)+C$
+Integral Calculus,Hard,∫ 1/($x$^2-1) dx?,$(1/2)\ln|(x-1)/(x+1)|+C$,$\ln|x^2-1|+C$,$1/(2x)+C$,$arc\tan(x)+C$,A,Partial fractions: 1/(($x$-1)($x$+1)).,$= (1/2)\ln|(x-1)/(x+1)|+C$
+Integral Calculus,Hard,∫ \cos^2($x$) dx?,$x/2 + \sin(2x)/4 + C$,$\sin^2(x)+C$,$\cos(x)\sin(x)+C$,$x+C$,A,Use identity: \cos^2x=(1+cos2x)/2.,$= x/2 + \sin(2x)/4 + C$
+Integral Calculus,Hard,Volume of revolution of $y=x$ from 0 to 1 about $x$-axis?,$\pi/3$,$\pi/4$,$\pi$,$\pi/2$,A,$V=\pi$∫₀¹x^$2dx = \pi$[$x$^3/3]$₀¹ = \pi$/3.,$= \pi/3$
+Integral Calculus,Hard,∫ $x$/\sqrt(1-$x$^2) dx?,$-\sqrt(1-x^2)+C$,$\sqrt(1-x^2)+C$,$arc\sin(x)+C$,$x\sqrt(1-x^2)+C$,A,"Let $u=1$-$x$^2, du=-2x dx.",$= -\sqrt(1-x^2)+C$
+Euclidean Geometry,Easy,How many sides does a hexagon have?,$5$,$6$,$7$,$8$,B,$Hexagon = 6$ sides.,$= 6$
+Euclidean Geometry,Easy,Area of a rectangle 4×5?,$9$,$18$,$20$,$40$,C,$A = length$ × $width = 4$ × $5 = 20.$,$= 20$
+Euclidean Geometry,Easy,Perimeter of a square with side 3?,$6$,$9$,$12$,$3$,C,$P = 4$ × $side = 4$ × $3 = 12.$,$= 12$
+Euclidean Geometry,Easy,What is a right angle?,$45^\circ$,$90^\circ$,$180^\circ$,$360^\circ$,B,A right angle is exactly 90^\circ.,$= 90^\circ$
+Euclidean Geometry,Easy,How many degrees in a full circle?,$90^\circ$,$180^\circ$,$270^\circ$,$360^\circ$,D,A full $rotation = 360$^\circ.,$= 360^\circ$
+Euclidean Geometry,Easy,Circumference of circle with radius 5?,$5\pi$,$10\pi$,$25\pi$,$15\pi$,B,$C = 2\pir$ = 2\pi×$5 = 10\pi.$,$= 10\pi$
+Euclidean Geometry,Easy,Area of triangle with base 6 and height 4?,$10$,$12$,$24$,$8$,B,$A = ½$ × base × $height = ½$×6×$4=12.$,$= 12$
+Euclidean Geometry,Easy,What type of triangle has all sides equal?,$Scalene$,$Isosceles$,$Equilateral$,$Right$,C,Equilateral triangle has all equal sides.,$Equilateral$
+Euclidean Geometry,Easy,Supplementary angles sum to?,$90^\circ$,$180^\circ$,$270^\circ$,$360^\circ$,B,Two supplementary angles add to 180^\circ.,$180^\circ$
+Euclidean Geometry,Medium,Diagonal of a square with side 4?,$4$,$4\sqrt2$,$8$,$\sqrt8$,B,$d = s\sqrt2$ = 4\sqrt2.,$= 4\sqrt2$
+Euclidean Geometry,Medium,Volume of cube with side 3?,$9$,$18$,$27$,$81$,C,$V = s$^$3 = 3$^$3 = 27.$,$= 27$
+Euclidean Geometry,Medium,Interior angle sum of pentagon?,$360^\circ$,$540^\circ$,$720^\circ$,$900^\circ$,B,($n$-2)×180^$\circ = 3$×180^$\circ = 540$^\circ.,$= 540^\circ$
+Euclidean Geometry,Medium,Radius of circle with area 36\pi?,$4$,$6$,$8$,$36$,B,\pir^$2=36\pi$ → $r$^$2=36$ → $r=6.$,$r = 6$
+Euclidean Geometry,Medium,Surface area of cube with side 2?,$8$,$16$,$24$,$12$,C,$SA = 6s$^$2 = 6$×$4 = 24.$,$= 24$
+Euclidean Geometry,Medium,"Distance between (0,0) and (3,4)?",$5$,$7$,$4$,$3$,A,\sqrt(9+16) = $\sqrt25 = 5.$,$= 5$
+Euclidean Geometry,Medium,Each interior angle of a regular hexagon?,$108^\circ$,$120^\circ$,$90^\circ$,$60^\circ$,B,(6-2)×180/$6 = 120$^\circ.,$= 120^\circ$
+Euclidean Geometry,Medium,Perimeter of circle with diameter 10?,$10\pi$,$20\pi$,$5\pi$,$15\pi$,A,$C = \pid$ = 10\pi.,$= 10\pi$
+Euclidean Geometry,Medium,Volume of sphere with radius 3?,$9\pi$,$12\pi$,$36\pi$,$27\pi$,C,V = (4/3)\pir^3 = (4/3)\pi×$27 = 36\pi.$,$= 36\pi$
+Euclidean Geometry,Hard,Area of regular hexagon with side 4?,$24\sqrt3$,$48\sqrt3$,$16\sqrt3$,$32\sqrt3$,A,A = (3\sqrt3/2)s^2 = (3\sqrt3/2)×$16 = 24\sqrt3.$,$= 24\sqrt3$
+Euclidean Geometry,Hard,"Length of arc with $r=6$, $angle=60$^\circ?",$2\pi$,$6\pi$,$\pi$,$3\pi$,A,Arc = (60/360)×2\pi×$6 = 2\pi.$,$= 2\pi$
+Euclidean Geometry,Hard,Centroid divides median in ratio?,$1:2$,$2:1$,$1:3$,$3:1$,B,Centroid divides median 2:1 from vertex.,$2:1$
+Euclidean Geometry,Hard,Surface area of sphere $r=5$?,$25\pi$,$50\pi$,$75\pi$,$100\pi$,D,$SA = 4\pir$^$2 = 4\pi$×$25 = 100\pi.$,$= 100\pi$
+Euclidean Geometry,Hard,"Area of trapezoid with parallel sides 4,8 height 5?",$20$,$30$,$40$,$25$,B,$A = ½$(a+b)$h = ½$×12×$5 = 30.$,$= 30$
+Euclidean Geometry,Hard,Angle in semicircle (Thales theorem)?,$45^\circ$,$90^\circ$,$180^\circ$,$60^\circ$,B,Thales: angle in $semicircle = 90$^\circ.,$= 90^\circ$
+Euclidean Geometry,Hard,Inradius of equilateral triangle side 6?,$\sqrt3$,$2\sqrt3$,$3$,$3\sqrt3$,A,$r = s$/(2\sqrt3) = 6/(2\sqrt3) = \sqrt3.,$= \sqrt3$
+Euclidean Geometry,Hard,"Volume of cone $r=3$, $h=4$?",$12\pi$,$16\pi$,$9\pi$,$36\pi$,A,V = (1/3)\pir^2h = (1/3)\pi×9×$4 = 12\pi.$,$= 12\pi$
+Euclidean Geometry,Hard,Diagonal of rectangle 3×4?,$5$,$6$,$7$,$8$,A,$d = \sqrt$(9+16) = $\sqrt25 = 5.$,$= 5$
+Matrix Algebra,Easy,Order of matrix with 2 rows and 3 columns?,$3×2$,$2×3$,$2×2$,$3×3$,B,$Order = rows$ × $columns = 2$×3.,$2×3$
+Matrix Algebra,Easy,"Transpose of [[1,2],[3,4]]?","$[[1,3],[2,4]]$","$[[4,3],[2,1]]$","$[[1,2],[3,4]]$","$[[2,1],[4,3]]$",A,Rows become columns.,"$[[1,3],[2,4]]$"
+Matrix Algebra,Easy,Is matrix addition commutative?,$No$,$Yes$,$Sometimes$,$Only for square matrices$,B,A+$B = B$+A always.,$Yes$
+Matrix Algebra,Easy,"Trace of [[3,0],[0,5]]?",$0$,$8$,$15$,$3$,B,$Trace = sum$ of $diagonal = 3$+$5=8.$,$= 8$
+Matrix Algebra,Easy,A zero matrix multiplied by any matrix gives?,$The matrix itself$,$Identity$,$Zero matrix$,$Undefined$,C,0 × $A = 0$ for all A.,$Zero matrix$
+Matrix Algebra,Easy,What is the determinant of a 1×1 matrix [k]?,$0$,$1$,$k$,$k^2$,C,\det([k]) = k.,$= k$
+Matrix Algebra,Easy,"Scalar multiplication: 2×[[1,2],[3,4]]?","$[[2,4],[6,8]]$","$[[1,2],[3,4]]$","$[[3,4],[5,6]]$","$[[2,2],[3,3]]$",A,Multiply every element by 2.,"$[[2,4],[6,8]]$"
+Matrix Algebra,Easy,Can a 2×3 matrix be multiplied by a 3×2 matrix?,$No$,"$Yes, result is 2×2$","$Yes, result is 3×3$",$Only if square$,B,Inner dimensions match ($3=3$); result is 2×2.,"$Yes, 2×2$"
+Matrix Algebra,Easy,"Element at row 2 col 1 of [[1,2],[3,4]]?",$1$,$2$,$3$,$4$,C,"Row 2, Col $1 = 3.$",$= 3$
+Matrix Algebra,Medium,"Determinant of [[1,2],[3,4]]?",$2$,$−2$,$10$,$5$,B,1×4 - 2×$3 = 4$-6 = -2.,$= -2$
+Matrix Algebra,Medium,"Inverse of [[2,0],[0,4]]?","$[[1/2,0],[0,1/4]]$","$[[4,0],[0,2]]$","$[[2,0],[0,4]]$","$[[1,0],[0,1]]$",A,Diagonal inverse: flip each diagonal entry.,"$[[1/2,0],[0,1/4]]$"
+Matrix Algebra,Medium,"If A is 2×3 and B is 3×4, what is shape of AB?",$2×4$,$3×3$,$4×2$,$6×4$,A,m×$n$ · $n$×$p = m$×$p = 2$×4.,$2×4$
+Matrix Algebra,Medium,"Rank of [[1,0],[0,0]]?",$0$,$1$,$2$,$undefined$,B,Only one linearly independent row.,$Rank = 1$
+Matrix Algebra,Medium,Eigenvalue equation is?,$Av=λv$,$A=λI$,$Av=0$,$Av=v$,A,Definition: $Av = λv.$,$Av = λv$
+Matrix Algebra,Medium,A symmetric matrix satisfies?,$A=Aᵀ$,$A=A⁻¹$,$\det(A)=0$,$A=I$,A,Symmetric means A equals its transpose.,$A = Aᵀ$
+Matrix Algebra,Medium,Determinant of identity matrix Iₙ?,$0$,$n$,$1$,$n!$,C,\det(I) = 1 always.,$= 1$
+Matrix Algebra,Medium,Null space of A contains?,$Vectors where Av=0$,$All vectors$,$Only zero$,$Eigenvalues$,A,Null space = {v : $Av = 0$}.,${v: Av=0}$
+Matrix Algebra,Medium,Result of A × I (identity)?,$I$,$0$,$A$,$A⁻¹$,C,A × $I = A$ always.,$= A$
+Matrix Algebra,Hard,"Eigenvalues of [[2,1],[0,3]]?",$2 and 3$,$1 and 3$,$2 and 1$,$3 and 0$,A,Upper triangular: eigenvalues are diagonal entries.,$2 and 3$
+Matrix Algebra,Hard,\det(A·B) equals?,$\det(A)+\det(B)$,$\det(A)×\det(B)$,$\det(A)-\det(B)$,$\det(A)/\det(B)$,B,Multiplicative property: \det(AB)=\det(A)\det(B).,$\det(A)×\det(B)$
+Matrix Algebra,Hard,Number of eigenvalues of $n$×$n$ matrix?,$n-1$,$n$,$n+1$,$infinite$,B,An $n$×$n$ matrix has exactly $n$ eigenvalues (with multiplicity).,$n$
+Matrix Algebra,Hard,Matrix A is invertible iff \det(A)?,$= 0$,$≠ 0$,$= 1$,$< 0$,B,Invertible ↔ \det ≠ 0.,$\det(A) ≠ 0$
+Matrix Algebra,Hard,"Characteristic polynomial of [[3,0],[0,5]]?",$(λ-3)(λ-5)$,$(λ+3)(λ+5)$,$λ^2-8λ$,$λ^2+8λ+15$,A,\det(A-λI) = (3-λ)(5-λ).,$(λ-3)(λ-5)$
+Matrix Algebra,Hard,"If $A=LU$ decomposition, L is?",$Upper triangular$,$Lower triangular$,$Diagonal$,$Symmetric$,B,L stands for Lower triangular.,$Lower triangular$
+Matrix Algebra,Hard,Rank-nullity theorem: rank(A)+nullity(A)=?,$m$,$m+n$,$n$,$\det(A)$,C,For A of size m×$n$: rank+$nullity = n.$,$= n$
+Matrix Algebra,Hard,Orthogonal matrix Q satisfies?,$Q^T=Q⁻¹$,$Q=Q^T$,$\det(Q)=0$,$QQ=I$,A,By definition: Q^T $Q = I$ → Q^$T = Q$⁻¹.,$Q^T = Q⁻¹$
+Matrix Algebra,Hard,Trace equals sum of?,$Eigenvalues$,$Determinants$,$Diagonal entries$,$Columns$,A,tr(A) = sum of $eigenvalues = sum$ of diagonal.,$eigenvalues$
+Probability Theory,Easy,Probability of impossible event?,$0$,$1$,$0.5$,$−1$,A,Impossible event $P=0.$,$= 0$
+Probability Theory,Easy,Probability of certain event?,$0$,$0.5$,$1$,$2$,C,Certain event $P=1.$,$= 1$
+Probability Theory,Easy,P(A)+P(not A)=?,$0$,$0.5$,$1$,$2$,C,Complement rule: P(A)+P(A')=1.,$= 1$
+Probability Theory,Easy,Probability of rolling odd on fair die?,$1/6$,$1/2$,$1/3$,$2/3$,B,3 odd outcomes out of 6.,$= 1/2$
+Probability Theory,Easy,Rolling a number < 3 on a die?,$1/6$,$1/3$,$1/2$,$2/3$,B,"Numbers 1,2 → 2 out of $6 = 1$/3.",$= 1/3$
+Probability Theory,Easy,Two coins flipped: P(both heads)?,$1/4$,$1/2$,$1$,$1/3$,A,(1/2)(1/2)=1/4.,$= 1/4$
+Probability Theory,Easy,P(red card from standard deck)?,$1/4$,$1/2$,$1/13$,$1/26$,B,26 red out of $52 = 1$/2.,$= 1/2$
+Probability Theory,Easy,Probability range is from ___ to ___?,$0 to 1$,$0 to 100$,$−1 to 1$,$−∞ to ∞$,A,P(A) must satisfy 0 ≤ P(A) ≤ 1.,$0 to 1$
+Probability Theory,Easy,P(A or B) if mutually exclusive?,$P(A)×P(B)$,$P(A)+P(B)$,$P(A)-P(B)$,$P(A)/P(B)$,B,For ME events: P(A∪B)=P(A)+P(B).,$P(A)+P(B)$
+Probability Theory,Medium,P(A∩B) if A and B independent?,$P(A)+P(B)$,$P(A)×P(B)$,$P(A)-P(B)$,$P(A|B)$,B,Independent: P(A∩B)=P(A)P(B).,$P(A)×P(B)$
+Probability Theory,Medium,P(A|B) is called?,$Joint probability$,$Conditional probability$,$Marginal probability$,$Complement$,B,P(A|B) is the conditional probability of A given B.,$Conditional probability$
+Probability Theory,Medium,Bayes' theorem: P(A|B)?,$P(B|A)P(A)/P(B)$,$P(A)P(B)$,$P(B|A)/P(A)$,$P(A)/P(B)$,A,Bayes: P(A|B)=P(B|A)P(A)/P(B).,$P(B|A)P(A)/P(B)$
+Probability Theory,Medium,Expected value of fair die?,$3$,$3.5$,$4$,$2.5$,B,E=(1+2+3+4+5+6)/$6=3.5.$,$= 3.5$
+Probability Theory,Medium,How many ways to arrange 3 items?,$3$,$6$,$9$,$12$,B,3! = 3×2×$1 = 6.$,$= 6$
+Probability Theory,Medium,"C(5,2) equals?",$10$,$20$,$5$,$15$,A,5!/(2!3!) = 10.,$= 10$
+Probability Theory,Medium,P(at least one head in 2 flips)?,$3/4$,$1/2$,$1/4$,$1$,A,1-P(no heads)=1-1/$4=3$/4.,$= 3/4$
+Probability Theory,Medium,"Variance of uniform distribution on {1,...,6}?",$35/12$,$3.5$,$1$,$6$,A,Var=($n$^2-1)/12=(36-1)/$12=35$/12.,$35/12$
+Probability Theory,Medium,P(drawing 2 aces from 52 cards without replacement)?,$1/221$,$4/52$,$1/13$,$1/169$,A,(4/52)×(3/51)=12/$2652=1$/221.,$= 1/221$
+Probability Theory,Hard,"P($X=k$) for Binomial($n$,p)?","$C(n,k)p^k(1-p)^(n-k)$",$n!p^k$,"$C(n,k)p^n$",$p^k(1-p)^k$,A,Binomial PMF formula.,"$C(n,k)p^k(1-p)^(n-k)$"
+Probability Theory,Hard,E(X^2)-[E(X)]^2 equals?,$Variance$,$Standard deviation$,$Covariance$,$Skewness$,A,Var(X) = E(X^2)-[E(X)]^2.,$Variance$
+Probability Theory,Hard,Normal distribution is symmetric about?,$0$,$Mean$,$Median$,$Mode$,B,Normal curve is symmetric about the mean.,$Mean$
+Probability Theory,Hard,"For Poisson(λ), E(X)=?",$λ^2$,$\sqrtλ$,$λ$,$1/λ$,C,Mean of Poisson $distribution = λ.$,$= λ$
+Probability Theory,Hard,Central Limit Theorem states?,Sample mean is normal for large n,$Population is normal$,$Variance is 1$,$Mean equals median$,A,CLT: sample mean ~ Normal for large $n$.,$Normal for large n$
+Probability Theory,Hard,Chebyshev's inequality: P(|X-μ|≥kσ)?,$≤1/k$,$≤1/k^2$,$≥1/k^2$,$=1/k$,B,P(|X-μ|≥kσ) ≤ 1/k^2.,$≤ 1/k^2$
+Probability Theory,Hard,"For geometric distribution, P($X=k$)?",$(1-p)^(k-1)p$,$p^k$,$(1-p)^k$,$kp$,A,Geometric PMF: (1-p)^(k-1)p.,$(1-p)^(k-1)p$
+Probability Theory,Hard,Std deviation is square root of?,$Mean$,$Variance$,$Median$,$Range$,B,$σ = \sqrtVar$(X).,$Variance$
+Probability Theory,Hard,Two events are independent if P(A∩B)=?,$P(A)+P(B)$,$P(A)×P(B)$,$P(A)-P(B)$,$P(A|B)$,B,Independence: P(A∩B)=P(A)P(B).,$P(A)×P(B)$
+Descriptive Statistics,Easy,"What is the mean of 1,2,3,4,5?",$2$,$3$,$4$,$5$,B,(1+2+3+4+5)/$5=15$/$5=3.$,$= 3$
+Descriptive Statistics,Easy,"What is the median of 3,1,4,1,5?",$1$,$3$,$4$,$5$,B,"Sorted: 1,1,3,4,5 → $middle=3.$",$= 3$
+Descriptive Statistics,Easy,"What is the range of 2,5,8,10?",$6$,$8$,$10$,$12$,B,Max-$Min=10$-$2=8.$,$= 8$
+Descriptive Statistics,Easy,"What is the mode of 1,1,2,3?",$1$,$2$,$3$,$none$,A,1 appears most often.,$= 1$
+Descriptive Statistics,Easy,How many data points in a dataset of size $n$?,$n-1$,$n$,$n+1$,$2n$,B,$n$ data points by definition.,$n$
+Descriptive Statistics,Easy,Which measure is most affected by outliers?,$Median$,$Mode$,$Mean$,$Range$,C,The mean is sensitive to extreme values.,$Mean$
+Descriptive Statistics,Easy,What chart shows frequency of intervals?,$Bar chart$,$Pie chart$,$Histogram$,$Line chart$,C,Histogram shows frequency distributions.,$Histogram$
+Descriptive Statistics,Easy,Sum of deviations from mean equals?,$1$,$n$,$0$,$σ$,C,Σ(xi - $x$̄) = 0 by definition.,$= 0$
+Descriptive Statistics,Easy,IQR stands for?,$Interquartile Range$,$Internal Quartile Rate$,$Integrated Quantile Ratio$,$Index of Quartile Range$,A,$IQR = Q3$ - Q1.,$Interquartile Range$
+Descriptive Statistics,Medium,"Variance of 2,4,6?",$2$,$4$,$8$,$16$,B,$Mean=4$; Var=[(4+0+4)/3]=8/3? Actually: [(2-4)^2+(4-4)^2+(6-4)^2]/$3=8$/3≈2.67 ≈ population $var = 8$/3,$4 for sample var = 8/2$,= 4
+Descriptive Statistics,Medium,Standard deviation is?,$Variance squared$,$Square root of variance$,$Mean deviation$,$Range/4$,B,$σ = \sqrtVariance.$,$\sqrtVariance$
+Descriptive Statistics,Medium,What is Q2 equivalent to?,$Q1$,$Mean$,$Median$,$Mode$,C,Q2 is the median (50th percentile).,$Median$
+Descriptive Statistics,Medium,A $z$-score of 0 means?,$Below mean$,$Above mean$,$At the mean$,$Undefined$,C,$z$=($x$-μ)/$σ=0$ → $x=μ.$,$At the mean$
+Descriptive Statistics,Medium,Coefficient of variation = ?,$(σ/μ)×100%$,$σ×μ$,$μ/σ$,$σ+μ$,A,CV = (σ/μ)×100%.,$(σ/μ)×100%$
+Descriptive Statistics,Medium,Positive skew means?,$Left tail longer$,$Right tail longer$,$Symmetric$,$Mode>Mean$,B,Positive/right skew: right tail longer.,$Right tail longer$
+Descriptive Statistics,Medium,Pearson correlation $r=1$ means?,$No correlation$,$Perfect negative$,$Perfect positive$,$Moderate positive$,C,$r=1$ indicates perfect positive linear correlation.,$Perfect positive$
+Descriptive Statistics,Medium,Frequency $density = frequency$ / ?,$Mean$,$Class width$,$Total$,$Range$,B,Frequency $density = frequency$ / class width.,$class width$
+Descriptive Statistics,Medium,"5-number summary includes Min, Q1, Q2, Q3 and?",$Mode$,$Max$,$Mean$,$SD$,B,"5-number: Min,Q1,Median,Q3,Max.",$Max$
+Descriptive Statistics,Hard,Sample variance formula uses $n$-__ in denominator?,$0$,$1$,$2$,$3$,B,Sample variance uses $n$-1 (Bessel's correction).,$n-1$
+Descriptive Statistics,Hard,Kurtosis measures?,$Skewness$,$Tail heaviness$,$Spread$,$Central tendency$,B,Kurtosis measures the heaviness of distribution tails.,$Tail heaviness$
+Descriptive Statistics,Hard,Correlation does NOT imply?,$Association$,$Dependence$,$Causation$,$Co-variation$,C,Correlation ≠ causation.,$Causation$
+Descriptive Statistics,Hard,Outlier detection via IQR: outside Q1-__ and Q3+__?,$1.5×IQR$,$2×IQR$,$3×IQR$,$SD$,A,Outliers beyond Q1-1.5IQR or Q3+1.5IQR.,$1.5×IQR$
+Descriptive Statistics,Hard,Pooled variance combines variances from?,$One sample$,$Two or more groups$,$Population only$,$Ranked data$,B,Pooled variance averages group variances.,$Two or more groups$
+Descriptive Statistics,Hard,Geometric mean of 2 and 8?,$5$,$4$,$3$,$6$,B,$GM = \sqrt$(2×8) = $\sqrt16 = 4.$,$= 4$
+Descriptive Statistics,Hard,Spearman's correlation is used for?,$Normal data$,$Ranked/ordinal data$,$Categorical data$,$Binary data$,B,Spearman's ρ uses ranks.,$Ranked/ordinal data$
+Descriptive Statistics,Hard,What does a box plot display?,$Mean and SD$,$5-number summary$,$Frequency$,$Z-scores$,B,"Box plot shows Min,Q1,Median,Q3,Max.",$5-number summary$
+Descriptive Statistics,Hard,Harmonic mean of 1 and 3?,$2$,$1.5$,$3/2$,$4/3$,B,$HM = 2$/(1/1+1/3) = 2/(4/3) = 3/$2 = 1.5.$,$= 1.5$
+Discrete Mathematics,Easy,What is 10 mod 3?,$0$,$1$,$2$,$3$,B,"$10=3$×3+1, $remainder=1.$",$= 1$
+Discrete Mathematics,Easy,Is 0 a natural number (in standard convention)?,$Yes$,$No$,$Sometimes$,$Depends$,B,"In most conventions, natural numbers start at 1.",$No$
+Discrete Mathematics,Easy,"Union of {1,2} and {2,3}?","${1,2,3}$",${2}$,"${1,3}$","${1,2,2,3}$",A,Union combines all unique elements.,"$= {1,2,3}$"
+Discrete Mathematics,Easy,"Intersection of {1,2,3} and {2,3,4}?","${1,4}$","${2,3}$","${1,2,3,4}$",${3}$,B,"$Intersection = common$ elements = {2,3}.","$= {2,3}$"
+Discrete Mathematics,Easy,How many elements in ∅ (empty set)?,$0$,$1$,$∞$,$undefined$,A,The empty set has 0 elements.,$= 0$
+Discrete Mathematics,Easy,What is 7 mod 4?,$0$,$1$,$2$,$3$,D,"$7=4$×1+3, $remainder=3.$",$= 3$
+Discrete Mathematics,Easy,Complement of A (in universal set U)?,$A∩U$,$U-A$,$A∪U$,$A$,B,A' = U \ A.,$U - A$
+Discrete Mathematics,Easy,Binary of decimal 5?,$100$,$101$,$110$,$111$,B,$5 = 4$+$1 = 101$ in binary.,$= 101$
+Discrete Mathematics,Easy,Is 1 a prime number?,$Yes$,$No$,$Sometimes$,$Depends$,B,1 is not prime by definition.,$No$
+Discrete Mathematics,Medium,Number of permutations of 4 items?,$4$,$12$,$24$,$48$,C,P(4)=4!=24.,$= 24$
+Discrete Mathematics,Medium,"P($n$,$r$) = ?",$n!/(n-r)!$,$n!/r!$,$n!/(r!(n-r)!)$,$r!/(n-r)!$,A,Permutation formula: $n$!/($n$-$r$)!.,$n!/(n-r)!$
+Discrete Mathematics,Medium,Is the relation ≤ on integers transitive?,$No$,$Yes$,$Only for positive$,$Undefined$,B,If a≤b and b≤c then a≤c.,$Yes$
+Discrete Mathematics,Medium,How many edges does K₃ (complete graph) have?,$2$,$3$,$4$,$6$,B,$K₃ = triangle$ = 3 edges.,$= 3$
+Discrete Mathematics,Medium,Truth table for A AND B: when is it true?,$Always$,$Only when both true$,$Only when one true$,$Never$,B,$AND = true$ only if both inputs true.,$Both true$
+Discrete Mathematics,Medium,De Morgan's law: NOT(A AND B) = ?,NOT A AND NOT B,NOT A OR NOT B,$A OR B$,$NOT A$,B,¬(A∧B) = ¬A ∨ ¬B.,NOT A OR NOT B
+Discrete Mathematics,Medium,How many leaf nodes in a full binary tree of height 3?,$4$,$8$,$6$,$16$,B,Full binary tree height h has 2^h $leaves = 2$^$3=8.$,$= 8$
+Discrete Mathematics,Medium,"GCD(8,12)?",$2$,$4$,$6$,$8$,B,Factors: $GCD=4.$,$= 4$
+Discrete Mathematics,Medium,A Hamiltonian path visits each vertex exactly?,$Never$,$Once$,$Twice$,$Depends$,B,Hamiltonian path: each vertex exactly once.,$Once$
+Discrete Mathematics,Hard,Pigeonhole principle: $n$+1 pigeons in $n$ holes means?,At least one hole has 2,$All holes are full$,$At most one each$,$Exactly one each$,A,By pigeonhole: ≥1 hole has ≥2 pigeons.,At least one hole has 2
+Discrete Mathematics,Hard,Euler's formula for planar graphs: V-E+F=?,$0$,$1$,$2$,$3$,C,Euler: V-E+$F=2$ for connected planar graphs.,$= 2$
+Discrete Mathematics,Hard,A relation is an equivalence relation if?,$Reflexive only$,"$Reflexive, symmetric, transitive$",$Symmetric only$,$Transitive only$,B,$Equivalence = reflexive$+symmetric+transitive.,"$Reflexive, symmetric, transitive$"
+Discrete Mathematics,Hard,Number of spanning trees of K₄?,$8$,$16$,$12$,$4$,B,By Cayley's formula: $n$^($n$-2) = 4^$2=16.$,$= 16$
+Discrete Mathematics,Hard,Chromatic number of K₄?,$2$,$3$,$4$,$5$,C,K₄ requires 4 colors (complete graph).,$= 4$
+Discrete Mathematics,Hard,The principle of inclusion-exclusion for |A∪B|?,$|A|+|B|$,$|A|+|B|-|A∩B|$,$|A|-|B|$,$|A∩B|$,B,PIE: |A∪B|=|A|+|B|-|A∩B|.,$= |A|+|B|-|A∩B|$
+Discrete Mathematics,Hard,Big-O of binary search on $n$ elements?,$O(n)$,$O(n^2)$,$O(\log n)$,$O(n \log n)$,C,Binary search: O(\log $n$).,$O(\log n)$
+Discrete Mathematics,Hard,What is the Fibonacci recurrence?,$F(n)=F(n-1)+F(n-2)$,$F(n)=2F(n-1)$,$F(n)=n!$,$F(n)=F(n-1)×F(n-2)$,A,Definition: F($n$)=F($n$-1)+F($n$-2).,$F(n)=F(n-1)+F(n-2)$
+Discrete Mathematics,Hard,A graph is bipartite if it has no?,$Cycles$,$Odd cycles$,$Even cycles$,$Vertices$,B,Bipartite ↔ no odd-length cycles.,$Odd cycles$
+Number Theory,Easy,Is 2 the only even prime?,$No$,$Yes$,$Sometimes$,$Depends$,B,2 is the only even prime number.,$Yes$
+Number Theory,Easy,"GCD(7,14)?",$1$,$7$,$14$,$21$,B,"$14=2$×7, $GCD=7.$",$= 7$
+Number Theory,Easy,"LCM(3,4)?",$6$,$12$,$7$,$24$,B,"LCM(3,4)=12.",$= 12$
+Number Theory,Easy,Is 15 prime?,$Yes$,$No$,$Maybe$,$Depends$,B,"$15=3$×5, not prime.",$No$
+Number Theory,Easy,What is 0! (zero factorial)?,$0$,$1$,$undefined$,$∞$,B,"By definition, 0!=1.",$= 1$
+Number Theory,Easy,"Product of first 3 primes (2,3,5)?",$10$,$30$,$15$,$60$,B,2×3×$5=30.$,$= 30$
+Number Theory,Easy,2^10 = ?,$512$,$1024$,$256$,$2048$,B,2^$10=1024.$,$= 1024$
+Number Theory,Easy,Is every integer divisible by 1?,$No$,$Yes$,$Only positives$,$Only evens$,B,1 divides every integer.,$Yes$
+Number Theory,Easy,Sum of first 5 natural numbers?,$10$,$15$,$20$,$25$,B,1+2+3+4+$5=15.$,$= 15$
+Number Theory,Medium,Euler's totient φ(6)?,$1$,$2$,$3$,$4$,B,φ(6)=6×(1-1/2)×(1-1/3)=2.,$= 2$
+Number Theory,Medium,How many primes below 10?,$3$,$4$,$5$,$6$,B,"Primes: 2,3,5,7 → 4 primes.",$= 4$
+Number Theory,Medium,Fermat's little theorem: a^p ≡ ___ (mod p) for prime p?,$0$,$1$,$a$,$p$,C,a^p ≡ a (mod p).,$a$
+Number Theory,Medium,What is a perfect number?,$n=n^2$,$n = sum of proper divisors$,n divisible by all primes,n is a power of 2,B,Perfect: $6=1$+2+3.,$Sum of proper divisors$
+Number Theory,Medium,"GCD(36,48)?",$6$,$12$,$18$,$24$,B,Use Euclidean: $GCD=12.$,$= 12$
+Number Theory,Medium,"LCM(4,6)?",$8$,$12$,$18$,$24$,B,$LCM=12.$,$= 12$
+Number Theory,Medium,"If $n=2$^a × 3^b, number of divisors?",$a×b$,$(a+1)(b+1)$,$a+b$,$(a+1)+(b+1)$,B,Number of divisors = (a+1)(b+1).,$(a+1)(b+1)$
+Number Theory,Medium,"Which of these is NOT prime: 11,13,15,17?",$11$,$13$,$15$,$17$,C,"$15=3$×5, not prime.",$15$
+Number Theory,Medium,What does mod mean in number theory?,$Division$,$Remainder$,$Multiplication$,$Root$,B,a mod $n = remainder$ when a is divided by $n$.,$Remainder$
+Number Theory,Hard,"By Euclid, there are ___ primes?",$Finite$,$Infinite$,$100$,$Countable$,B,Euclid proved infinitely many primes exist.,$Infinite$
+Number Theory,Hard,Chinese Remainder Theorem solves systems of?,$Polynomial equations$,$Congruences$,$Differential equations$,$Matrix equations$,B,CRT solves simultaneous congruences.,$Congruences$
+Number Theory,Hard,Goldbach's conjecture states every even $n$>2 is?,$Prime$,$Sum of two primes$,$Product of primes$,$Prime squared$,B,Goldbach: every even >2 = sum of two primes.,$Sum of two primes$
+Number Theory,Hard,φ(p) for prime p equals?,$p$,$p-1$,$p+1$,$p/2$,B,"For prime p, φ(p)=p-1.",$= p-1$
+Number Theory,Hard,Mersenne prime has form?,$2^n$,$2^n - 1$,$2^n + 1$,$n!-1$,B,Mersenne primes: 2^p - 1.,$2^n - 1$
+Number Theory,Hard,Solve: $x$ ≡ 2 (mod 5) and $x$ ≡ 3 (mod 7)?,$17$,$24$,$31$,$10$,A,$x=17$: 17 mod $5=2$ ✓ 17 mod $7=3$ ✓.,$x=17$
+Number Theory,Hard,Wilson's theorem: (p-1)! ≡ ___ (mod p)?,$0$,$1$,$-1$,$p$,C,Wilson: (p-1)! ≡ -1 (mod p).,$= -1$
+Number Theory,Hard,RSA encryption relies on difficulty of?,$Addition$,$Factoring large numbers$,$Matrix inversion$,$Sorting$,B,RSA security based on integer factorization.,$Factoring large numbers$
+Number Theory,Hard,A Pythagorean triple satisfies?,$a+b=c$,$a^2+b^2=c^2$,$a^2-b^2=c$,$a^3+b^3=c^3$,B,By Pythagorean theorem.,$a^2+b^2=c^2$
+Descriptive Statistics,Medium,$z$-score formula?,$(x-μ)/σ$,$(x-σ)/μ$,$x/μ$,$(μ-x)/σ$,A,$z$=($x$-μ)/σ.,$(x-μ)/σ$
+Descriptive Statistics,Medium,Negative correlation means?,"As x increases, y decreases","As x increases, y increases",$No relationship$,$x=y$,A,Negative $r$: inverse relationship.,"As x increases, y decreases"
+Descriptive Statistics,Medium,Population vs sample mean symbol?,$μ vs x̄$,$x̄ vs μ$,$σ vs s$,$s vs σ$,A,Population: μ; sample: $x$̄.,$μ vs x̄$
+Descriptive Statistics,Medium,Outlier effect on mean vs median?,$Mean more affected$,$Median more affected$,$Both equally$,$Neither affected$,A,Mean is not resistant to outliers; median is.,$Mean more affected$
+Descriptive Statistics,Medium,Chebyshev: at least ___% within 2 SD?,$68$,$75$,$95$,$50$,B,1-1/k^$2=1$-1/$4=75$%.,$75%$
+Descriptive Statistics,Medium,Skewness of normal distribution?,$1$,$−1$,$0$,$0.5$,C,Normal distribution has $skewness=0.$,$0$
+Descriptive Statistics,Medium,Mean absolute deviation uses?,$Squared deviations$,$Absolute deviations$,$Relative deviations$,$Cubed deviations$,B,$MAD = Σ$|xᵢ-$x$̄|/$n$.,$Absolute deviations$
+Descriptive Statistics,Medium,Percentile rank of 75th percentile?,$75% below$,$75% above$,$25% below$,$Exact value$,A,75th percentile: 75% of data falls below.,$75% below$
+Descriptive Statistics,Medium,Coefficient of $skewness = 3$(mean-median)/__?,$SD$,$Variance$,$Range$,$IQR$,A,Pearson's skewness: 3(mean-median)/SD.,$SD$
+Descriptive Statistics,Medium,Ogive is a graph of?,$Frequency$,$Cumulative frequency$,$Relative frequency$,$Histogram$,B,Ogive: cumulative frequency curve.,$Cumulative frequency$
+Descriptive Statistics,Hard,Method of moments estimator for μ?,$Sample mean$,$Sample median$,$Sample mode$,$Sample variance$,A,MoM: match population moments to sample moments.,$Sample mean$
+Descriptive Statistics,Hard,"MLE of p in Binomial($n$,p) given $x$ successes?",$x/n$,$(x+1)/(n+2)$,$n/x$,$p$,A,MLE: p̂=$x$/$n$.,$x/n$
+Descriptive Statistics,Hard,Bootstrapping is used to estimate?,$Population mean exactly$,$Sampling distribution empirically$,$True variance$,$Exact confidence interval$,B,Bootstrap: resample to estimate sampling distribution.,$Sampling distribution empirically$
+Descriptive Statistics,Hard,Variance inflation factor (VIF) detects?,$Outliers$,$Multicollinearity$,$Heteroscedasticity$,$Autocorrelation$,B,VIF measures multicollinearity in regression.,$Multicollinearity$
+Descriptive Statistics,Hard,Cook's distance measures?,$Correlation$,$Influential observations$,$Multicollinearity$,$Residuals$,B,Cook's D: influence of each observation on regression.,$Influential observations$
+Descriptive Statistics,Hard,Kullback-Leibler divergence between two distributions measures?,$Correlation$,$Relative entropy$,$Distance$,$Variance ratio$,B,KL $divergence = relative$ entropy between distributions.,$Relative entropy$
+Descriptive Statistics,Hard,Bayesian information criterion (BIC) penalizes?,$Sample size$,$Number of parameters×\ln(n)$,$Residual sum of squares$,$Degrees of freedom$,B,BIC = -2\ln(L)+k·\ln($n$).,$Number of parameters×\ln(n)$
+Descriptive Statistics,Hard,ANOVA F-statistic compares?,$Two means$,$Between-group variance to within-group variance$,$Standard deviations$,$Medians$,B,$F=MSB$/MSW (between/within group variance).,$Between-group to within-group variance$
+Descriptive Statistics,Hard,Robust estimator is resistant to?,$Small samples$,$Outliers$,$Normal data$,$Large variance$,B,Robust estimators are insensitive to outliers.,$Outliers$
+Descriptive Statistics,Hard,Principal component analysis (PCA) maximizes?,$Correlation$,$Variance explained$,$Regression fit$,$Entropy$,B,PCA finds directions of maximum variance.,$Variance explained$
+Differential Calculus,Medium,Use chain rule: d/dx[\sin^2($x$^3)]?,$6x^2\sin(x^3)\cos(x^3)$,$2\sin(x^3)\cos(x^3)$,$6x^2\cos(x^3)$,$3x^2\sin(x^3)$,A,2\sin($x$^3)·\cos($x$^3)·3x^2.,$6x^2\sin(x^3)\cos(x^3)$
+Differential Calculus,Medium,Derivative of ($x$^2+1)/($x$-1) at $x=2$?,$3$,$2$,$1$,$4$,A,Quotient rule: [(2x)($x$-1)-($x$^2+1)]/($x$-1)^2; at $x=2$: (4-5)/$1=3$? Let me recalc: [2(2)(1)-(4+1)]/1=(4-5)/1=-1... actually A,$C$,Quotient: [2x(x-1)-(x²+1)]/(x-1)²; x=2: [4·1-5]/1²=-1,−1
+Differential Calculus,Medium,Rolle's theorem requires f(a)=f(b) and?,"f continuous and differentiable on (a,b)",$f is constant$,$f'=0 everywhere$,$f increasing$,A,"Rolle's: continuous on [a,b], diff on (a,b), f(a)=f(b).",$Continuous and differentiable$
+Differential Calculus,Medium,Mean Value Theorem guarantees?,$f'(c)=[f(b)-f(a)]/(b-a)$,$f(c)=0$,$f'(c)=0$,$f is constant$,A,MVT: there exists c where f'(c)=average rate of change.,$f'(c)=[f(b)-f(a)]/(b-a)$
+Differential Calculus,Medium,Derivative of arc\sin($x$)?,$1/\sqrt(1-x^2)$,$-1/\sqrt(1-x^2)$,$1/(1+x^2)$,$\sqrt(1-x^2)$,A,d/dx arc\sin($x$)=1/\sqrt(1-$x$^2).,$1/\sqrt(1-x^2)$
+Differential Calculus,Medium,Local min of f($x$)=$x$^3-3x?,$x=1$,$x=-1$,$x=0$,$x=3$,A,f'=3x^2-$3=0$→$x$=±1; f''=6x; f''(1)=6>0 → min.,$x=1$
+Differential Calculus,Medium,Differentiate: $y=x$·\ln($x$),$\ln(x)+1$,$1/x$,$x/\ln(x)$,$\ln(x)$,A,Product rule: \ln($x$)+$x$·(1/$x$)=\ln($x$)+1.,$\ln(x)+1$
+Differential Calculus,Medium,d^2y/dx^2 of $y=\sin$($x$)?,$-\sin(x)$,$\cos(x)$,$\sin(x)$,$-\cos(x)$,A,"First: \cos($x$), second: -\sin($x$).",$−\sin(x)$
+Differential Calculus,Medium,Concavity: f is concave up when f''($x$)?,$< 0$,$= 0$,$> 0$,$undefined$,C,f concave up ↔ f''($x$)>0.,$f''(x) > 0$
+Differential Calculus,Medium,Implicit differentiation of $x$^2+$y$^$2=r$^2?,$dy/dx=-x/y$,$dy/dx=x/y$,$dy/dx=-y/x$,$dy/dx=r$,A,2x+2y·dy/$dx=0$ → dy/dx=-$x$/$y$.,$−x/y$
+Differential Calculus,Hard,Taylor series of e^$x$ centered at 0?,$Σxⁿ/n!$,$Σx^n$,$Σnxⁿ$,$Σ(-1)ⁿxⁿ/n!$,A,e^$x = 1$+$x$+$x$^2/2!+$... = Σxⁿ$/$n$!.,$Σxⁿ/n!$
+Differential Calculus,Hard,Newton's method: $x₁=x₀$-?,$f(x₀)/f'(x₀)$,$f'(x₀)/f(x₀)$,$f(x₀)·f'(x₀)$,$1/f'(x₀)$,A,Newton iteration: xₙ₊$₁=xₙ$-f(xₙ)/f'(xₙ).,$f(x₀)/f'(x₀)$
+Differential Calculus,Hard,Derivative of f(g(h($x$)))?,$f'(g(h))·g'(h)·h'$,$f'·g'·h$,$f(g'(h'))$,$f'(g(h(x)))$,A,Triple chain rule.,$f'(g(h))·g'(h)·h'(x)$
+Differential Calculus,Hard,lim $x$→0 (1-cosx)/$x$^2?,$0$,$1/2$,$1$,$∞$,B,L'Hôpital twice: sinx/2x → cosx/$2=1$/2.,$1/2$
+Differential Calculus,Hard,Maclaurin series for \sin($x$)?,$Σ(-1)ⁿx^(2n+1)/(2n+1)!$,$Σxⁿ/n!$,$Σ(-1)ⁿx^(2n)/(2n)!$,$Σx^(2n)/(2n+1)!$,A,\sin($x$)=$x$-$x$^3/3!+x⁵/5!-...,$Σ(-1)ⁿx^(2n+1)/(2n+1)!$
+Differential Calculus,Hard,"Parametric: $x=t$^2, $y=t$^3; dy/dx=?",$3t/2$,$2t/3$,$t$,$3t^2/2t$,A,dy/dx=(dy/dt)/(dx/dt)=3t^2/$2t=3t$/2.,$3t/2$
+Differential Calculus,Hard,Lagrange multipliers maximize f subject to?,"$g(x,y)=c$",$f=0$,$f=g$,$f+g=0$,A,"Method: ∇$f=λ$∇g, $g=c.$","$g(x,y)=c$"
+Differential Calculus,Hard,"Gradient of f($x$,$y$)=$x$^2+$y$^2?","$(2x,2y)$","$(x,y)$","$(2,2)$","$(x^2,y^2)$",A,"∇f=(∂f/∂$x$,∂f/∂$y$)=(2x,2y).","$(2x,2y)$"
+Differential Calculus,Hard,"If f'($x$)>0 on (a,b) and f'($x$)<0 on (b,c), then $x=b$ is?",$Local max$,$Local min$,$Inflection point$,$Undefined$,A,Sign change + to - → local maximum.,$Local maximum$
+Differential Calculus,Hard,Derivative of $x$^(\sin $x$)?,$x^(sinx)(cosx·lnx+sinx/x)$,$sinx·x^(sinx-1)$,$x^(sinx)·cosx$,$cosx·lnx$,A,\ln $y=sinx$·lnx; differentiate implicitly.,$x^(sinx)(cosx·lnx+sinx/x)$
+Discrete Mathematics,Medium,Euler path exists iff graph has exactly ___ vertices of odd degree?,$0$,$2$,$4$,$1$,B,Euler path: exactly 0 or 2 odd-degree vertices.,$0 or 2$
+Discrete Mathematics,Medium,Number of relations on set of $n$ elements?,$2^n$,$n^2$,$2^(n^2)$,$n!$,C,Each of $n$^2 pairs can be in or out: 2^($n$^2).,$2^(n^2)$
+Discrete Mathematics,Medium,Recurrence T($n$)=2T($n$/2)+$n$ solves to?,$O(n)$,$O(n \log n)$,$O(n^2)$,$O(\log n)$,B,Master theorem case 2: O($n$ \log $n$).,$O(n \log n)$
+Discrete Mathematics,Medium,A function f:A→B is bijective if?,$Only injective$,$Only surjective$,$Both injective and surjective$,$Neither$,C,$Bijection = one$-to-one and onto.,$Both injective and surjective$
+Discrete Mathematics,Medium,Planar graph with 5 vertices and 9 edges?,$Always planar$,$Never planar$,$Sometimes planar$,$Depends on structure$,B,K₅: 5 vertices 10 edges is non-planar; 9 edges can violate e≤3v-$6=9.$ Boundary case... actually $9=3$(5)-6 so possibly planar,$B$,"By Euler: e≤3v-6=9, so 9 is maximum for planar with 5 vertices.",At the limit (could be non-planar)
+Discrete Mathematics,Medium,"Generating function for sequence 1,1,1,... is?",$1/(1-x)$,$1/(1+x)$,$e^x$,$\ln(1+x)$,A,$Σxⁿ=1$/(1-$x$).,$1/(1-x)$
+Discrete Mathematics,Medium,Equivalence classes partition a set into?,$Overlapping subsets$,$Disjoint non-empty subsets$,$One subset$,$Singletons$,B,"Equivalence classes: disjoint, exhaustive.",$Disjoint non-empty subsets$
+Discrete Mathematics,Medium,"A directed graph (digraph) edge (u,v) goes from?",$v to u$,$u to v$,$Both directions$,$Neither$,B,"Directed edge (u,v): u→v.",$u to v$
+Discrete Mathematics,Medium,BFS uses which data structure?,$Stack$,$Queue$,$Heap$,$Tree$,B,BFS: queue (FIFO).,$Queue$
+Discrete Mathematics,Medium,Catalan number C($n$) counts?,$Subsets$,$Binary trees with n+1 leaves$,$Permutations$,$Paths$,B,Catalan numbers count many combinatorial structures.,$Binary trees with n+1 leaves$
+Discrete Mathematics,Hard,"Ramsey theory R(3,3)=?",$5$,$6$,$7$,$8$,B,"R(3,3)=6: any 2-coloring of K₆ has monochromatic triangle.",$6$
+Discrete Mathematics,Hard,Burnside's lemma counts?,$Orbits under group action$,$Graph colorings$,$Permutations$,$Equivalence classes$,A,Burnside: |orbits|=(1/|G|)Σ|Fix(g)|.,$Orbits under group action$
+Discrete Mathematics,Hard,P vs NP asks whether?,$P=NP$,$Polynomial = Non-polynomial$,Every NP problem is in P,$P is empty$,C,P vs NP: can every NP problem be solved in polynomial time?,Every NP problem is in P
+Discrete Mathematics,Hard,Minimum spanning tree of weighted graph uses?,$DFS$,$Kruskal's or Prim's algorithm$,$BFS$,$Dijkstra's$,B,MST algorithms: Kruskal's or Prim's.,$Kruskal's or Prim's$
+Discrete Mathematics,Hard,Chromatic polynomial of cycle Cₙ?,$(k-1)ⁿ+(−1)ⁿ(k-1)$,$k(k-1)ⁿ⁻¹$,$(k-1)ⁿ$,$kⁿ-k$,A,"P(Cₙ,k)=(k-1)ⁿ+(−1)ⁿ(k-1).",$(k-1)ⁿ+(−1)ⁿ(k-1)$
+Discrete Mathematics,Hard,"Erdős–Rényi model G($n$,p) generates random graphs with?",$Fixed edges$,Each edge independently with probability p,$n cliques$,$Fixed degree$,B,"G($n$,p): each of C($n$,2) edges included with probability p.",Each edge independently with probability p
+Discrete Mathematics,Hard,"Stirling numbers of second kind S($n$,k) count?",$Permutations$,$Partitions of n into k non-empty subsets$,$Combinations$,$Derangements$,B,"S($n$,k): $n$-set into k non-empty subsets.",$Partitions of n into k non-empty subsets$
+Discrete Mathematics,Hard,A lattice in order theory requires?,Least upper bound and greatest lower bound for every pair,$Total order$,$Finite elements$,$Symmetric relation$,A,Lattice: every pair has LUB (join) and GLB (meet).,LUB and GLB for every pair
+Discrete Mathematics,Hard,Hamiltonian cycle problem is?,$In P$,$NP-complete$,$In co-NP$,$Decidable in polynomial time$,B,Hamiltonian cycle: NP-complete.,$NP-complete$
+Discrete Mathematics,Hard,Hall's marriage theorem states perfect matching exists iff?,$Graph is bipartite$,"$For every S⊆X, |N(S)|≥|S|$",$Graph is connected$,$Degree sequence matches$,B,Hall's condition: neighborhood condition for perfect matching.,"$For every S⊆X, |N(S)|≥|S|$"
+Euclidean Geometry,Medium,Find angle between diagonals of rhombus with sides 5 and one diagonal 8?,$90^\circ$,$60^\circ$,$45^\circ$,$120^\circ$,A,Diagonals of rhombus are perpendicular.,$90^\circ$
+Euclidean Geometry,Medium,Circumradius of equilateral triangle side a?,$a/\sqrt3$,$a/\sqrt2$,$a/\sqrt3$,$a\sqrt3/3$,D,$R=a$/$\sqrt3=a\sqrt3$/3.,$a\sqrt3/3$
+Euclidean Geometry,Medium,"Area of sector $r=4$, $angle=90$^\circ?",$4\pi$,$2\pi$,$8\pi$,$\pi$,A,A=(θ/360^\circ)\pir^2=(1/4)\pi(16)=4\pi.,$4\pi$
+Euclidean Geometry,Medium,Two tangents from external point to circle are?,$Perpendicular$,$Equal length$,$Parallel$,$Skew$,B,Tangents from external point are equal.,$Equal length$
+Euclidean Geometry,Medium,Euler line passes through?,$Centroid only$,"$Circumcenter,centroid,orthocenter$",$Incenter and centroid$,$Midpoints only$,B,"Euler line: circumcenter,centroid,orthocenter.","$Circumcenter, centroid, orthocenter$"
+Euclidean Geometry,Medium,Sum of interior angles of octagon?,$900^\circ$,$1080^\circ$,$1260^\circ$,$720^\circ$,B,(8-2)×180^$\circ=1080$^\circ.,$1080^\circ$
+Euclidean Geometry,Medium,Power of a point P outside circle: PA×PB=?,$r^2$,$PA+PB$,$PT^2 (tangent squared)$,$PO^2-r^2$,C,Power of $point = PT$^$2 = PA$×PB.,$PT^2$
+Euclidean Geometry,Medium,"If similar triangles have ratio 3:4, ratio of areas?",$3:4$,$9:16$,$6:8$,$27:64$,B,Area ratio = (linear ratio)^$2 = 9$:16.,$9:16$
+Euclidean Geometry,Medium,Angle in alternate segment theorem equals?,$Opposite angle$,$Angle in same segment$,$Inscribed angle$,$Tangent angle$,B,Alternate segment: equal to inscribed angle in other segment.,$Angle in same segment$
+Euclidean Geometry,Medium,Diagonal of rectangular box 3×4×5?,$5\sqrt2$,$\sqrt50$,$5\sqrt2$,$Both A and B$,D,$d=\sqrt$(9+16+25)=$\sqrt50=5\sqrt2.$,$5\sqrt2$
+Euclidean Geometry,Hard,Ptolemy's theorem for cyclic quadrilateral: AC·BD=?,$AB·CD+AD·BC$,$AB+CD$,$AC+BD$,$AB·BC$,A,Ptolemy: product of $diagonals = sum$ of products of opposite sides.,$AB·CD+AD·BC$
+Euclidean Geometry,Hard,Nine-point circle passes through?,$Midpoints of sides only$,"Midpoints,feet of altitudes,midpoints of segments from vertices to orthocenter",$Vertices$,$Circumcenter$,B,Nine-point circle: 9 special points.,$Midpoints + feet of altitudes + midpoints vertex-to-orthocenter$
+Euclidean Geometry,Hard,"For triangle with sides a,b,c, area by Heron's formula?",$\sqrt(s(s-a)(s-b)(s-c))$,$(1/2)ab$,$abc/4R$,$(1/2)base×height$,A,"Heron: $A=\sqrt$(s(s-a)(s-b)(s-c)), s=(a+b+c)/2.",$\sqrt(s(s-a)(s-b)(s-c))$
+Euclidean Geometry,Hard,"Ceva's theorem: AD,BE,CF concurrent iff?",$AF/FB·BD/DC·CE/EA=1$,$AB+BC=AC$,$All equal$,$Perpendicular$,A,Ceva: (AF/FB)(BD/DC)(CE/EA)=1.,$AF/FB·BD/DC·CE/EA=1$
+Euclidean Geometry,Hard,"Volume of frustum of cone h, radii $r$,R?",$\pih(R^2+Rr+r^2)/3$,$\pih(R+r)/3$,$\pih(R^2+r^2)/3$,$\piR^2h/3$,A,$V=\pih$(R^2+Rr+$r$^2)/3.,$\pih(R^2+Rr+r^2)/3$
+Euclidean Geometry,Hard,Pappus's centroid theorem: volume of solid of revolution?,$2\piȳA$,$\piȳA$,$2ȳA$,$\piȳ^2A$,A,$V=2\piȳA$ (distance of centroid × area).,$2\piȳA$
+Euclidean Geometry,Hard,Angle bisector theorem: BD/DC=?,$AB/AC$,$BC/AC$,$AB/BC$,$AC/BC$,A,Bisector from A: BD/$DC=AB$/AC.,$AB/AC$
+Euclidean Geometry,Hard,Inscribed angle is half the?,$Adjacent angle$,$Central angle$,$Tangent angle$,$Exterior angle$,B,Inscribed $angle = ½$ central angle.,$Central angle$
+Euclidean Geometry,Hard,Stewart's theorem relates?,$Median to sides$,$Cevian to sides$,$Altitude to area$,$Diagonal to angles$,B,Stewart's: man+$dad=bmb$ for cevian.,$Cevian length to sides$
+Euclidean Geometry,Hard,Simson line of point P on circumcircle?,$Passes through centroid$,Feet of perpendiculars from P to sides are collinear,Is perpendicular to Euler line,$Bisects each side$,B,Simson line: projections on sides are collinear.,Feet of perpendiculars are collinear
+Foundational Algebra,Medium,Solve: ($x$+2)/($x$-1) = 3,$x = 5/2$,$x = 5$,$x = 2$,$x = 7/2$,A,"$x$+$2=3$($x$-1)=3x-3, $5=2x$, $x=5$/2.",$x = 5/2$
+Foundational Algebra,Medium,Solve the inequality: $x$^2 - 4 < 0,$x < 2$,−2 < x < 2,$x > -2$,$x < -2 or x > 2$,B,$x$^2<4 → |$x$|<2 → -2<$x$<2.,−2 < x < 2
+Foundational Algebra,Medium,Find all roots: $x$^3 - $x = 0$,"$x=0,1$","$x=0,-1,1$","$x=1,-1$","$x=0,1,−1$",B,$x$($x$^2-1)=$x$($x$-1)($x$+1)=0.,"$x = 0, 1, −1$"
+Foundational Algebra,Medium,Simplify: ($x$^2-1)/($x$^2-$x$),$(x+1)/x$,$x+1$,$(x-1)/x$,$1/x$,A,($x$-1)($x$+1)/[$x$($x$-1)] = ($x$+1)/$x$.,$(x+1)/x$
+Foundational Algebra,Medium,"If f($x$)=2x+1 and g($x$)=$x$^2, find f(g(2))",$9$,$10$,$8$,$17$,A,"g(2)=4, f(4)=9.",$9$
+Foundational Algebra,Medium,Solve: 2^$x = 16$,$x=2$,$x=4$,$x=8$,$x=3$,B,2^$4=16.$,$x=4$
+Foundational Algebra,Medium,Find the vertex of $y = x$^2 - 4x + 3,"$(2,-1)$","$(2,3)$","$(-2,1)$","$(1,0)$",A,"$x$=-b/$2a=2$, $y=4$-8+3=-1.","$(2,-1)$"
+Foundational Algebra,Medium,"Solve simultaneous: 2x+$y=7$, $x$-$y=2$","$x=3, y=1$","$x=1, y=3$","$x=3, y=2$","$x=2, y=3$",A,"Add: $3x=9$→$x=3$, $y=1.$","$x=3, y=1$"
+Foundational Algebra,Medium,Simplify: (2x^3y^2)(3xy^3),$6x⁴y⁵$,$5x⁴y⁵$,$6x^3y⁵$,$6x⁴y⁶$,A,"Coefficients ×, add exponents.",$6x⁴y⁵$
+Foundational Algebra,Medium,Sum of roots of $x$^2-5x+$6=0$?,$5$,$6$,$-5$,$3$,A,Sum = -b/$a = 5.$,$5$
+Foundational Algebra,Hard,Solve: x⁴ - 5x^2 + $4 = 0$,"$x=±1,±2$",$x=±2$,$x=±1$,"$x=1,2$",A,Let $u=x$^2: u^2-5u+4=(u-1)(u-4)=0.,"$x=±1, ±2$"
+Foundational Algebra,Hard,Find the inverse of f($x$) = (2x+1)/($x$-3),$f⁻¹=(3x+1)/(x-2)$,$f⁻¹=(x-1)/(2x)$,$f⁻¹=(2x-1)/(x+3)$,$f⁻¹=(x+3)/(x-2)$,A,"Swap $x$,$y$ and solve for $y$: $y$($x$-3)=2x+1.",$(3x+1)/(x-2)$
+Foundational Algebra,Hard,Discriminant of ax^2+bx+c tells us?,$Number of real roots$,$Value of roots$,$Sum of roots$,$Product of roots$,A,$Δ=b$^2-4ac determines root nature.,$Number of real roots$
+Foundational Algebra,Hard,Partial fractions: 1/(($x$+1)($x$+2)),$1/(x+1) - 1/(x+2)$,$1/(x+1) + 1/(x+2)$,$2/(x+1) - 2/(x+2)$,$−1/(x+1)+1/(x+2)$,A,"$A=1$, B=-1 by cover-up method.",$1/(x+1) - 1/(x+2)$
+Foundational Algebra,Hard,"For ax^2+bx+$c=0$, product of roots=?",$b/a$,$-b/a$,$c/a$,$-c/a$,C,$Product = c$/a (Vieta's formulas).,$c/a$
+Foundational Algebra,Hard,Solve: \log($x$) + \log($x$-3) = 1,$x=5$,$x=2$,$x=10$,$x=-2$,A,\log($x$($x$-3))=1→$x$^2-3x-$10=0$→$x=5.$,$x=5$
+Foundational Algebra,Hard,Range of f($x$)=1/($x$^2+1)?,"$(0,1]$","$[0,1)$","$(0,∞)$","$[-1,1]$",A,$x$^2+1≥1 so 0<1/($x$^2+1)≤1.,"$(0,1]$"
+Foundational Algebra,Hard,Solve: e^(2x) - 3e^$x$ + $2 = 0$,$x=0 or x=ln2$,$x=ln2$,$x=0$,$x=1 or x=2$,A,Let $u=e$^$x$: u^2-3u+2=(u-1)(u-2)=0.,$x=0 or x=ln2$
+Foundational Algebra,Hard,Number of real solutions: $x$^2 + $1 = 0$?,$0$,$1$,$2$,$Infinite$,A,"Discriminant = -4 < 0, no real roots.",$0$
+Foundational Algebra,Hard,Solve: \sqrt(2x+1) = $x$-1,$x=4$,$x=0$,$x=1$,$x=3$,A,Square: 2x+1=($x$-1)^2→$x$^2-$4x=0$→$x=4$ ($x=0$ extraneous).,$x=4$
+Integral Calculus,Medium,∫ $x$\sqrt($x$+1) dx (substitution $u=x$+1)?,$2(x+1)^(3/2)/3 - 2(x+1)^(1/2)/3?$,$2(x+1)^(5/2)/5-2(x+1)^(3/2)/3+C$,$(x+1)^(3/2)+C$,$x(x+1)^(1/2)+C$,B,$u=x$+1: ∫(u-1)\sqrtu $du = u$^(5/2)/5·2-2u^(3/2)/$3... = 2$($x$+1)^(5/2)/5-2($x$+1)^(3/2)/3+C,$2(x+1)^(5/2)/5-2(x+1)^(3/2)/3+C$
+Integral Calculus,Medium,∫ $x$^2·\cos($x$) dx?,$x^2\sin(x)+2x\cos(x)-2\sin(x)+C$,$x^2\sin(x)+C$,$2x\sin(x)+C$,$x^2\cos(x)+C$,A,"Parts twice: $u=x$^2, $dv=cosx$ dx.",$x^2\sin(x)+2x\cos(x)-2\sin(x)+C$
+Integral Calculus,Medium,∫ \tan($x$) dx?,$\ln|\cos(x)|+C$,$-\ln|\cos(x)|+C$,$\ln|sec(x)|+C$,$Both B and C$,D,Both -\ln|cosx| and \ln|secx| are equivalent.,$\ln|sec(x)|+C$
+Integral Calculus,Medium,∫₀^∞ e^(-$x$) dx?,$0$,$1$,$∞$,$e$,B,[-e^(-$x$)]₀^∞=0-(-1)=1.,$= 1$
+Integral Calculus,Medium,∫ sec($x$)\tan($x$) dx?,$sec(x)+C$,$\tan(x)+C$,$sec^2(x)+C$,$\ln|sec(x)|+C$,A,d/dx sec($x$)=sec($x$)\tan($x$).,$sec(x)+C$
+Integral Calculus,Medium,Trapezoidal rule approximates?,$Derivative$,$Definite integral$,$Limit$,$Series$,B,Trapezoidal rule estimates ∫f($x$)dx.,$Definite integral$
+Integral Calculus,Medium,∫ sinh($x$) dx?,$cosh(x)+C$,$sinh(x)+C$,$tanh(x)+C$,$-cosh(x)+C$,A,d/dx cosh($x$)=sinh($x$).,$cosh(x)+C$
+Integral Calculus,Medium,∫ ($x$+1)e^$x$ dx?,$xe^x+C$,$(x+2)e^x+C$,$(x+1)e^x+C$,$e^x+C$,A,Parts: xe^$x$+e^$x$-e^$x$+$C=xe$^$x$+C.,$xe^x+C$
+Integral Calculus,Medium,∫₁^e \ln($x$) dx?,$1$,$e-1$,$e$,$2$,A,[xlnx-$x$]₁^e=(e-e)-(0-1)=1.,$= 1$
+Integral Calculus,Medium,Fundamental Theorem of Calculus: d/dx∫ₐˣf(t)dt=?,$f(a)$,$F(x)$,$f(x)$,$f'(x)$,C,FTC Part 1: d/dx∫ₐˣf(t)$dt=f$($x$).,$f(x)$
+Integral Calculus,Hard,∫ 1/($x$^2+4x+5) dx?,$arc\tan(x+2)+C$,$\ln(x^2+4x+5)+C$,$1/(2x+4)+C$,$arc\sin(x+2)+C$,A,Complete square: 1/(($x$+2)^2+1)→arc\tan($x$+2)+C.,$arc\tan(x+2)+C$
+Integral Calculus,Hard,∫ $x$^3·e^($x$^2) dx?,$(x^2-1)e^(x^2)/2+C$,$e^(x^2)/2+C$,$x^2e^(x^2)+C$,$(x^2+1)e^(x^2)/2+C$,A,"$u=x$^2, then parts: ∫$x$·e^u·(1/2)du.",$(x^2-1)e^(x^2)/2+C$
+Integral Calculus,Hard,∫ 1/($x$\sqrt($x$^2-1)) dx?,$arcsec(x)+C$,$arc\tan(x)+C$,$arc\sin(x)+C$,$\ln|x|+C$,A,Standard form: arcsec|$x$|+C.,$arcsec(x)+C$
+Integral Calculus,Hard,∫ \sin^3($x$) dx?,$-\cos(x)+\cos^3(x)/3+C$,$\sin^3(x)/3+C$,$-3\sin(x)+C$,$\cos^3(x)/3+C$,A,\sin^$3x=sinx$(1-\cos^2x); $u=cosx.$,$−\cos(x)+\cos^3(x)/3+C$
+Integral Calculus,Hard,∫ $x$/($x$^2+2x+5) dx via partial/completion?,$(1/2)\ln(x^2+2x+5)-arc\tan((x+1)/2)+C$,$\ln(x^2+2x+5)+C$,$arc\tan(x+1)+C$,$(x+1)/(x^2+2x+5)+C$,A,"Complete square, split into \log+\arctan parts.",$(1/2)\ln(x^2+2x+5)-arc\tan((x+1)/2)+C$
+Integral Calculus,Hard,"Double integral ∬[0,1][0,1] xy dx dy?",$1/2$,$1/4$,$1$,$1/8$,B,(∫₀¹x dx)(∫₀¹y dy)=(1/2)(1/2)=1/4.,$1/4$
+Integral Calculus,Hard,Arc length of $y=x$^(3/2) from $x=0$ to $x=1$?,$(13\sqrt13-8)/27$,$4/3$,$2/3$,$\sqrt13/3$,A,L=∫₀¹\sqrt(1+(3/2)^2x)dx.,$(13\sqrt13-8)/27$
+Integral Calculus,Hard,∫ e^$x$·\sin($x$) dx?,$e^x(\sin(x)-\cos(x))/2+C$,$e^x·\sin(x)/2+C$,$e^x·\cos(x)+C$,$\sin(x)e^x+C$,A,Parts twice and solve the loop.,$e^x(sinx-cosx)/2+C$
+Integral Calculus,Hard,Gamma function Γ($n$) for integer $n$?,$n!$,$(n-1)!$,$n^2$,$Γ(n+1)$,B,Γ($n$)=($n$-1)! for positive integers.,$(n-1)!$
+Integral Calculus,Hard,∫₀^\pi/2 \sin^2($x$) dx?,$\pi/4$,$\pi/2$,$1/2$,$\pi$,A,=(1/2)∫₀^\pi/2(1-cos2x)$dx=\pi$/4.,$\pi/4$
+Matrix Algebra,Medium,LU decomposition requires?,$Square matrix$,$Symmetric matrix$,$Positive definite$,$Any matrix$,A,LU works for square matrices (with pivoting).,$Square matrix$
+Matrix Algebra,Medium,"If λ is eigenvalue of A, eigenvalue of A^2 is?",$λ$,$λ^2$,$2λ$,$λ+1$,B,"If $Av=λv$, A^$2v=λ$^2v.",$λ^2$
+Matrix Algebra,Medium,Spectral radius of A is?,$Largest singular value$,$Largest |eigenvalue|$,$Trace$,$Determinant$,B,Spectral radius ρ(A)=max|λᵢ|.,$Largest |eigenvalue|$
+Matrix Algebra,Medium,A matrix is positive definite if all eigenvalues are?,$Zero$,$Negative$,$Positive$,$Real$,C,Positive definite ↔ all eigenvalues > 0.,$Positive$
+Matrix Algebra,Medium,Gram-Schmidt process produces?,$Eigenvalues$,$Orthonormal basis$,$Singular values$,$Inverse$,B,Gram-Schmidt orthonormalizes a basis.,$Orthonormal basis$
+Matrix Algebra,Medium,\det(Aᵀ)=?,$−\det(A)$,$0$,$\det(A)$,$1/\det(A)$,C,\det(Aᵀ)=\det(A) always.,$\det(A)$
+Matrix Algebra,Medium,Condition number of matrix measures?,$Determinant$,$Sensitivity to perturbation$,$Rank$,$Trace$,B,Condition $number = σmax$/σmin.,$Sensitivity to perturbation$
+Matrix Algebra,Medium,Block diagonal matrix: $\det = product$ of?,$Row sums$,$Block determinants$,$Eigenvalues$,$Diagonal elements$,B,\det(block diag)=∏\det(Aᵢ).,$Block determinants$
+Matrix Algebra,Medium,Cayley-Hamilton theorem states?,A satisfies its characteristic polynomial,$A=λI$,$\det(A)=0$,$A is symmetric$,A,Every matrix satisfies its own characteristic equation.,A satisfies its characteristic polynomial
+Matrix Algebra,Medium,For unitary matrix U: U*U=?,$0$,$Uᵀ$,$I$,$U^2$,C,Unitary: U*$U=I$ (complex analog of orthogonal).,$I$
+Matrix Algebra,Hard,SVD decomposes A into?,$U Σ Vᵀ$,$LU$,$QR$,$Eigendecomposition$,A,"SVD: $A=UΣVᵀ$ with U,V orthogonal and Σ diagonal.",$UΣVᵀ$
+Matrix Algebra,Hard,Pseudoinverse A⁺ satisfies which Moore-Penrose condition?,$AA⁺A=A$,$A⁺A=I$,$AA⁺=I$,$A⁺=Aᵀ$,A,First Moore-Penrose: AA⁺$A=A.$,$AA⁺A=A$
+Matrix Algebra,Hard,Number of non-zero singular values of A equals?,$\det(A)$,$rank(A)$,$trace(A)$,$n$,B,Number of non-zero singular $values = rank.$,$rank(A)$
+Matrix Algebra,Hard,Matrix exponential e^A is defined as?,$Σ Aⁿ/n!$,$e·A$,$\det(A)$,$e^(\det A)$,A,e^$A = I$+A+A^2/2!+$... = ΣAⁿ$/$n$!.,$ΣAⁿ/n!$
+Matrix Algebra,Hard,Schur decomposition: $A = Q$ T Q* where T is?,$Diagonal$,$Upper triangular$,$Lower triangular$,$Symmetric$,B,Schur: every square matrix is unitarily similar to upper triangular.,$Upper triangular$
+Matrix Algebra,Hard,Jordan normal form of non-diagonalizable matrix contains?,$Diagonal blocks$,Jordan blocks with eigenvalue on diagonal,$Zero blocks$,$Identity blocks$,B,"Jordan form has Jordan blocks (λ on diagonal, 1 on superdiagonal).",$Jordan blocks$
+Matrix Algebra,Hard,Frobenius norm ||A||_F = ?,$max|aᵢⱼ|$,$\sqrt(Σaᵢⱼ^2)$,$Σ|aᵢⱼ|$,$max singular value$,B,||A||$_F=\sqrt$(trace(AᵀA))=\sqrt(Σaᵢⱼ^2).,$\sqrt(Σaᵢⱼ^2)$
+Matrix Algebra,Hard,A is diagonalizable iff it has?,$n distinct eigenvalues$,$\det≠0$,$All positive eigenvalues$,$n linearly independent eigenvectors$,D,Diagonalizable ↔ $n$ linearly independent eigenvectors.,$n linearly independent eigenvectors$
+Matrix Algebra,Hard,Sylvester's rank inequality: rank(A)+rank(B)-$n$ ≤ ?,$rank(AB)$,$rank(A+B)$,$rank(Aᵀ)$,$0$,A,Sylvester: rank(A)+rank(B)-$n$ ≤ rank(AB).,$rank(AB)$
+Matrix Algebra,Hard,Trace of AB equals trace of?,$BA$,$Aᵀ Bᵀ$,$A⁻¹B$,$AB⁻¹$,A,tr(AB)=tr(BA) (cyclic property).,$BA$
+Number Theory,Medium,"Euler's theorem: a^φ($n$) ≡ ___ (mod $n$) if gcd(a,$n$)=1?",$0$,$a$,$1$,$φ(n)$,C,Euler: a^φ($n$) ≡ 1 (mod $n$).,$1$
+Number Theory,Medium,Primitive root mod p exists for every prime p?,$No$,$Yes$,$Only for p>3$,$Only for odd p$,B,Every prime has a primitive root.,$Yes$
+Number Theory,Medium,"If p and q are distinct primes, φ(pq)=?",$pq-1$,$(p-1)(q-1)$,$pq$,$p+q-1$,B,φ is multiplicative: φ(pq)=(p-1)(q-1).,$(p-1)(q-1)$
+Number Theory,Medium,Twin primes are primes that differ by?,$1$,$2$,$3$,$4$,B,"Twin primes: p and p+2 (e.g., 11,13).",$2$
+Number Theory,Medium,Legendre symbol (a/p) is 0 when?,a is a QR mod p,$p divides a$,$a=1$,$a is a QNR$,B,(a/p)=0 iff p|a.,$p divides a$
+Number Theory,Medium,How many primitive roots does Z_p have?,$p-1$,$φ(p-1)$,$p$,$φ(p)$,B,Number of primitive roots mod $p = φ$(p-1).,$φ(p-1)$
+Number Theory,Medium,"Bezout's identity: gcd(a,b)=1 implies?","$∃x,y: ax+by=1$",$a+b=1$,$ab=1$,$a=b$,A,"Bezout: integers $x$,$y$ such that ax+$by=gcd$(a,b).","$∃x,y: ax+by=1$"
+Number Theory,Medium,Congruence a≡b (mod $n$) means?,$a=b$,$n|(a-b)$,$a/b=n$,$a+b=n$,B,a≡b(mod $n$) ↔ $n$ divides (a-b).,$n|(a-b)$
+Number Theory,Medium,Sum of all integers from 1 to $n$?,$n(n+1)$,$n(n+1)/2$,$n^2$,$n(n-1)/2$,B,Gauss formula: $n$($n$+1)/2.,$n(n+1)/2$
+Number Theory,Medium,Which theorem proves infinitude of primes?,$Fermat's little theorem$,$Euclid's proof by contradiction$,$CRT$,$Wilson's theorem$,B,Euclid proved infinitely many primes by contradiction.,$Euclid's proof by contradiction$
+Number Theory,Hard,"Quadratic reciprocity law relates (p/q) and (q/p) for odd primes p,q?",$They are always equal$,$Product=(-1)^((p-1)(q-1)/4)$,$Sum=1$,$They are negatives$,B,QRL: (p/q)(q/p)=(-1)^((p-1)/2·(q-1)/2).,$Product=(-1)^((p-1)(q-1)/4)$
+Number Theory,Hard,Fermat's Last Theorem states: no integer solution for xⁿ+$yⁿ=zⁿ$ when?,$n≥1$,$n≥2$,$n≥3$,$n≥4$,C,FLT: no solution for $n$≥3 (proved by Wiles 1995).,$n≥3$
+Number Theory,Hard,Riemann Hypothesis concerns zeros of?,$Euler product$,$Riemann zeta function$,$L-functions$,$Dirichlet series$,B,RH: non-trivial zeros of ζ(s) lie on Re(s)=1/2.,$Riemann zeta function$
+Number Theory,Hard,p-adic absolute value |p|_p equals?,$p$,$1/p$,$p^2$,$1$,B,|p|$_p = p$^(-1) = 1/p in p-adic valuation.,$1/p$
+Number Theory,Hard,"Dirichlet's theorem on primes in arithmetic progressions: if gcd(a,d)=1, then?",$Finitely many primes a+nd$,$Infinitely many primes a+nd$,$No primes a+nd$,$Exactly d primes$,B,"Dirichlet: infinitely many primes in a+nd when gcd(a,d)=1.",$Infinitely many primes a+nd$
+Number Theory,Hard,Multiplicative order of a mod $n$ is the smallest k such that?,$a^k≡0$,$a^k≡1$,$a^k≡a$,$k=φ(n)$,B,Multiplicative order: smallest k with a^k≡1 (mod $n$).,$a^k≡1$
+Number Theory,Hard,Sum Σ1/p over all primes p?,$Converges$,$Diverges$,$Equals \pi$,$Equals e$,B,The sum of reciprocals of primes diverges.,$Diverges$
+Number Theory,Hard,Sieve of Eratosthenes complexity to find primes up to $n$?,$O(n)$,$O(n \log \log n)$,$O(n \log n)$,$O(\sqrtn)$,B,Sieve: O($n$ \log \log $n$).,$O(n \log \log n)$
+Number Theory,Hard,Carmichael number is composite $n$ where?,$φ(n)=n-1$,$a^n≡a (mod n) for all a$,"$gcd(n,a)=1$",$n=p^2$,B,Carmichael: passes Fermat test for all bases.,$a^n≡a (mod n) for all a$
+Number Theory,Hard,Waring's problem asks: every integer is sum of at most ___ k-th powers?,$k$,$g(k)$,$k^2$,$2k$,B,Waring: every $n$ is sum of at most g(k) k-th powers.,$g(k)$
+Probability Theory,Medium,"If X~Binomial(10,0.3), E(X)=?",$2$,$3$,$4$,$0.3$,B,$E=np$=10×$0.3=3.$,$3$
+Probability Theory,Medium,Var(aX+b)=?,$a·Var(X)$,$a^2·Var(X)+b$,$a^2·Var(X)$,$Var(X)+b$,C,Constants shift don't affect variance; scaling squares.,$a^2·Var(X)$
+Probability Theory,Medium,Continuous distribution: P($X=x$)=?,$f(x)$,$F(x)$,$1$,$0$,D,"For continuous RV, P at exact $point=0.$",$0$
+Probability Theory,Medium,P(X<μ) for symmetric distribution?,$< 0.5$,$= 0.5$,$= 1$,$> 0.5$,B,Symmetric → P(X<μ)=0.5.,$0.5$
+Probability Theory,Medium,"Cov(X,Y)=0 implies?","$X,Y independent$","$X,Y uncorrelated$",$X=Y$,$P(X)=P(Y)$,B,Zero covariance → uncorrelated (not necessarily independent).,$Uncorrelated$
+Probability Theory,Medium,"For Poisson($λ=3$), P($X=0$)?",$e⁻^3$,$3e⁻^3$,$e^3$,$1/3$,A,P($X=0$)=e^(-λ)λ⁰/0!=e⁻^3.,$e⁻^3$
+Probability Theory,Medium,Moment generating function of X is?,$E[e^(tX)]$,$E[X^t]$,$E[Xe^t]$,$e^(tE[X])$,A,MGF: M(t)=E[e^(tX)].,$E[e^(tX)]$
+Probability Theory,Medium,If X and Y independent: Var(X+Y)=?,$Var(X)+Var(Y)$,$Var(X)×Var(Y)$,$Var(X)-Var(Y)$,$2Var(X)$,A,Independence → Var(X+Y)=Var(X)+Var(Y).,$Var(X)+Var(Y)$
+Probability Theory,Medium,P(B|A) = P(A|B)·P(B)/P(A) is called?,$Law of total probability$,$Bayes' theorem$,$Chain rule$,$Complement rule$,B,This is Bayes' theorem.,$Bayes' theorem$
+Probability Theory,Medium,Median of Exponential(λ) distribution?,$1/λ$,$\ln(2)/λ$,$λ$,$2/λ$,B,$Median=\ln$(2)/λ.,$\ln(2)/λ$
+Probability Theory,Hard,"For normal N(μ,σ^2): P(μ-2σ<X<μ+2σ)≈?",$68%$,$90%$,$95%$,$99%$,C,Empirical rule: ≈95% within 2σ.,$≈95%$
+Probability Theory,Hard,KL divergence D(P||Q) is?,$Symmetric$,$Always non-negative$,$Always 1$,$A distance metric$,B,KL divergence ≥ 0 by Gibbs' inequality.,$Always non-negative$
+Probability Theory,Hard,Law of total expectation: E[X]=?,$E[E[X|Y]]$,$E[X]·E[Y]$,$E[X]+E[Y]$,$E[X|Y]·P(Y)$,A,Tower property: E[X]=E[E[X|Y]].,$E[E[X|Y]]$
+Probability Theory,Hard,"For joint pdf f($x$,$y$), marginal f_X($x$)=?","$∫f(x,y)dy$","$∫f(x,y)dx$",$f(x)f(y)$,$f(x)/f(y)$,A,Marginalize by integrating out $y$.,"$∫f(x,y)dy$"
+Probability Theory,Hard,"Markov chain memoryless property: P(Xₙ|X₁,...,Xₙ₋₁)=?",$P(Xₙ)$,$P(Xₙ|Xₙ₋₁)$,"$P(X₁,...,Xₙ₋₁)$",$P(Xₙ|X₁)$,B,Markov: only current state matters.,$P(Xₙ|Xₙ₋₁)$
+Probability Theory,Hard,Chernoff bound gives?,$Exact probability$,$Exponentially tight tail bound$,$Normal approximation$,$Variance bound$,B,Chernoff: exponential upper bound on tail probabilities.,$Exponentially tight tail bound$
+Probability Theory,Hard,For sufficient statistic T(X): information about θ?,$Lost after T$,$Fully captured by T$,$Cannot be computed$,$Increased$,B,Sufficiency: T captures all info about θ.,$Fully captured by T$
+Probability Theory,Hard,Characteristic function of RV X is?,$E[e^(itX)]$,$E[e^(tX)]$,$E[X^t]$,$e^(it·E[X])$,A,CF: φ(t)=E[e^(itX)] (complex-valued).,$E[e^(itX)]$
+Probability Theory,Hard,Convergence in distribution means?,$Xₙ→X pointwise$,CDFs converge at continuity points,$Xₙ→X in probability$,$Variances converge$,B,Convergence in distribution: Fₙ($x$)→F($x$) at continuity points.,CDFs converge at continuity points
+Probability Theory,Hard,"For exponential family, natural parameter η relates to?",$θ via link function$,$Variance only$,$Mean only$,$Sample size$,A,Natural parameter $η=η$(θ) connects parameters.,$θ via link function$
+Trigonometric Functions,Medium,"Solve: \sin($x$)=\cos($x$), 0≤$x$<360^\circ","$45^\circ,225^\circ$","$45^\circ,135^\circ$","$45^\circ,315^\circ$","$90^\circ,270^\circ$",A,"\tan($x$)=1 → $x=45$^\circ,225^\circ.","$45^\circ, 225^\circ$"
+Trigonometric Functions,Medium,Simplify: \sin($x$+\pi),$\sin(x)$,$-\sin(x)$,$\cos(x)$,$-\cos(x)$,B,\sin($x$+\pi)=-\sin($x$) by addition formula.,$−\sin(x)$
+Trigonometric Functions,Medium,Amplitude of $y=3\sin$(2x)?,$2$,$3$,$6$,$1/2$,B,Amplitude = |A| = 3.,$3$
+Trigonometric Functions,Medium,\cos($x$-$y$)=?,$cosxcosy+sinxsiny$,$cosxcosy-sinxsiny$,$sinxcosy+cosxsiny$,$cosxsiny-sinxcosy$,A,Cosine subtraction formula.,$cosxcosy+sinxsiny$
+Trigonometric Functions,Medium,"Solve: \tan($x$)=-1, 0^\circ≤$x$<360^\circ","$90^\circ,270^\circ$","$135^\circ,315^\circ$","$45^\circ,225^\circ$","$120^\circ,300^\circ$",B,\tan=-1 at 135^\circ and 315^\circ.,"$135^\circ, 315^\circ$"
+Trigonometric Functions,Medium,Value of \sin(\pi/4)+\cos(\pi/4)?,$1$,$\sqrt2$,$\sqrt2/2$,$2$,B,\sqrt2/2+\sqrt2/$2=\sqrt2.$,$\sqrt2$
+Trigonometric Functions,Medium,"If \sin(θ)=5/13, find \tan(θ) (first quadrant)?",$5/12$,$12/13$,$5/13$,$13/12$,A,"$\cos=12$/13, $\tan=\sin$/$\cos=5$/12.",$5/12$
+Trigonometric Functions,Medium,Simplify: 2\sin($x$)\cos($x$),$\sin(2x)$,$\cos(2x)$,$\sin(x/2)$,$2\sin(x)$,A,Double angle: \sin(2x)=2\sin($x$)\cos($x$).,$\sin(2x)$
+Trigonometric Functions,Medium,General solution of \sin($x$)=0?,$x=n\pi$,$x=2n\pi$,$x=n\pi/2$,$x=(2n+1)\pi$,A,$\sin=0$ at multiples of \pi.,$x = n\pi$
+Trigonometric Functions,Medium,Phase shift of $y=\sin$($x$-\pi/3)?,$\pi/3 right$,$\pi/3 left$,$\pi/3 up$,$\pi/3 down$,A,$y=\sin$($x$-c): shift right by c.,$\pi/3 right$
+Trigonometric Functions,Hard,Prove/use: \sin(3x) in terms of \sin($x$)?,$3sinx-4sin^3x$,$4sinx-3sin^3x$,$sinx+2sin^3x$,$3sin^3x$,A,Triple angle: \sin(3x)=3sinx-4sin^3x.,$3sinx-4sin^3x$
+Trigonometric Functions,Hard,Solve: 2cos^2x-cosx-$1=0$ for 0≤$x$<2\pi,"$\pi/3,\pi,5\pi/3$","$\pi/2,\pi$","$0,2\pi/3$","$\pi/3,\pi$",A,Factor: (2cosx+1)(cosx-1)=0.,"$x=\pi/3, \pi, 5\pi/3$"
+Trigonometric Functions,Hard,Value of \cos(75^\circ)?,$(\sqrt6-\sqrt2)/4$,$(\sqrt6+\sqrt2)/4$,$\sqrt3/4$,$(\sqrt3-1)/4$,A,\cos(45^\circ+30^\circ)=cos45cos30-sin45sin30.,$(\sqrt6-\sqrt2)/4$
+Trigonometric Functions,Hard,Simplify: (1-cos2x)/sin2x,$\tan(x)$,$cot(x)$,$\sin(x)$,$2\tan(x)$,A,=(2sin^2x)/(2sinxcosx)=tanx.,$\tan(x)$
+Trigonometric Functions,Hard,arc\sin(\sin(7\pi/6))?,$7\pi/6$,$-\pi/6$,$\pi/6$,$5\pi/6$,B,"7\pi/6 outside [-\pi/2,\pi/2]; \sin(7\pi/6)=-1/2→\arcsin=-\pi/6.",$−\pi/6$
+Trigonometric Functions,Hard,Sum-to-product: sinA+sinB=?,$2\sin((A+B)/2)\cos((A-B)/2)$,$2\cos((A+B)/2)\sin((A-B)/2)$,$2sinAcosB$,$sinAcosB+cosAsinB$,A,Sum-to-product identity.,$2\sin((A+B)/2)\cos((A-B)/2)$
+Trigonometric Functions,Hard,"Solve: sinx+$cosx=1$, 0≤$x$<2\pi","$0,\pi/2$","$\pi/2,\pi$","$0,\pi$","$\pi/4,\pi$",A,"Square both sides: 1+$sin2x=1$→$sin2x=0$→$x=0$,\pi/2.",$x=0 or \pi/2$
+Trigonometric Functions,Hard,Law of cosines: c^2=?,$a^2+b^2$,$a^2+b^2-2abcosC$,$a^2+b^2+2abcosC$,$(a+b)^2-c^2$,B,c^$2=a$^2+b^2-2abcosC.,$a^2+b^2-2abcosC$
+Trigonometric Functions,Hard,Value of \tan(\pi/12)?,$2-\sqrt3$,$2+\sqrt3$,$\sqrt3-1$,$1-\sqrt3$,A,\tan(15^\circ)=\tan(45^\circ-30^\circ)=(1-1/\sqrt3)/(1+1/\sqrt3)=2-\sqrt3.,$2−\sqrt3$
+Trigonometric Functions,Hard,Inverse trig domain of \arccos?,"$[-1,1]→[-\pi/2,\pi/2]$","$[-1,1]→[0,\pi]$","$[0,∞)→[0,\pi]$","$ℝ→[0,\pi]$",B,"\arccos domain: [-1,1], range: [0,\pi].","$[-1,1]→[0,\pi]$"

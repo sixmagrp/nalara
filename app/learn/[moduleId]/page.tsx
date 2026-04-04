@@ -8,6 +8,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { doc, onSnapshot, updateDoc, arrayUnion } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { MODULES, Lesson } from '@/lib/modules';
+import MathRenderer from '@/components/MathRenderer';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-utils';
 
 export default function ModuleDetailPage() {
@@ -114,7 +115,7 @@ export default function ModuleDetailPage() {
           <div className="flex gap-1.5">
             {[...Array(moduleData.totalLessons)].map((_, i) => (
               <div 
-                key={`progress-${i}`} 
+                key={`progress-segment-${moduleId}-${i}`} 
                 className={`h-1.5 flex-1 rounded-full ${i < completedLessons.length ? 'bg-[#2a14b4]' : 'bg-[#e0e4ff]'}`}
               ></div>
             ))}
@@ -135,7 +136,7 @@ export default function ModuleDetailPage() {
               const isCompleted = completedLessons.includes(lesson.id);
               return (
                 <div 
-                  key={`lesson-${lesson.id}`}
+                  key={`lesson-card-${moduleId}-${lesson.id}`}
                   onClick={() => setSelectedVideo(lesson)}
                   className="bg-white rounded-[2.5rem] overflow-hidden shadow-[0_20px_40px_rgba(19,27,46,0.06)] group cursor-pointer active:scale-[0.98] transition-all"
                 >
@@ -153,7 +154,9 @@ export default function ModuleDetailPage() {
                       <h3 className="text-lg font-bold text-[#131b2e]">{lesson.title}</h3>
                       {isCompleted && <CheckCircle2 className="w-5 h-5 text-[#2a14b4] shrink-0" />}
                     </div>
-                    <p className="text-[#464554] text-sm leading-relaxed mb-4 line-clamp-2">{lesson.description}</p>
+                    <p className="text-[#464554] text-sm leading-relaxed mb-4 line-clamp-2">
+                      <MathRenderer text={lesson.description} />
+                    </p>
                     <div className="flex items-center gap-2 text-[#2a14b4] font-bold text-sm">
                       {isCompleted ? "Review Lesson" : "Watch Now"} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </div>
@@ -208,7 +211,7 @@ export default function ModuleDetailPage() {
                 )}
               </div>
               <p className="text-[#464554] text-sm leading-relaxed mb-6">
-                {selectedVideo.description}
+                <MathRenderer text={selectedVideo.description} />
               </p>
               <button 
                 onClick={() => setSelectedVideo(null)}

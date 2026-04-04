@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { MODULES, ModuleData } from '@/lib/modules';
+import MathRenderer from '@/components/MathRenderer';
 
 export default function LearnPage() {
   const { user } = useAuth();
@@ -61,7 +62,9 @@ export default function LearnPage() {
                     <span className="text-xs font-bold tracking-widest text-white/80 uppercase">Module {module.id}</span>
                   </div>
                   <h2 className="text-2xl font-black mb-2">{module.title}</h2>
-                  <p className="text-white/80 text-sm leading-relaxed mb-8">{module.description}</p>
+                  <p className="text-white/80 text-sm leading-relaxed mb-8">
+                    <MathRenderer text={module.description} />
+                  </p>
                   
                   <div className="mb-8">
                     <div className="flex justify-between text-xs font-bold mb-2">
@@ -71,7 +74,7 @@ export default function LearnPage() {
                     <div className="flex gap-1.5">
                       {[...Array(module.totalLessons)].map((_, i) => (
                         <div 
-                          key={i} 
+                          
                           className={`h-1.5 flex-1 rounded-full ${i < completedLessons ? 'bg-white' : 'bg-white/30'}`}
                         ></div>
                       ))}
@@ -94,7 +97,9 @@ export default function LearnPage() {
                   <span className="text-xs font-bold tracking-widest text-[#464554] uppercase">Module {module.id}</span>
                 </div>
                 <h2 className="text-2xl font-black text-[#131b2e] mb-2">{module.title}</h2>
-                <p className="text-[#464554] text-sm leading-relaxed mb-8">{module.description}</p>
+                <p className="text-[#464554] text-sm leading-relaxed mb-8">
+                  <MathRenderer text={module.description} />
+                </p>
                 
                 <div className="flex justify-between text-xs font-bold mb-2 text-[#464554]">
                   <span>{completedLessons} of {module.totalLessons} lessons</span>
