@@ -15,17 +15,19 @@ export function Navbar() {
   const [streak, setStreak] = useState(0);
 
   useEffect(() => {
-    if (user) {
-      const userRef = doc(db, 'users', user.uid);
-      const unsubscribe = onSnapshot(userRef, (doc) => {
-        if (doc.exists()) {
-          setStreak(doc.data().streakCount || 0);
-        }
-      });
-      return () => unsubscribe();
-    } else {
+    if (!user) return;
+
+    const userRef = doc(db, 'users', user.uid);
+    const unsubscribe = onSnapshot(userRef, (doc) => {
+      if (doc.exists()) {
+        setStreak(doc.data().streakCount || 0);
+      }
+    });
+    
+    return () => {
+      unsubscribe();
       setStreak(0);
-    }
+    };
   }, [user]);
 
   return (
