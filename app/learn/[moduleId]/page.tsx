@@ -5,11 +5,13 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Lightbulb, CheckCircle2, ArrowRight, Play, X, Check } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
-import { doc, onSnapshot, updateDoc, arrayUnion } from 'firebase/firestore';
+import { doc, onSnapshot, updateDoc, arrayUnion, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { MODULES, Lesson } from '@/lib/modules';
 import MathRenderer from '@/components/MathRenderer';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-utils';
+import { motion, AnimatePresence } from "framer-motion";
+import { Trophy } from 'lucide-react';
 
 export default function ModuleDetailPage() {
   const params = useParams();
@@ -18,9 +20,29 @@ export default function ModuleDetailPage() {
   const moduleData = MODULES.find(m => m.id === moduleId);
 
   const [selectedVideo, setSelectedVideo] = useState<Lesson | null>(null);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [completedLessons, setCompletedLessons] = useState<number[]>([]);
   const [proficiency, setProficiency] = useState(0);
+  const [pointsGain, setPointsGain] = useState<{ amount: number; id: number } | null>(null);
+
+  const calculateLevel = (points: number) => {
+    if (points < 1000) return 1;
+    if (points < 3000) return 2;
+    if (points < 6000) return 3;
+    if (points < 10000) return 4;
+    if (points < 15000) return 5;
+    if (points < 22000) return 6;
+    if (points < 30000) return 7;
+    if (points < 40000) return 8;
+    if (points < 55000) return 9;
+    return 10;
+  };
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/auth");
+    }
+  }, [user, authLoading, router]);
 
   useEffect(() => {
     if (!moduleData) {
@@ -55,11 +77,31 @@ export default function ModuleDetailPage() {
 
     try {
       const userRef = doc(db, "users", user.uid);
+      const userSnap = await getDoc(userRef);
       
+      if (!userSnap.exists()) return;
+      const userData = userSnap.data();
+      const alreadyCompleted = (userData.completedLessons?.[moduleId] || []).includes(lessonId);
+
       // Update completedLessons map
       await updateDoc(userRef, {
         [`completedLessons.${moduleId}`]: arrayUnion(lessonId)
       });
+
+      // Award 250 points if not already completed
+      if (!alreadyCompleted) {
+        const currentPoints = userData.totalPoints || 0;
+        const newPoints = currentPoints + 250;
+        const newLevel = calculateLevel(newPoints);
+
+        await updateDoc(userRef, {
+          totalPoints: newPoints,
+          currentLevel: newLevel
+        });
+
+        setPointsGain({ amount: 250, id: Date.now() });
+        setTimeout(() => setPointsGain(null), 2000);
+      }
 
       // Update domainProficiency for this module's domain
       const newCompletedCount = completedLessons.includes(lessonId) 
@@ -78,6 +120,7 @@ export default function ModuleDetailPage() {
     }
   };
 
+  if (authLoading || !user) return null;
   if (!moduleData) return null;
 
   const displayName = user?.displayName || user?.email?.split('@')[0] || "Scholar";
@@ -85,6 +128,26 @@ export default function ModuleDetailPage() {
 
   return (
     <div className="min-h-screen bg-[#faf8ff] pb-24 font-sans">
+      {/* Points Gain Animation */}
+      <AnimatePresence>
+        {pointsGain && (
+          <motion.div
+            key={pointsGain.id}
+            initial={{ opacity: 0, y: 20, x: "-50%" }}
+            animate={{ opacity: 1, y: -100, x: "-50%" }}
+            exit={{ opacity: 0 }}
+            className="fixed left-1/2 bottom-1/2 z-[200] pointer-events-none"
+          >
+            <div className="flex items-center gap-2 px-6 py-3 rounded-full shadow-2xl border-2 bg-green-500 border-green-400 text-white">
+              <Trophy className="w-6 h-6" />
+              <span className="text-2xl font-black tracking-tighter">
+                +{pointsGain.amount} PTS
+              </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Header */}
       <header className="sticky top-0 bg-[#faf8ff]/90 backdrop-blur-md z-50 px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
         <Link href="/learn" className="p-2 -ml-2 text-[#131b2e] hover:bg-[#f2f3ff] rounded-full transition-colors active:scale-90 group">

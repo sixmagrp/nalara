@@ -6,12 +6,20 @@ import { useAuth } from '@/components/AuthProvider';
 import { useEffect, useState } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
 import { MODULES, ModuleData } from '@/lib/modules';
 import MathRenderer from '@/components/MathRenderer';
 
 export default function LearnPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const [domainProficiency, setDomainProficiency] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/auth");
+    }
+  }, [user, authLoading, router]);
 
   useEffect(() => {
     if (!user) return;
@@ -24,6 +32,10 @@ export default function LearnPage() {
 
     return () => unsubscribe();
   }, [user]);
+
+  if (authLoading || !user) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-[#faf8ff] pb-24 font-sans">

@@ -3,14 +3,16 @@
 import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut, Loader2 } from "lucide-react";
+import Image from "next/image";
+import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut, Loader2, Trophy, Flame } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Papa from "papaparse";
 import { useAuth } from "@/components/AuthProvider";
 import { db } from "@/lib/firebase";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { handleFirestoreError, OperationType } from "@/lib/firestore-utils";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import MathRenderer from "@/components/MathRenderer";
 
 const MODULES = [
@@ -44,16 +46,27 @@ interface Question {
 export default function PracticePage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const topicParam = searchParams.get('topic');
   
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const [isTopicModalOpen, setIsTopicModalOpen] = useState(false);
   const [isDiffModalOpen, setIsDiffModalOpen] = useState(false);
-  const [selectedTopic, setSelectedTopic] = useState("Differential Calculus");
+  const [selectedTopic, setSelectedTopic] = useState(topicParam || "Differential Calculus");
   const [selectedDifficulty, setSelectedDifficulty] = useState("Medium");
-  
-  const [allQuestions, setAllQuestions] = useState<Question[]>([]);
+
   const [animationKey, setAnimationKey] = useState(0);
+  const [allQuestions, setAllQuestions] = useState<Question[]>([]);
+
+  useEffect(() => {
+    if (topicParam && MODULES.includes(topicParam)) {
+      Promise.resolve().then(() => {
+        setSelectedTopic(topicParam);
+        setAnimationKey(prev => prev + 1);
+      });
+    }
+  }, [topicParam]);
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
   const [streak, setStreak] = useState(0);
   const [failStreak, setFailStreak] = useState(0);
@@ -61,6 +74,41 @@ export default function PracticePage() {
   const [showMilestoneModal, setShowMilestoneModal] = useState(false);
   const [milestoneStreak, setMilestoneStreak] = useState(0);
   const [currentMeme, setCurrentMeme] = useState<string | null>(null);
+  const [pointsGain, setPointsGain] = useState<{ amount: number; id: number } | null>(null);
+  const [userThinkMode, setUserThinkMode] = useState(true);
+  const [showLevelUpPopup, setShowLevelUpPopup] = useState(false);
+  const [newLevelReached, setNewLevelReached] = useState(1);
+  const [showStreakToast, setShowStreakToast] = useState(false);
+  const [currentStreakValue, setCurrentStreakValue] = useState(0);
+
+  const calculateLevel = (points: number) => {
+    if (points < 1000) return 1;
+    if (points < 3000) return 2;
+    if (points < 6000) return 3;
+    if (points < 10000) return 4;
+    if (points < 15000) return 5;
+    if (points < 22000) return 6;
+    if (points < 30000) return 7;
+    if (points < 40000) return 8;
+    if (points < 55000) return 9;
+    return 10;
+  };
+
+  const getPointsMultiplier = (level: number) => {
+    // Diminishing returns: reduce points by ~7% per level, floor at 40% of base
+    return Math.max(0.4, 1 - (level - 1) * 0.07);
+  };
+
+  useEffect(() => {
+    if (user) {
+      const userRef = doc(db, 'users', user.uid);
+      getDoc(userRef).then(snap => {
+        if (snap.exists()) {
+          setUserThinkMode(snap.data().thinkMode !== false);
+        }
+      });
+    }
+  }, [user]);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -130,6 +178,14 @@ export default function PracticePage() {
   const handleSelect = (id: string) => {
     if (!showFeedback) {
       setSelectedAnswer(id);
+      // If Think Mode is OFF, trigger submit immediately for instant reveal
+      if (!userThinkMode) {
+        // We use a small timeout to ensure state is updated
+        setTimeout(() => {
+          const btn = document.getElementById('submit-btn');
+          if (btn) btn.click();
+        }, 10);
+      }
     }
   };
 
@@ -141,11 +197,38 @@ export default function PracticePage() {
         try {
           const isCorrect = selectedAnswer === currentQuestion.correct;
           
+          // Points Logic with Diminishing Returns
+          const userRef = doc(db, 'users', user.uid);
+          const userSnap = await getDoc(userRef);
+          const currentLevel = userSnap.exists() ? (userSnap.data().currentLevel || 1) : 1;
+          const multiplier = getPointsMultiplier(currentLevel);
+
+          let pointsChange = 0;
+          if (isCorrect) {
+            if (selectedDifficulty === "Easy") pointsChange = Math.round(100 * multiplier);
+            else if (selectedDifficulty === "Medium") pointsChange = Math.round(250 * multiplier);
+            else if (selectedDifficulty === "Hard") pointsChange = 500; // Hard stays high to motivate
+          } else {
+            if (selectedDifficulty === "Easy") pointsChange = -50;
+            else if (selectedDifficulty === "Medium") pointsChange = -100;
+            else if (selectedDifficulty === "Hard") pointsChange = -200;
+          }
+
+          setPointsGain({ amount: pointsChange, id: Date.now() });
+          setTimeout(() => setPointsGain(null), 2000);
+          
           // Adaptive Difficulty Logic
           if (isCorrect) {
             const newStreak = streak + 1;
             setStreak(newStreak);
             setFailStreak(0);
+            
+            // Small streak notification
+            if (newStreak > 1) {
+              setCurrentStreakValue(newStreak);
+              setShowStreakToast(true);
+              setTimeout(() => setShowStreakToast(false), 3000);
+            }
             
             const milestones = [3, 7, 10, 15, 30, 50, 100];
             if (milestones.includes(newStreak)) {
@@ -153,16 +236,11 @@ export default function PracticePage() {
               
               // Quizizz-style Memes (You can replace these URLs with your own favorites)
               const memes = [
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNmlqbncxczN2dmt4ZW1zMnR5Y3lmcmxmbjZwb2p5dTM0a3Z1ankzMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/9vcbEvRWk4U0j7OT1m/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNmlqbncxczN2dmt4ZW1zMnR5Y3lmcmxmbjZwb2p5dTM0a3Z1ankzMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ejttVlCSBIWIWEGOaI/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3cXFocGo1MTM5a3Z3dXR3dHJrMnhsb3VrbHpsaXo4YTBoNWJjcnZvdyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/55JJT4exMsJalal2pP/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3cXFocGo1MTM5a3Z3dXR3dHJrMnhsb3VrbHpsaXo4YTBoNWJjcnZvdyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ETBtaRrC614FsMCCkk/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3cXFocGo1MTM5a3Z3dXR3dHJrMnhsb3VrbHpsaXo4YTBoNWJjcnZvdyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/T0R9PBc953RZxYavH9/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNjZqejQ1M25vYTI1ZHNidWIxNGIwNmQ0OW4xM2NhemRzZDZtbXhreCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/cj8Ih9aeqfQpkeqdUb/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMmtuamZvZXdsajRyY2pkdXp2amdiN3UzYXg0cThrdTZwYWc5eWwyYiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/2bj56Kx5pRx7LOj14m/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMmtuamZvZXdsajRyY2pkdXp2amdiN3UzYXg0cThrdTZwYWc5eWwyYiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/AoUZMOzfGnb8UMINWP/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExeWxia254dDJyZjFxYTVyM2ExcGoyZjY4OWp4enk0Ym9kdHJyZWx3NiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/IYJuAZB2DxUzdGxeGh/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExdGR1YThlZWZjejZ3cHg5ajIwcGRjNGEyOXU0YWZndGo5dTB3eThpOCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/7Wiozceem6Vt2eMFxO/giphy.gif"
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7abKhOpuMcmLj3S8/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/l41lI4b61g5S5j5S8/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7TKVUn7iM8FMEU24/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/26u49w435qnS1ySqc/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/l0HlHFRbmaZtBRhXG/giphy.gif"
               ];
               setCurrentMeme(memes[Math.floor(Math.random() * memes.length)]);
               setShowMilestoneModal(true);
@@ -187,12 +265,8 @@ export default function PracticePage() {
 
           const progressId = `${user.uid}_${currentQuestion.topic}_${currentQuestion.difficulty}`.replace(/\s+/g, '_');
           const progressRef = doc(db, 'progress', progressId);
-          const userRef = doc(db, 'users', user.uid);
           
-          const [progressSnap, userSnap] = await Promise.all([
-            getDoc(progressRef),
-            getDoc(userRef)
-          ]);
+          const progressSnap = await getDoc(progressRef);
           
           // Update Topic Progress
           if (progressSnap.exists()) {
@@ -220,34 +294,64 @@ export default function PracticePage() {
           if (userSnap.exists()) {
             const userData = userSnap.data();
             const now = new Date();
-            const lastActivity = userData.lastActivityDate?.toDate() || new Date(0);
+            // Convert to WIB (UTC+7)
+            const wibDate = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+            const dateKey = wibDate.toISOString().split('T')[0];
             
-            const isSameDay = now.toDateString() === lastActivity.toDateString();
-            const isYesterday = new Date(now.getTime() - 86400000).toDateString() === lastActivity.toDateString();
+            const lastActivity = userData.lastActivityDate?.toDate() || new Date(0);
+            const lastActivityWib = new Date(lastActivity.getTime() + (7 * 60 * 60 * 1000));
+            const lastActivityKey = lastActivityWib.toISOString().split('T')[0];
+            
+            const isSameDay = dateKey === lastActivityKey;
+            
+            // Calculate yesterday in WIB
+            const yesterdayWib = new Date(wibDate.getTime() - 86400000);
+            const yesterdayKey = yesterdayWib.toISOString().split('T')[0];
+            const isYesterday = lastActivityKey === yesterdayKey;
             
             let newDailyQuestions = isSameDay ? (userData.dailyQuestionsDone || 0) + 1 : 1;
             let newStreak = userData.streakCount || 0;
+            const lastStreakDate = userData.lastStreakDate || "";
             
-            // Streak logic: if they reach 10 questions today
-            if (newDailyQuestions === 10) {
-              if (isYesterday || (newStreak === 0)) {
-                newStreak += 1;
-              } else if (!isSameDay && !isYesterday) {
-                newStreak = 1;
-              }
-            } else if (!isSameDay && !isYesterday && newDailyQuestions < 10) {
-              // If they missed a day and haven't reached 10 today yet, streak might be at risk or reset
-              // But we only reset if they finish the day without 10. 
-              // For simplicity, let's say streak resets if they haven't been active.
-              // Actually, most apps reset streak at the start of a new day if previous day was missed.
-              if (!isYesterday && !isSameDay) {
-                newStreak = 0;
-              }
+            // 1. Reset streak if they missed a day (only if they haven't already reset it today)
+            if (!isSameDay && !isYesterday) {
+              newStreak = 0;
+            }
+            
+            // 2. Increment streak if they hit the target today and haven't already earned it
+            let earnedStreakToday = lastStreakDate === dateKey;
+            if (newDailyQuestions >= 10 && !earnedStreakToday) {
+              newStreak += 1;
+              earnedStreakToday = true;
             }
 
             const totalDone = (userData.totalQuestionsDone || 0) + 1;
-            const totalCorrect = (userData.totalCorrect || 0) + (isCorrect ? 1 : 0); // Need to add totalCorrect to schema if we want accurate overall accuracy
+            const totalCorrect = (userData.totalCorrect || 0) + (isCorrect ? 1 : 0);
             const newAccuracy = (totalCorrect / totalDone) * 100;
+
+            // Daily Accuracy Tracking
+            const dailyStats = { ...(userData.dailyStats || {}) };
+            const currentDayStats = dailyStats[dateKey] || { correct: 0, total: 0 };
+            dailyStats[dateKey] = {
+              correct: currentDayStats.correct + (isCorrect ? 1 : 0),
+              total: currentDayStats.total + 1
+            };
+
+            // Keep only last 30 days of stats to avoid document size bloat
+            const sortedKeys = Object.keys(dailyStats).sort().reverse();
+            if (sortedKeys.length > 30) {
+              sortedKeys.slice(30).forEach(k => delete dailyStats[k]);
+            }
+
+            const currentPoints = userData.totalPoints || 0;
+            const newPoints = Math.max(0, currentPoints + pointsChange);
+            const oldLevel = userData.currentLevel || 1;
+            const newLevel = calculateLevel(newPoints);
+
+            if (newLevel > oldLevel) {
+              setNewLevelReached(newLevel);
+              setShowLevelUpPopup(true);
+            }
 
             // Update domain proficiency
             const domainProficiency = userData.domainProficiency || {};
@@ -265,8 +369,12 @@ export default function PracticePage() {
               totalCorrect: totalCorrect,
               dailyQuestionsDone: newDailyQuestions,
               streakCount: newStreak,
+              lastStreakDate: earnedStreakToday ? dateKey : lastStreakDate,
               lastActivityDate: serverTimestamp(),
               accuracy: newAccuracy,
+              dailyStats: dailyStats,
+              totalPoints: newPoints,
+              currentLevel: newLevel,
               domainProficiency: domainProficiency,
               mastery: newMastery,
               learningPathProgress: Math.min(100, (totalDone / 500) * 100) // Example: 500 questions to finish path
@@ -304,6 +412,26 @@ export default function PracticePage() {
 
   return (
     <div className="space-y-8 relative">
+      {/* Points Gain Animation */}
+      <AnimatePresence>
+        {pointsGain && (
+          <motion.div
+            key={pointsGain.id}
+            initial={{ opacity: 0, y: 20, x: "-50%" }}
+            animate={{ opacity: 1, y: -100, x: "-50%" }}
+            exit={{ opacity: 0 }}
+            className="fixed left-1/2 bottom-1/2 z-[200] pointer-events-none"
+          >
+            <div className={`flex items-center gap-2 px-6 py-3 rounded-full shadow-2xl border-2 ${pointsGain.amount > 0 ? 'bg-green-500 border-green-400 text-white' : 'bg-red-500 border-red-400 text-white'}`}>
+              <Trophy className="w-6 h-6" />
+              <span className="text-2xl font-black tracking-tighter">
+                {pointsGain.amount > 0 ? `+${pointsGain.amount}` : pointsGain.amount} PTS
+              </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Setup */}
       <section>
         <span className="text-indigo-600 font-semibold tracking-widest text-xs uppercase mb-2 block">
@@ -419,7 +547,8 @@ export default function PracticePage() {
 
             {!showFeedback && (
               <Button
-                className="w-full py-5 text-lg mt-8"
+                id="submit-btn"
+                className={`w-full py-5 text-lg mt-8 ${!userThinkMode ? 'hidden' : ''}`}
                 onClick={handleSubmit}
                 disabled={!selectedAnswer}
               >
@@ -454,13 +583,15 @@ export default function PracticePage() {
                 </Card>
               </div>
             ) : (
-              <div className="bg-indigo-50/50 p-6 rounded-xl flex items-center gap-4 mt-8">
-                <BrainCircuit className="w-6 h-6 text-indigo-600 shrink-0" />
-                <p className="text-sm font-medium text-indigo-800">
-                  Think Mode is active. Instant reveals are disabled to help you
-                  master the logic.
-                </p>
-              </div>
+              userThinkMode && (
+                <div className="bg-indigo-50/50 p-6 rounded-xl flex items-center gap-4 mt-8">
+                  <BrainCircuit className="w-6 h-6 text-indigo-600 shrink-0" />
+                  <p className="text-sm font-medium text-indigo-800">
+                    Think Mode is active. Instant reveals are disabled to help you
+                    master the logic.
+                  </p>
+                </div>
+              )
             )}
           </div>
         ) : (
@@ -494,6 +625,63 @@ export default function PracticePage() {
         </span>
       </button>
 
+      {/* Streak Toast Notification */}
+      <AnimatePresence>
+        {showStreakToast && (
+          <motion.div
+            initial={{ opacity: 0, x: 100 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 100 }}
+            className="fixed top-24 right-6 z-[150] pointer-events-none"
+          >
+            <div className="bg-white/90 backdrop-blur-md border border-orange-200 shadow-xl rounded-2xl p-4 flex items-center gap-4">
+              <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center shadow-lg shadow-orange-200">
+                <Flame className="w-6 h-6 text-white animate-pulse" />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold text-orange-600 uppercase tracking-widest">Streak Active!</p>
+                <h4 className="text-lg font-black text-slate-900">{currentStreakValue} Correct Answers</h4>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Level Up Modal */}
+      {showLevelUpPopup && (
+        <div className="fixed inset-0 z-[120] bg-[#131b2e]/90 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in duration-500">
+          <motion.div 
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="bg-white rounded-[3rem] w-full max-w-sm overflow-hidden shadow-[0_32px_64px_rgba(0,0,0,0.3)] p-8 text-center relative"
+          >
+            <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-yellow-400 via-orange-500 to-yellow-400"></div>
+            
+            <div className="w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+              <Trophy className="w-12 h-12 text-yellow-600 animate-bounce" />
+            </div>
+            
+            <h3 className="text-3xl font-black text-[#131b2e] mb-2 uppercase tracking-tighter">Level Up!</h3>
+            <p className="text-slate-500 font-bold mb-8">
+              You&apos;ve reached <span className="text-indigo-600 text-xl">Level {newLevelReached}</span>
+            </p>
+            
+            <div className="bg-slate-50 rounded-2xl p-6 mb-8 border border-slate-100">
+              <p className="text-sm text-slate-600 leading-relaxed italic">
+                &quot;The only way to learn mathematics is to do mathematics.&quot;
+              </p>
+            </div>
+
+            <Button 
+              className="w-full py-5 text-lg shadow-lg shadow-indigo-200" 
+              onClick={() => setShowLevelUpPopup(false)}
+            >
+              Continue Journey 🚀
+            </Button>
+          </motion.div>
+        </div>
+      )}
+
       {/* Milestone Appreciation Modal */}
       {showMilestoneModal && (
         <div className="fixed inset-0 z-[110] bg-[#131b2e]/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300">
@@ -511,11 +699,13 @@ export default function PracticePage() {
             </h3>
 
             {currentMeme && (
-              <div className="my-4 rounded-xl overflow-hidden border-2 border-indigo-50 shadow-md shrink-0">
-                <img 
+              <div className="my-4 rounded-xl overflow-hidden border-2 border-indigo-50 shadow-md shrink-0 relative h-48">
+                <Image 
                   src={currentMeme} 
                   alt="Meme Reward" 
-                  className="w-full max-h-48 object-cover"
+                  fill
+                  className="object-cover"
+                  referrerPolicy="no-referrer"
                 />
               </div>
             )}

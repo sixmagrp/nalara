@@ -18,8 +18,10 @@ import {
 import { useAuth } from '@/components/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { handleFirestoreError, OperationType } from '@/lib/firestore-utils';
+import Image from 'next/image';
 
 interface UserProfileData {
   thinkMode: boolean;
@@ -31,6 +33,8 @@ interface UserProfileData {
   scholarLevel: string;
   badges: string[];
   streakCount: number;
+  totalPoints: number;
+  currentLevel: number;
 }
 
 const DEFAULT_PROFILE: UserProfileData = {
@@ -42,7 +46,9 @@ const DEFAULT_PROFILE: UserProfileData = {
   showcasedRewards: ["Top 5% Thinker", "7-Day Streak"],
   scholarLevel: "Novice",
   badges: ["Top 5% Thinker", "7-Day Streak", "First Derivation", "Logic Master"],
-  streakCount: 0
+  streakCount: 0,
+  totalPoints: 0,
+  currentLevel: 1
 };
 
 export default function ProfilePage() {
@@ -77,6 +83,8 @@ export default function ProfilePage() {
             scholarLevel: data.scholarLevel ?? DEFAULT_PROFILE.scholarLevel,
             badges: data.badges ?? DEFAULT_PROFILE.badges,
             streakCount: data.streakCount ?? 0,
+            totalPoints: data.totalPoints ?? 0,
+            currentLevel: data.currentLevel ?? 1,
           });
         }
       } catch (error) {
@@ -100,6 +108,17 @@ export default function ProfilePage() {
     router.push('/');
   };
 
+  const handleToggleThinkMode = async () => {
+    if (!user) return;
+    const newMode = !profileData.thinkMode;
+    setProfileData(prev => ({ ...prev, thinkMode: newMode }));
+    try {
+      await setDoc(doc(db, "users", user.uid), { thinkMode: newMode }, { merge: true });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#faf8ff] pb-12 font-sans">
       {/* Header */}
@@ -115,11 +134,12 @@ export default function ProfilePage() {
         {/* Profile Card */}
         <div className="bg-gradient-to-b from-indigo-100/60 to-white rounded-[2.5rem] p-8 flex flex-col items-center text-center shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-white">
           <div className="relative mb-4">
-            <div className="w-24 h-24 rounded-full bg-slate-900 overflow-hidden border-4 border-white shadow-md">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img 
+            <div className="w-24 h-24 rounded-full bg-slate-900 overflow-hidden border-4 border-white shadow-md relative">
+              <Image 
                 src={avatarUrl} 
                 alt="Profile" 
+                fill
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover opacity-80"
               />
             </div>
@@ -131,15 +151,14 @@ export default function ProfilePage() {
           <h2 className="text-3xl font-black text-slate-900 mb-1">{displayName}</h2>
           <p className="text-slate-600 text-sm mb-4">{user.email}</p>
           
-          <div className="flex flex-col gap-2 w-full max-w-[200px]">
-            <span className="bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-full uppercase tracking-wider">
-              {profileData.scholarLevel} Scholar
-            </span>
-            {profileData.interests.length > 0 && (
-              <span className="bg-indigo-100 text-indigo-800 text-xs font-bold px-4 py-2 rounded-full uppercase tracking-wider truncate">
-                {profileData.interests[0]}
-              </span>
-            )}
+          <div className="flex flex-col gap-2 w-full max-w-[240px]">
+            <div className="bg-indigo-600 text-white p-3 rounded-2xl flex items-center justify-between shadow-lg">
+              <div className="flex flex-col items-start">
+                <span className="text-[10px] font-black uppercase tracking-widest opacity-70">Level {profileData.currentLevel}</span>
+                <span className="text-lg font-black tracking-tighter">{profileData.totalPoints.toLocaleString()} PTS</span>
+              </div>
+              <Award className="w-6 h-6 text-yellow-400" />
+            </div>
           </div>
         </div>
 
@@ -185,16 +204,19 @@ export default function ProfilePage() {
             <Settings className="w-5 h-5" /> Learning Preferences
           </h3>
           <div className="space-y-2">
-            <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
-              <div>
+            <div className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
+              <div onClick={handleToggleThinkMode} className="flex-1">
                 <p className="font-bold text-slate-900 group-hover:text-indigo-900 transition-colors">Think Mode</p>
                 <p className="text-xs text-slate-500 mt-0.5">Prioritizes proof-based logic</p>
               </div>
               {/* Toggle Switch */}
-              <div className={`w-12 h-6 rounded-full relative cursor-pointer group-hover:shadow-md transition-all duration-300 ${profileData.thinkMode ? "bg-indigo-600 group-hover:bg-indigo-500" : "bg-slate-300 group-hover:bg-slate-400"}`}>
-                <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow-sm transition-transform ${profileData.thinkMode ? "right-1" : "left-1"}`}></div>
+              <div 
+                onClick={handleToggleThinkMode}
+                className={`w-12 h-6 rounded-full relative cursor-pointer group-hover:shadow-md transition-all duration-300 ${profileData.thinkMode ? "bg-indigo-600 group-hover:bg-indigo-500" : "bg-slate-300 group-hover:bg-slate-400"}`}
+              >
+                <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow-sm transition-transform ${profileData.thinkMode ? "translate-x-7" : "translate-x-1"}`}></div>
               </div>
-            </Link>
+            </div>
             <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
               <div>
                 <p className="font-bold text-slate-900 group-hover:text-indigo-900 transition-colors">Difficulty Default</p>

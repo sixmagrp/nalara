@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import Link from 'next/link';
@@ -8,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import Image from 'next/image';
 
 interface UserProfileData {
   thinkMode: boolean;
@@ -145,8 +145,14 @@ export default function EditProfilePage() {
       <main className="px-6 max-w-md mx-auto mt-8 space-y-10">
         <div className="flex flex-col items-center">
           <div className="relative mb-4">
-            <div className="w-32 h-32 rounded-[2.5rem] bg-[#131b2e] overflow-hidden shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
-              <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover opacity-80" />
+            <div className="w-32 h-32 rounded-[2.5rem] bg-[#131b2e] overflow-hidden shadow-[0_20px_40px_rgba(19,27,46,0.06)] relative">
+              <Image 
+                src={avatarUrl} 
+                alt="Profile" 
+                fill
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover opacity-80" 
+              />
             </div>
             <button className="absolute -bottom-2 -right-2 w-10 h-10 bg-[#2a14b4] text-white rounded-full flex items-center justify-center shadow-[0_10px_20px_rgba(42,20,180,0.3)] hover:bg-[#4338ca] transition-colors">
               <Pencil className="w-5 h-5" />

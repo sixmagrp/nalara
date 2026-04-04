@@ -12,6 +12,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import Image from "next/image";
 
 const navItems = [
   { name: "Learn", href: "/learn", icon: GraduationCap },
@@ -29,18 +30,23 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const avatarUrl = user?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}&backgroundColor=1e293b`;
 
   return (
-    <div className="min-h-screen bg-[#faf8ff] text-slate-900 pb-24 md:pb-12 md:pl-64">
+    <div className="min-h-screen bg-[#faf8ff] text-slate-900 pb-32 md:pb-12 md:pl-64">
       {/* Mobile Header */}
-      <header className="md:hidden fixed top-0 w-full px-6 py-4 flex justify-between items-center bg-white/80 backdrop-blur-xl z-50 shadow-sm">
+      <header className="md:hidden fixed top-0 w-full px-6 py-3 flex justify-between items-center bg-white/80 backdrop-blur-xl z-50 shadow-sm">
         <div className="flex items-center gap-4">
           <span className="text-2xl font-black tracking-tighter text-indigo-600">
             NALARA
           </span>
         </div>
-        <Link href="/profile" className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 hover:bg-indigo-200 transition-colors overflow-hidden">
+        <Link href="/profile" className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 hover:bg-indigo-200 transition-colors overflow-hidden relative">
           {user?.photoURL ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover" />
+            <Image 
+              src={user.photoURL} 
+              alt="Profile" 
+              fill
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover" 
+            />
           ) : (
             <User className="w-5 h-5" />
           )}
@@ -80,10 +86,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="p-4 border-t border-slate-100">
           <Link href="/profile" className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer">
-            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 shrink-0 overflow-hidden">
+            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 shrink-0 overflow-hidden relative">
               {user?.photoURL ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover" />
+                <Image 
+                  src={user.photoURL} 
+                  alt="Profile" 
+                  fill
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover" 
+                />
               ) : (
                 <User className="w-5 h-5" />
               )}
@@ -97,7 +108,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content */}
-      <main className="pt-24 md:pt-8 px-6 max-w-4xl mx-auto">{children}</main>
+      <main className="pt-20 md:pt-8 px-6 max-w-4xl mx-auto">{children}</main>
 
       {/* Mobile Bottom Nav */}
       <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-white/80 backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.05)] rounded-t-[2rem]">

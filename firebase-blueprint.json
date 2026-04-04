@@ -92,6 +92,14 @@
           "type": "object",
           "description": "Proficiency levels for different domains"
         },
+        "totalPoints": {
+          "type": "number",
+          "description": "Total points earned by the user"
+        },
+        "currentLevel": {
+          "type": "number",
+          "description": "Current level based on points"
+        },
         "role": {
           "type": "string",
           "enum": ["admin", "user", "scholar"],
