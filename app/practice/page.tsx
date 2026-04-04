@@ -60,6 +60,7 @@ export default function PracticePage() {
   const [difficultyChangeMsg, setDifficultyChangeMsg] = useState<string | null>(null);
   const [showMilestoneModal, setShowMilestoneModal] = useState(false);
   const [milestoneStreak, setMilestoneStreak] = useState(0);
+  const [currentMeme, setCurrentMeme] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -153,6 +154,17 @@ export default function PracticePage() {
             const milestones = [3, 7, 10, 15, 30, 50, 100];
             if (milestones.includes(newStreak)) {
               setMilestoneStreak(newStreak);
+              
+              // Quizizz-style Memes (You can replace these URLs with your own favorites)
+              const memes = [
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMzN4NnBtejlhcTc2bjhmaHRseTdhNm9lMjQwNzR4ajZjMXJyd3I1byZlcD12MV9naWZzX3NlYXJjaCZjdD1n/gPUPaD3txjqNHPPfYB/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMzN4NnBtejlhcTc2bjhmaHRseTdhNm9lMjQwNzR4ajZjMXJyd3I1byZlcD12MV9naWZzX3NlYXJjaCZjdD1n/9vcbEvRWk4U0j7OT1m/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3eDJrdGQwcjduNnp4enF4OHI1Nm9sZHQwZHd6NHI3OGl4YTczc3BnbyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/55JJT4exMsJalal2pP/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3eDJrdGQwcjduNnp4enF4OHI1Nm9sZHQwZHd6NHI3OGl4YTczc3BnbyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ETBtaRrC614FsMCCkk/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMzN4NnBtejlhcTc2bjhmaHRseTdhNm9lMjQwNzR4ajZjMXJyd3I1byZlcD12MV9naWZzX3NlYXJjaCZjdD1n/0SxY33K4LkAUQq1ce5/giphy.gif",
+                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3VqNG56YzY4YzV5NjdmZDFrNWtmOWc2d3JiNHU1dWJvZ2Zzd2FocCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/qAAM7TDuynRfGgQVhF/giphy.gif"
+              ];
+              setCurrentMeme(memes[Math.floor(Math.random() * memes.length)]);
               setShowMilestoneModal(true);
             }
           } else {
@@ -405,6 +417,16 @@ export default function PracticePage() {
               </div>
             </Card>
 
+            {!showFeedback && (
+              <Button
+                className="w-full py-5 text-lg mt-8"
+                onClick={handleSubmit}
+                disabled={!selectedAnswer}
+              >
+                Submit Answer
+              </Button>
+            )}
+
             {showFeedback ? (
               <div 
                 // initial={{ opacity: 0, y: 20 }}
@@ -439,16 +461,6 @@ export default function PracticePage() {
                   master the logic.
                 </p>
               </div>
-            )}
-
-            {!showFeedback && (
-              <Button
-                className="w-full py-5 text-lg mt-8"
-                onClick={handleSubmit}
-                disabled={!selectedAnswer}
-              >
-                Submit Answer
-              </Button>
             )}
           </div>
         ) : (
@@ -485,35 +497,45 @@ export default function PracticePage() {
       {/* Milestone Appreciation Modal */}
       {showMilestoneModal && (
         <div className="fixed inset-0 z-[110] bg-[#131b2e]/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="bg-white rounded-[3rem] w-full max-w-md overflow-hidden shadow-[0_32px_64px_rgba(0,0,0,0.2)] flex flex-col animate-in zoom-in-95 duration-500 text-center p-10">
-            <div className="w-24 h-24 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
-              <BrainCircuit className="w-12 h-12 text-indigo-600" />
+          <div className="bg-white rounded-[2.5rem] w-full max-w-sm overflow-hidden shadow-[0_32px_64px_rgba(0,0,0,0.2)] flex flex-col animate-in zoom-in-95 duration-500 text-center p-6 md:p-8 max-h-[90vh] overflow-y-auto no-scrollbar">
+            <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce shrink-0">
+              <BrainCircuit className="w-8 h-8 text-indigo-600" />
             </div>
             
-            <h3 className="text-3xl font-black text-[#131b2e] mb-2">
+            <h3 className="text-2xl font-black text-[#131b2e] mb-1">
               {milestoneStreak === 3 && "Nice Start! 🌟"}
               {milestoneStreak === 7 && "Unstoppable! 🔥"}
               {milestoneStreak === 10 && "Mathematical Genius! 🧠"}
               {milestoneStreak === 15 && "Legendary Streak! 🏆"}
               {milestoneStreak >= 30 && "Godlike Mastery! ⚡"}
             </h3>
+
+            {currentMeme && (
+              <div className="my-4 rounded-xl overflow-hidden border-2 border-indigo-50 shadow-md shrink-0">
+                <img 
+                  src={currentMeme} 
+                  alt="Meme Reward" 
+                  className="w-full max-h-48 object-cover"
+                />
+              </div>
+            )}
             
-            <p className="text-slate-500 font-medium mb-8">
+            <p className="text-slate-500 text-sm font-medium mb-6">
               You've answered <span className="text-indigo-600 font-bold">{milestoneStreak} questions</span> correctly in a row!
             </p>
 
             {milestoneStreak === 7 && selectedDifficulty !== "Hard" ? (
-              <div className="space-y-3">
-                <p className="text-sm text-slate-400 mb-4 italic">You're crushing this level. Ready for a bigger challenge?</p>
-                <Button className="w-full py-6 text-lg" onClick={handleLevelUp}>
+              <div className="space-y-2">
+                <p className="text-xs text-slate-400 mb-2 italic">Ready for a bigger challenge?</p>
+                <Button className="w-full py-4 text-base" onClick={handleLevelUp}>
                   Yes, Level Up! 🚀
                 </Button>
-                <Button variant="outline" className="w-full py-6 text-lg border-slate-200" onClick={() => setShowMilestoneModal(false)}>
+                <Button variant="outline" className="w-full py-4 text-base border-slate-200" onClick={() => setShowMilestoneModal(false)}>
                   Stay in {selectedDifficulty}
                 </Button>
               </div>
             ) : (
-              <Button className="w-full py-6 text-lg" onClick={() => setShowMilestoneModal(false)}>
+              <Button className="w-full py-4 text-base" onClick={() => setShowMilestoneModal(false)}>
                 Keep Going! ⚡
               </Button>
             )}
