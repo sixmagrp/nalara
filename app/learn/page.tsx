@@ -74,7 +74,7 @@ export default function LearnPage() {
                     <div className="flex gap-1.5">
                       {[...Array(module.totalLessons)].map((_, i) => (
                         <div 
-                          
+                          key={`progress-${module.id}-${i}`} 
                           className={`h-1.5 flex-1 rounded-full ${i < completedLessons ? 'bg-white' : 'bg-white/30'}`}
                         ></div>
                       ))}
@@ -108,7 +108,7 @@ export default function LearnPage() {
                 <div className="flex gap-1.5 mb-8">
                   {[...Array(module.totalLessons)].map((_, i) => (
                     <div 
-                      key={i} 
+                      key={`progress-${module.id}-${i}`} 
                       className={`h-1.5 flex-1 rounded-full ${i < completedLessons ? 'bg-[#2a14b4]' : 'bg-[#e0e4ff]'}`}
                     ></div>
                   ))}
