@@ -111,28 +111,30 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <main className="pt-20 md:pt-8 px-6 max-w-4xl mx-auto">{children}</main>
 
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-white/80 backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.05)] rounded-t-[2rem]">
-        {navItems.map((item) => {
-          const isActive = pathname === item.href;
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.name}
-              href={item.href}
-              className={cn(
-                "flex flex-col items-center justify-center px-4 py-2 rounded-full transition-all active:scale-95",
-                isActive
-                  ? "bg-indigo-50 text-indigo-600"
-                  : "text-slate-400 hover:text-indigo-500",
-              )}
-            >
-              <Icon className="w-6 h-6 mb-1" />
-              <span className="text-[10px] font-bold tracking-wide uppercase">
-                {item.name}
-              </span>
-            </Link>
-          );
-        })}
+      <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 bg-white/90 backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.05)] rounded-t-[2rem] border-t border-slate-100 overflow-hidden">
+        <div className="flex items-center justify-start overflow-x-auto px-4 pb-6 pt-3 gap-2" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
+          {navItems.map((item) => {
+            const isActive = pathname === item.href;
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={cn(
+                  "flex flex-col items-center justify-center px-3 py-2 rounded-2xl transition-all active:scale-95 min-w-[72px] flex-shrink-0",
+                  isActive
+                    ? "bg-indigo-50 text-indigo-600"
+                    : "text-slate-400 hover:text-indigo-500 hover:bg-slate-50",
+                )}
+              >
+                <Icon className="w-6 h-6 mb-1" />
+                <span className="text-[10px] font-bold tracking-wide uppercase">
+                  {item.name}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
       </nav>
     </div>
   );

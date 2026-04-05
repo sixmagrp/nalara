@@ -354,18 +354,18 @@ export default function DashboardPage() {
       </section>
 
       {/* ── Stats Row ── */}
-      <section className="grid grid-cols-3 gap-3 sm:gap-5">
+      <section className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
         {[
-          { label: "Total Points", value: points.toLocaleString(), icon: Trophy, color: "indigo" },
-          { label: "Questions Solved", value: totalQuestions.toLocaleString(), icon: TrendingUp, color: "violet" },
-          { label: "Accuracy", value: `${accuracy}%`, icon: Target, color: "emerald" },
-        ].map(({ label, value, icon: Icon, color }) => (
-          <Card key={label} className="p-5 flex flex-col items-center text-center gap-3 border-slate-100 hover:border-indigo-200 transition-colors">
+          { label: "Total Points", value: points.toLocaleString(), icon: Trophy, color: "indigo", colSpan: "col-span-2 sm:col-span-1" },
+          { label: "Questions Solved", value: totalQuestions.toLocaleString(), icon: TrendingUp, color: "violet", colSpan: "col-span-1" },
+          { label: "Accuracy", value: `${accuracy}%`, icon: Target, color: "emerald", colSpan: "col-span-1" },
+        ].map(({ label, value, icon: Icon, color, colSpan }) => (
+          <Card key={label} className={`p-4 sm:p-5 flex flex-col items-center text-center gap-2 sm:gap-3 border-slate-100 hover:border-indigo-200 transition-colors ${colSpan}`}>
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center bg-${color}-50`}>
               <Icon className={`w-5 h-5 text-${color}-600`} />
             </div>
             <div>
-              <p className="text-2xl font-black text-slate-900">{value}</p>
+              <p className="text-xl sm:text-2xl font-black text-slate-900">{value}</p>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{label}</p>
             </div>
           </Card>
@@ -510,7 +510,7 @@ export default function DashboardPage() {
               const isCurrent = (userProfile?.currentLevel || 1) === lvl;
 
               return (
-                <div key={lvl} className={`relative flex items-center gap-12 ${i % 2 === 0 ? "flex-row" : "flex-row-reverse"}`}>
+                <div key={lvl} className={`relative flex items-center gap-4 sm:gap-12 ${i % 2 === 0 ? "flex-row" : "flex-row-reverse"}`}>
                   <div className="relative group/node">
                     {isCurrent && (
                       <div className="absolute inset-0 bg-indigo-400 rounded-full animate-ping opacity-20 scale-150" />
@@ -518,22 +518,22 @@ export default function DashboardPage() {
                     <motion.div
                       whileHover={{ scale: 1.1 }}
                       onClick={() => setSelectedLevel(levelObj)}
-                      className={`w-20 h-20 rounded-full flex items-center justify-center border-4 transition-all duration-500 relative z-10 cursor-pointer ${
+                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-4 transition-all duration-500 relative z-10 cursor-pointer ${
                         isUnlocked
                           ? "bg-white border-indigo-500 shadow-[0_0_40px_rgba(79,70,229,0.4)]"
                           : "bg-slate-900/80 border-slate-700 grayscale opacity-50"
                       }`}
                     >
-                      <span className={`text-3xl ${isUnlocked ? "" : "opacity-50"}`}>{levelObj.icon}</span>
+                      <span className={`text-2xl sm:text-3xl ${isUnlocked ? "" : "opacity-50"}`}>{levelObj.icon}</span>
                       {isCurrent && (
-                        <div className="absolute -top-10 bg-white text-indigo-600 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl whitespace-nowrap">
+                        <div className="absolute -top-8 sm:-top-10 bg-white text-indigo-600 px-2 sm:px-3 py-1 rounded-full text-[8px] sm:text-[10px] font-black uppercase tracking-widest shadow-xl whitespace-nowrap">
                           You are here
                         </div>
                       )}
-                      <div className={`absolute -right-2 -bottom-2 w-8 h-8 rounded-full flex items-center justify-center shadow-lg border-2 ${
+                      <div className={`absolute -right-1 -bottom-1 sm:-right-2 sm:-bottom-2 w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-lg border-2 ${
                         isUnlocked ? "bg-indigo-600 border-white text-white" : "bg-slate-800 border-slate-700 text-slate-500"
                       }`}>
-                        <Flag className="w-4 h-4" />
+                        <Flag className="w-3 h-3 sm:w-4 sm:h-4" />
                       </div>
                     </motion.div>
                     {i < LEVELS.length - 1 && (
@@ -543,11 +543,11 @@ export default function DashboardPage() {
                     )}
                   </div>
 
-                  <div className={`w-48 ${i % 2 === 0 ? "text-left" : "text-right"}`}>
-                    <h4 className={`text-xl font-black mb-1 ${isUnlocked ? "text-white" : "text-slate-500"}`}>
+                  <div className={`w-32 sm:w-48 ${i % 2 === 0 ? "text-left" : "text-right"}`}>
+                    <h4 className={`text-lg sm:text-xl font-black mb-1 ${isUnlocked ? "text-white" : "text-slate-500"}`}>
                       {levelObj.name}
                     </h4>
-                    <p className={`text-xs font-bold uppercase tracking-widest ${isUnlocked ? "text-indigo-300" : "text-slate-600"}`}>
+                    <p className={`text-[10px] sm:text-xs font-bold uppercase tracking-widest ${isUnlocked ? "text-indigo-300" : "text-slate-600"}`}>
                       {isUnlocked ? (isCurrent ? "Active Station" : "Mission Complete") : "Locked Sector"}
                     </p>
                   </div>
