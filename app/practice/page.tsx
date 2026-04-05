@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -43,7 +44,7 @@ interface Question {
   exp2: string;
 }
 
-export default function PracticePage() {
+function PracticeContent() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -795,5 +796,17 @@ export default function PracticePage() {
         </div>
       )}
     </div>
+  );
+}
+export default function PracticePage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-[60vh] flex flex-col items-center justify-center">
+        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <p className="text-slate-500 font-medium">Loading your sanctuary...</p>
+      </div>
+    }>
+      <PracticeContent />
+    </Suspense>
   );
 }
