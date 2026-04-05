@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -10,187 +11,165 @@ import {
   ArrowRight,
   Sparkles,
   LogIn,
-  LogOut
+  LogOut,
+  ChevronRight,
+  Play,
+  Star,
+  Rocket,
+  Globe,
+  Loader2,
+  Brain,
+  BookOpen
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
+import { useState, useEffect, useRef } from "react";
+import { doc, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { motion, AnimatePresence } from "motion/react";
+import { MODULES as MODULES_DATA } from "@/lib/modules";
+import Image from "next/image";
+
+// Generate stars outside component to satisfy strict purity rules
+const STARS_DATA = [...Array(50)].map((_, i) => ({
+  id: i,
+  width: (i % 3 + 1) + 'px',
+  height: (i % 3 + 1) + 'px',
+  top: ((i * 17) % 100) + '%',
+  left: ((i * 23) % 100) + '%',
+  animationDuration: ((i % 3) + 2) + 's'
+}));
 
 export default function LandingPage() {
-  const { user, signInWithGoogle, logout } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
 
+  useEffect(() => {
+    if (!loading && user) {
+      router.push("/dashboard");
+    }
+  }, [user, loading, router]);
+
+  if (loading || user) {
+    return (
+      <div className="min-h-screen bg-[#faf8ff] flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#faf8ff]">
+    <div className="min-h-screen bg-[#faf8ff] font-sans selection:bg-indigo-100 selection:text-indigo-900">
       <Navbar />
-
-      <main className="pt-32 pb-20 px-6 max-w-6xl mx-auto">
+      
+      <main>
         {/* Hero Section */}
-        <section className="text-center max-w-4xl mx-auto mb-32">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 text-indigo-600 font-semibold text-sm mb-8">
-            <Sparkles className="w-4 h-4" />
-            <span>The Intellectual Sanctuary for Mathematics</span>
+        <section className="relative pt-32 pb-20 px-6 overflow-hidden">
+          {/* Background Accents */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full pointer-events-none">
+            <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-100/50 rounded-full blur-[120px]"></div>
+            <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-100/50 rounded-full blur-[120px]"></div>
           </div>
-          <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-[1.1] mb-6 text-slate-900">
-            Belajar matematika dengan cara{" "}
-            <span className="text-indigo-600 italic">berpikir</span>, bukan
-            menghafal.
-          </h1>
-          <p className="text-xl text-slate-600 mb-10 max-w-2xl mx-auto leading-relaxed">
-            NALARA is not about finding the answer fast. It&apos;s about
-            building the mental models to solve any problem.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            {user ? (
-              <Button size="lg" className="w-full sm:w-auto group" onClick={() => router.push('/practice')}>
-                Continue Practice
-                <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            ) : (
-              <Button size="lg" className="w-full sm:w-auto group" onClick={() => router.push('/auth')}>
-                Start Learning
-                <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            )}
-            <Button variant="secondary" size="lg" className="w-full sm:w-auto">
-              Join Community
-            </Button>
-          </div>
-        </section>
 
-        {/* Problem & Solution */}
-        <section className="grid md:grid-cols-2 gap-12 mb-32">
-          <div className="space-y-6">
-            <span className="text-indigo-600 font-bold text-sm tracking-widest uppercase">
-              The Challenge
-            </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
-              Stop Rote Memorization.
-            </h2>
-            <Card className="p-6 border-l-4 border-l-red-500">
-              <p className="text-slate-700 font-medium">
-                Traditional methods focus on formula templates that are easily
-                forgotten after the exam.
-              </p>
-            </Card>
-            <Card className="p-6">
-              <p className="text-slate-700 leading-relaxed">
-                Math isn&apos;t a list of rules; it&apos;s a{" "}
-                <span className="font-bold text-slate-900">
-                  language of logic
-                </span>
-                . When you memorize, you lose the ability to solve unfamiliar
-                problems.
-              </p>
-            </Card>
-          </div>
-          <div className="space-y-6">
-            <span className="text-indigo-600 font-bold text-sm tracking-widest uppercase">
-              The Solution
-            </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
-              Architected for Understanding.
-            </h2>
-            <Card className="p-8 bg-indigo-600 text-white border-none relative overflow-hidden">
-              <BrainCircuit className="absolute -bottom-4 -right-4 w-32 h-32 opacity-10" />
-              <h3 className="text-2xl font-bold mb-3">AI-Assisted Clarity</h3>
-              <p className="text-indigo-100 leading-relaxed">
-                Our AI doesn&apos;t give answers; it provides the Socratic hints
-                you need to discover the solution yourself.
-              </p>
-            </Card>
-            <Card className="p-8">
-              <Target className="w-10 h-10 text-indigo-600 mb-4" />
-              <h3 className="text-2xl font-bold mb-3 text-slate-900">
-                Structured Practice
-              </h3>
-              <p className="text-slate-600 leading-relaxed">
-                Concept-based challenges designed to bridge the gap between
-                theory and intuition.
-              </p>
-            </Card>
-          </div>
-        </section>
-
-        {/* How It Works */}
-        <section className="mb-32 max-w-3xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900">
-              Your Mastery Loop
-            </h2>
-          </div>
-          <div className="space-y-8 relative before:absolute before:inset-0 before:ml-6 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-200 before:to-transparent">
-            {[
-              {
-                title: "Deep Practice",
-                desc: "Engage with curated problems that challenge your mental models.",
-              },
-              {
-                title: "Instant Intuition",
-                desc: "Get real-time feedback that points out logical fallacies, not just typos.",
-              },
-              {
-                title: "AI Synthesis",
-                desc: "Use the AI Tutor to break down complex proofs into digestible insights.",
-              },
-              {
-                title: "Level Up",
-                desc: "Track your progress via our mastery metrics, not just points.",
-              },
-            ].map((step, i) => (
-              <div
-                key={i}
-                className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active"
+          <div className="max-w-6xl mx-auto relative z-10">
+            <div className="max-w-3xl">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
               >
-                <div className="flex items-center justify-center w-12 h-12 rounded-full border-4 border-white bg-indigo-600 text-white font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
-                  {i + 1}
+                <span className="inline-block px-4 py-1.5 bg-indigo-50 text-indigo-600 text-xs font-bold tracking-widest uppercase rounded-full mb-6 border border-indigo-100">
+                  The Future of Mathematical Learning
+                </span>
+                <h1 className="text-[4rem] md:text-[5.5rem] font-black tracking-tighter text-[#131b2e] leading-[0.9] mb-8">
+                  Master Math<br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600">
+                    With Logic.
+                  </span>
+                </h1>
+                <p className="text-[#464554] text-xl md:text-2xl leading-relaxed mb-10 max-w-2xl font-medium">
+                  Stop memorizing formulas. Start understanding the &quot;why&quot; behind every equation with our AI-powered adaptive learning sanctuary.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <Link href="/auth">
+                    <Button className="h-16 px-10 text-lg rounded-full shadow-xl shadow-indigo-200 hover:scale-105 transition-transform">
+                      Begin Your Journey
+                    </Button>
+                  </Link>
+                  <Link href="/learn">
+                    <Button variant="outline" className="h-16 px-10 text-lg rounded-full border-2 hover:bg-slate-50 transition-colors">
+                      Explore Modules
+                    </Button>
+                  </Link>
                 </div>
-                <Card className="w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] p-6 hover:shadow-lg transition-shadow">
-                  <h4 className="font-bold text-lg mb-2 text-slate-900">
-                    {step.title}
-                  </h4>
-                  <p className="text-slate-600 text-sm">{step.desc}</p>
-                </Card>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* Features Grid */}
+        <section className="py-24 px-6 bg-white">
+          <div className="max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+              {[
+                {
+                  icon: BrainCircuit,
+                  title: "Think Mode",
+                  desc: "Our unique learning engine that prioritizes logical derivation over simple answer-finding."
+                },
+                {
+                  icon: Target,
+                  title: "Adaptive Path",
+                  desc: "The curriculum evolves with you, focusing on your weak points while reinforcing your strengths."
+                },
+                {
+                  icon: MessageSquare,
+                  title: "AI Sanctuary",
+                  desc: "A dedicated AI tutor available 24/7 to break down complex concepts into simple, intuitive steps."
+                }
+              ].map((feature, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.2 }}
+                  className="group"
+                >
+                  <div className="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-indigo-600 transition-colors duration-300">
+                    <feature.icon className="w-7 h-7 text-indigo-600 group-hover:text-white transition-colors" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-[#131b2e] mb-4">{feature.title}</h3>
+                  <p className="text-[#464554] leading-relaxed text-lg">{feature.desc}</p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Social Proof / Stats */}
+        <section className="py-20 px-6 bg-[#faf8ff] border-y border-slate-100">
+          <div className="max-w-6xl mx-auto flex flex-wrap justify-center gap-12 md:gap-24">
+            {[
+              { label: "Active Scholars", val: "10k+" },
+              { label: "Problems Solved", val: "1M+" },
+              { label: "Concepts Mastered", val: "500+" },
+              { label: "Success Rate", val: "94%" }
+            ].map((stat, i) => (
+              <div key={i} className="text-center">
+                <div className="text-4xl font-black text-[#131b2e] mb-1 tracking-tighter">{stat.val}</div>
+                <div className="text-xs font-bold text-indigo-600 uppercase tracking-widest">{stat.label}</div>
               </div>
             ))}
           </div>
         </section>
-
-        {/* Community */}
-        <section className="mb-32">
-          <Card className="bg-[#5865F2] p-12 text-center text-white border-none relative overflow-hidden">
-            <MessageSquare className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 opacity-10" />
-            <div className="relative z-10 max-w-2xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                The Discord Ecosystem
-              </h2>
-              <p className="text-lg text-indigo-100 mb-8">
-                Join 5,000+ students and mentors solving the world&apos;s most
-                elegant puzzles together.
-              </p>
-              <Button
-                className="bg-white text-[#5865F2] hover:bg-slate-50"
-                size="lg"
-              >
-                <MessageSquare className="w-5 h-5 mr-2" />
-                Join NALARA Hub
-              </Button>
-            </div>
-          </Card>
-        </section>
-
-        {/* Final CTA */}
-        <section className="text-center pb-20">
-          <h2 className="text-4xl font-black mb-6 text-slate-900">
-            Ready for Clarity?
-          </h2>
-          <p className="text-slate-600 mb-10 text-lg">
-            Bersiaplah melihat matematika dari kacamata yang berbeda.
-          </p>
-          <Button size="lg" className="px-12" onClick={() => router.push('/auth')}>
-            Join Now for Free
-          </Button>
-        </section>
       </main>
+
+      <footer className="py-12 px-6 border-t border-slate-100 text-center">
+        <p className="text-slate-400 text-sm font-medium">
+          © 2024 Math Sanctuary. Built for the curious minds.
+        </p>
+      </footer>
     </div>
   );
 }

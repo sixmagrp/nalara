@@ -25,7 +25,7 @@ import {
   BarChart3,
   ArrowUpRight,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
@@ -208,16 +208,98 @@ function VideoSection() {
   );
 }
 
+function QuickActionsSection() {
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const isDragging = useRef(false);
+  const startX = useRef(0);
+  const scrollLeft = useRef(0);
+  const didDrag = useRef(false);
+  const router = useRouter();
+
+  const onMouseDown = (e: React.MouseEvent) => {
+    isDragging.current = true;
+    didDrag.current = false;
+    startX.current = e.pageX - (sliderRef.current?.offsetLeft || 0);
+    scrollLeft.current = sliderRef.current?.scrollLeft || 0;
+  };
+
+  const onMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging.current || !sliderRef.current) return;
+    const x = e.pageX - sliderRef.current.offsetLeft;
+    const walk = x - startX.current;
+    if (Math.abs(walk) > 5) didDrag.current = true;
+    sliderRef.current.scrollLeft = scrollLeft.current - walk;
+  };
+
+  const onMouseUp = () => { isDragging.current = false; };
+
+  const handleCardClick = (e: React.MouseEvent, href: string) => {
+    if (didDrag.current) {
+      e.preventDefault();
+    } else {
+      router.push(href);
+    }
+  };
+
+  return (
+    <div 
+      ref={sliderRef}
+      onMouseDown={onMouseDown}
+      onMouseMove={onMouseMove}
+      onMouseUp={onMouseUp}
+      onMouseLeave={onMouseUp}
+      className="md:col-span-3 flex gap-3 overflow-x-auto cursor-grab active:cursor-grabbing select-none pb-2"
+      style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+    >
+      {[
+        { href: "/practice", icon: BrainCircuit, label: "Practice", sub: "Jump in", color: "indigo" },
+        { href: "/tryout", icon: Target, label: "Try Out", sub: "IRT System", color: "orange" },
+        { href: "/assistant", icon: MessageSquare, label: "AI Tutor", sub: "Get help", color: "violet" },
+        { href: "/mastery", icon: BarChart3, label: "Mastery", sub: "Track progress", color: "emerald" },
+      ].map(({ href, icon: Icon, label, sub, color }) => (
+        <a
+          key={href}
+          href={href}
+          onClick={(e) => handleCardClick(e, href)}
+          className="min-w-[140px] flex-1 flex flex-col gap-3 p-4 bg-white rounded-2xl border border-slate-100 hover:border-indigo-200 hover:shadow-md transition-all group"
+        >
+          <div className={`w-10 h-10 bg-${color}-50 rounded-xl flex items-center justify-center group-hover:bg-${color}-600 transition-colors`}>
+            <Icon className={`w-5 h-5 text-${color}-600 group-hover:text-white transition-colors`} />
+          </div>
+          <div>
+            <p className="font-bold text-slate-900 text-sm">{label}</p>
+            <p className="text-slate-400 text-xs mt-0.5">{sub}</p>
+          </div>
+          <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 transition-colors mt-auto self-end" />
+        </a>
+      ))}
+    </div>
+  );
+}
+
+const MODULES_LIST = [
+  "Foundational Algebra",
+  "Trigonometric Functions",
+  "Differential Calculus",
+  "Integral Calculus",
+  "Euclidean Geometry",
+  "Matrix Algebra",
+  "Probability Theory",
+  "Descriptive Statistics",
+  "Discrete Mathematics",
+  "Number Theory"
+];
+
 export default function DashboardPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
   const [selectedLevel, setSelectedLevel] = useState<any>(null);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [weakTopics, setWeakTopics] = useState<any[]>([]);
 
   useEffect(() => {
-    if (!authLoading && !user) router.push("/auth");
-  }, [user, authLoading, router]);
+    if (!loading && !user) router.push("/auth");
+  }, [user, loading, router]);
 
   useEffect(() => {
     if (user) {
@@ -227,11 +309,10 @@ export default function DashboardPage() {
           const data = snap.data();
           setUserProfile(data);
           const proficiencies = data.domainProficiency || {};
-          const weak = Object.entries(proficiencies)
-            .filter(([_, val]) => (val as number) < 60 && (val as number) > 0)
-            .sort(([_, a], [__, b]) => (a as number) - (b as number))
-            .slice(0, 3)
-            .map(([topic, val]) => ({ topic, proficiency: Math.round(val as number) }));
+          const weak = MODULES_LIST
+            .map(topic => ({ topic, proficiency: Math.round((proficiencies[topic] as number) || 0) }))
+            .sort((a, b) => a.proficiency - b.proficiency)
+            .slice(0, 3);
           setWeakTopics(weak);
         }
       }, (error) => {
@@ -241,7 +322,7 @@ export default function DashboardPage() {
     }
   }, [user]);
 
-  if (authLoading || !user) return null;
+  if (loading || !user) return null;
 
   const displayName = user.displayName || user.email?.split("@")[0] || "Scholar";
   const totalQuestions = userProfile?.totalQuestionsDone || 0;
@@ -325,28 +406,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* Quick Actions */}
-        <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {[
-            { href: "/practice", icon: BrainCircuit, label: "Start Practice", sub: "Jump into questions", color: "indigo" },
-            { href: "/assistant", icon: MessageSquare, label: "Ask AI Tutor", sub: "Get instant help", color: "violet" },
-            { href: "/mastery", icon: BarChart3, label: "View Mastery", sub: "Track your progress", color: "emerald" },
-          ].map(({ href, icon: Icon, label, sub, color }) => (
-            <Link
-              key={href}
-              href={href}
-              className="flex flex-col gap-3 p-5 bg-white rounded-2xl border border-slate-100 hover:border-indigo-200 hover:shadow-md transition-all group"
-            >
-              <div className={`w-11 h-11 bg-${color}-50 rounded-xl flex items-center justify-center group-hover:bg-${color}-600 transition-colors`}>
-                <Icon className={`w-5 h-5 text-${color}-600 group-hover:text-white transition-colors`} />
-              </div>
-              <div>
-                <p className="font-bold text-slate-900 text-sm">{label}</p>
-                <p className="text-slate-400 text-xs mt-0.5">{sub}</p>
-              </div>
-              <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 transition-colors mt-auto self-end" />
-            </Link>
-          ))}
-        </div>
+        <QuickActionsSection />
       </section>
 
       {/* ── Weak Topics ── */}

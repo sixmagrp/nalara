@@ -42,11 +42,14 @@ export function Navbar() {
         <Link href="/dashboard" className="hover:text-indigo-600 transition-colors">
           Dashboard
         </Link>
-        <Link href="/mastery" className="hover:text-indigo-600 transition-colors">
-          Mastery
-        </Link>
         <Link href="/practice" className="hover:text-indigo-600 transition-colors">
           Practice
+        </Link>
+        <Link href="/tryout" className="hover:text-indigo-600 transition-colors">
+          Try Out
+        </Link>
+        <Link href="/mastery" className="hover:text-indigo-600 transition-colors">
+          Mastery
         </Link>
       </nav>
       <div className="flex items-center gap-4">

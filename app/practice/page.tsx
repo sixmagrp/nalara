@@ -49,6 +49,7 @@ function PracticeContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const topicParam = searchParams.get('topic');
+
   
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -798,12 +799,13 @@ function PracticeContent() {
     </div>
   );
 }
+
 export default function PracticePage() {
   return (
     <Suspense fallback={
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
         <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
-        <p className="text-slate-500 font-medium">Loading your sanctuary...</p>
+        <p className="text-slate-500 font-medium">Loading practice environment...</p>
       </div>
     }>
       <PracticeContent />

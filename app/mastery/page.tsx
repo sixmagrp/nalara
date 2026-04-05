@@ -9,7 +9,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence } from "framer-motion";
 import { MODULES as MODULES_DATA } from "@/lib/modules";
 
 const LEVELS = [
@@ -204,14 +204,14 @@ export default function MasteryPage() {
   }
 
   // 3. Weak Topics - Topic Focus (Practice)
-  const weakTopics = Object.entries(domainProficiency)
-    .filter(([_, val]) => (val as number) < 50 && (val as number) > 0)
-    .sort(([_, a], [__, b]) => (a as number) - (b as number));
+  const weakTopics = MODULES_LIST
+    .map(topic => ({ topic, proficiency: Math.round((domainProficiency[topic] as number) || 0) }))
+    .sort((a, b) => a.proficiency - b.proficiency);
 
-  weakTopics.slice(0, 2).forEach(([topic, val]) => {
+  weakTopics.slice(0, 2).forEach(({ topic, proficiency }) => {
     improvementOptions.push({
       title: `Practice: ${topic}`,
-      desc: `Your proficiency is only ${Math.round(val as number)}%. Practice now to improve.`,
+      desc: `Your proficiency is only ${proficiency}%. Practice now to improve.`,
       icon: Brain,
       color: "bg-purple-50 text-purple-600 border-purple-100",
       href: `/practice?topic=${encodeURIComponent(topic)}`
@@ -219,11 +219,14 @@ export default function MasteryPage() {
   });
 
   // 4. Weak Topics - Concept Deep Dive (Video)
-  const weakModules = MODULES_DATA.filter(m => (domainProficiency[m.title] || 0) < 50);
+  const weakModules = MODULES_DATA
+    .map(m => ({ ...m, proficiency: Math.round((domainProficiency[m.title] as number) || 0) }))
+    .sort((a, b) => a.proficiency - b.proficiency);
+
   weakModules.slice(0, 2).forEach(m => {
     improvementOptions.push({
       title: `Learn: ${m.title}`,
-      desc: "Watch video lessons to strengthen your theoretical foundation in this area.",
+      desc: `Watch video lessons to strengthen your theoretical foundation in this area.`,
       icon: BookOpen,
       color: "bg-blue-50 text-blue-600 border-blue-100",
       href: `/learn/${m.id}`
