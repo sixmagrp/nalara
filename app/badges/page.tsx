@@ -76,18 +76,23 @@ export default function BadgesPage() {
 
   return (
     <div className="min-h-full bg-[#0b0f19] text-slate-200 pb-20 selection:bg-indigo-500/30">
-      <div className="w-full max-w-[1280px] mx-auto px-6 py-10">
+      <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10">
         
-        <header className="mb-12 flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-black text-white tracking-tight flex items-center gap-3">
-              <Trophy className="w-8 h-8 text-yellow-400" /> Badge Almanac
-            </h1>
-            <p className="text-slate-400 mt-1 font-medium text-sm">Discover and collect all 33 Supreme Trophies.</p>
-          </div>
-          <div className="text-right hidden sm:block">
-            <div className="text-3xl font-black text-white">{unlockedIds.length} <span className="text-slate-500 text-xl font-bold">/ 33</span></div>
-            <div className="text-xs font-bold tracking-widest text-indigo-400 uppercase">Unlocked</div>
+        <header className="mb-12">
+          <p className="text-xs font-black tracking-[0.2em] text-indigo-400 uppercase mb-2">Supreme Trophies</p>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-white tracking-tight flex items-center gap-3">
+                Badge Almanac
+              </h1>
+              <p className="text-slate-400 mt-3 font-medium text-base max-w-md leading-relaxed">
+                Discover and collect all 33 Supreme Trophies. Each badge represents a milestone in your mathematical evolution.
+              </p>
+            </div>
+            <div className="text-left md:text-right shrink-0">
+               <div className="text-4xl font-black text-white tracking-tighter">{unlockedIds.length} <span className="text-slate-500 text-2xl font-bold">/ 33</span></div>
+               <div className="text-[10px] font-black tracking-[0.2em] text-indigo-400 uppercase mt-1">Unlocked Trophies</div>
+            </div>
           </div>
         </header>
 
@@ -144,7 +149,6 @@ export default function BadgesPage() {
             );
           })}
         </div>
-        
       </div>
     </div>
   );

@@ -470,7 +470,7 @@ function PracticeContent() {
   }
 
   return (
-    <div className="w-full max-w-[1280px] mx-auto px-6 py-8 md:px-10 space-y-8 relative">
+    <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10 relative">
       {/* Points Gain Animation */}
       <AnimatePresence>
         {pointsGain && (
@@ -528,13 +528,19 @@ function PracticeContent() {
       </div>
 
       {/* Setup */}
-      <section>
-        <span className="text-indigo-600 font-semibold tracking-widest text-xs uppercase mb-2 block">
-          Practice Setup
-        </span>
-        <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-8 text-slate-900">
-          Think Mode
-        </h2>
+      <section className="mb-10 lg:mb-12">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-2">Practice Session</p>
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
+            Think Mode
+          </h1>
+          <p className="text-slate-500 font-medium mt-3 max-w-md leading-relaxed">
+            Calibrate your focus. Choose a domain and difficulty to begin your cognitive exercise.
+          </p>
+        </motion.div>
 
         <div className="space-y-4">
           <div onClick={() => setIsTopicModalOpen(true)} className="flex items-center justify-between p-6 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors active:scale-[0.98] group">

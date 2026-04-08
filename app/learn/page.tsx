@@ -14,7 +14,7 @@ import MathRenderer from '@/components/MathRenderer';
 function LearnPageSkeleton() {
   return (
     <div className="max-w-6xl mx-auto px-6 py-10 font-sans flex flex-col">
-      <main className="w-full flex-grow">
+      <div className="w-full flex-grow">
         <div className="mb-10 max-w-2xl">
           <div className="w-64 h-16 md:h-20 bg-gray-200 rounded-lg animate-pulse mb-4" />
           <div className="w-full h-16 bg-gray-200 rounded-lg animate-pulse" />
@@ -24,7 +24,7 @@ function LearnPageSkeleton() {
             <div key={i} className="h-[22rem] bg-gray-200 rounded-[2.5rem] animate-pulse" />
           ))}
         </div>
-      </main>
+      </div>
     </div>
   );
 }
@@ -155,29 +155,27 @@ export default function LearnPage() {
   }
 
   return (
-    <div className="w-full max-w-[1280px] mx-auto px-6 py-10 font-sans">
-      <main className="pb-12">
-        <div className="mb-10 max-w-2xl">
-          {/* Typography adjustment for smaller screens */}
-          <h1 className="text-4xl md:text-5xl lg:text-[4.5rem] font-black tracking-tighter text-[#131b2e] mb-4 leading-[1.1]">
-            Learning<br />Path
-          </h1>
-          <p className="text-[#464554] text-lg md:text-xl leading-relaxed">
-            Welcome to your intellectual sanctuary. Progress through these modules to achieve mathematical mastery.
-          </p>
-        </div>
+    <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10 font-sans">
+      <section className="mb-10 max-w-2xl">
+        <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-2">Curriculum</p>
+        <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
+          Learning Path
+        </h1>
+        <p className="text-slate-500 font-medium mt-3 max-w-md leading-relaxed">
+          Welcome to your intellectual sanctuary. Progress through these modules to achieve mathematical mastery.
+        </p>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {MODULES.map((module: ModuleData, index: number) => (
-            <ModuleCard
-              key={module.id}
-              module={module}
-              proficiency={domainProficiency[module.domainKey] || 0}
-              index={index}
-            />
-          ))}
-        </div>
-      </main>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {MODULES.map((module: ModuleData, index: number) => (
+          <ModuleCard
+            key={module.id}
+            module={module}
+            proficiency={domainProficiency[module.domainKey] || 0}
+            index={index}
+          />
+        ))}
+      </div>
     </div>
   );
 }

@@ -444,29 +444,33 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="w-full max-w-[1280px] mx-auto px-6 py-8 md:px-10 space-y-10">
+    <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10">
 
       {/* ── Hero Greeting ── */}
-      <section className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold tracking-widest text-indigo-500 uppercase mb-1">Dashboard</p>
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+      <section className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-2">Member Dashboard</p>
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
             Welcome back,<br className="sm:hidden" /> {displayName} 👋
           </h1>
-          <p className="text-slate-500 font-medium mt-2">
-            Ready for today&apos;s mathematical deep dive?
+          <p className="text-slate-500 font-medium mt-3 max-w-md leading-relaxed">
+            Your intellectual sanctuary is ready. Continue your journey to mathematical mastery today.
           </p>
-        </div>
+        </motion.div>
+        
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          <div className="flex items-center gap-2 bg-orange-50 border border-orange-100 rounded-2xl px-5 py-3">
+          <div className="flex items-center gap-2 bg-orange-50 border border-orange-100 rounded-2xl px-5 py-3 shadow-sm">
             <Flame className="w-5 h-5 text-orange-500" />
             <span className="font-black text-orange-600 text-lg">{streak}</span>
-            <span className="text-orange-500 font-semibold text-sm hidden sm:inline">day streak</span>
+            <span className="text-orange-500 font-bold text-[10px] uppercase tracking-wider hidden sm:inline">streak</span>
           </div>
-          <div className="flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-2xl px-5 py-3">
+          <div className="flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-2xl px-5 py-3 shadow-sm">
             <span className="text-xl">💎</span>
             <span className="font-black text-blue-600 text-lg">{gems}</span>
-            <span className="text-blue-500 font-semibold text-sm hidden sm:inline">Gems</span>
+            <span className="text-blue-500 font-bold text-[10px] uppercase tracking-wider hidden sm:inline">Gems</span>
           </div>
         </div>
       </section>

@@ -151,8 +151,16 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-10 space-y-8 font-sans">
-      <main className="space-y-6">
+    <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10 font-sans">
+        <section>
+          <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-2">Scholar Profile</p>
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
+            Account Hub
+          </h1>
+          <p className="text-slate-500 font-medium mt-3 max-w-md leading-relaxed">
+            Manage your academic identity, track your inventory, and configure your learning preferences.
+          </p>
+        </section>
         {/* Profile Card */}
         <div className="bg-gradient-to-b from-indigo-100/60 to-white rounded-[2.5rem] p-8 flex flex-col items-center text-center shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-white">
           <div className="relative mb-4">
@@ -432,7 +440,6 @@ export default function ProfilePage() {
         <p className="text-center text-[10px] text-slate-400 font-bold tracking-[0.2em] mt-8 uppercase">
           Nalara Axiom V2.4.0
         </p>
-      </main>
     </div>
   );
 }
