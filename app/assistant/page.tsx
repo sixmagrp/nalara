@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/Card";
 import {
   BrainCircuit,
@@ -9,21 +9,121 @@ import {
   ArrowRight,
   ArrowUp,
   ChevronRight,
+  Loader2,
+  AlertCircle
 } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
+import { useRouter } from "next/navigation";
+import { doc, getDoc, setDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function AssistantPage() {
   const [showHint, setShowHint] = useState(false);
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+  
+  const [gems, setGems] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [prompt, setPrompt] = useState("");
+  const [deducting, setDeducting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [recentDeduction, setRecentDeduction] = useState(false);
+
+  const COST_PER_PROMPT = 10;
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/auth");
+    }
+  }, [user, authLoading, router]);
+
+  useEffect(() => {
+    async function fetchUserData() {
+      if (!user) return;
+      try {
+        const docSnap = await getDoc(doc(db, "users", user.uid));
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          setGems(data.gems || 0);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchUserData();
+  }, [user]);
+
+  const handleAsk = async () => {
+    if (!prompt.trim() || !user) return;
+    if (gems < COST_PER_PROMPT) {
+      setErrorMsg(`Not enough gems! (${COST_PER_PROMPT} 💎 required)`);
+      setTimeout(() => setErrorMsg(""), 3000);
+      return;
+    }
+
+    setDeducting(true);
+    try {
+      const newGems = gems - COST_PER_PROMPT;
+      const userRef = doc(db, "users", user.uid);
+      await setDoc(userRef, { gems: newGems }, { merge: true });
+      setGems(newGems);
+      setPrompt("");
+      setShowHint(false); // reset simulation
+      
+      // Show cool deduction animation
+      setRecentDeduction(true);
+      setTimeout(() => setRecentDeduction(false), 2500);
+
+    } catch (e) {
+      console.error(e);
+      setErrorMsg("Transaction failed.");
+      setTimeout(() => setErrorMsg(""), 3000);
+    } finally {
+      setDeducting(false);
+    }
+  };
+
+  if (authLoading || (!user && !authLoading) || loading) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center">
+        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <p className="text-slate-500 font-medium">Initializing Connection...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-8rem)] md:h-[calc(100vh-4rem)]">
-      <section className="mb-6 shrink-0">
-        <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
-          AI Tutor
-        </h2>
-        <p className="text-slate-500 text-sm leading-relaxed max-w-md">
-          Master calculus and algebra through guided discovery. Ask a concept to
-          begin.
-        </p>
+    <div className="w-full max-w-[1280px] mx-auto px-6 pt-10 flex flex-col min-h-full h-full relative">
+      
+      <AnimatePresence>
+        {recentDeduction && (
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-blue-600 text-white px-4 py-2 rounded-full font-bold shadow-lg flex items-center gap-2"
+          >
+            <span className="text-lg">💎</span> -{COST_PER_PROMPT} Gems
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <section className="mb-6 shrink-0 flex items-start justify-between">
+        <div>
+          <h2 className="text-3xl flex items-center gap-2 font-extrabold tracking-tight text-slate-900 mb-2">
+            AI Tutor <span className="text-[10px] font-black tracking-widest uppercase bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md align-middle mb-1">Premium</span>
+          </h2>
+          <p className="text-slate-500 text-sm leading-relaxed max-w-md">
+            Master calculus and algebra through guided discovery. Each query costs 10 Gems.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-2xl px-4 py-2 shrink-0">
+          <span className="text-lg">💎</span>
+          <span className="font-black text-blue-700 text-lg">{gems.toLocaleString()}</span>
+        </div>
       </section>
 
       {/* Chat Area */}
@@ -145,11 +245,17 @@ export default function AssistantPage() {
             Deepen your understanding
           </h3>
           <div className="flex flex-col gap-3">
-            <button className="bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-sm text-slate-700 p-4 rounded-2xl text-left text-sm font-medium transition-all flex items-center justify-between group">
+            <button 
+              onClick={() => setPrompt("Explain the Chain Rule visually")}
+              className="bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-sm text-slate-700 p-4 rounded-2xl text-left text-sm font-medium transition-all flex items-center justify-between group"
+            >
               <span>Explain the Chain Rule visually</span>
               <ChevronRight className="w-5 h-5 text-indigo-400 group-hover:translate-x-1 transition-transform" />
             </button>
-            <button className="bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-sm text-slate-700 p-4 rounded-2xl text-left text-sm font-medium transition-all flex items-center justify-between group">
+            <button 
+              onClick={() => setPrompt("Why does the derivative of a constant equal zero?")}
+              className="bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-sm text-slate-700 p-4 rounded-2xl text-left text-sm font-medium transition-all flex items-center justify-between group"
+            >
               <span>Why does the derivative of a constant equal zero?</span>
               <ChevronRight className="w-5 h-5 text-indigo-400 group-hover:translate-x-1 transition-transform" />
             </button>
@@ -158,16 +264,33 @@ export default function AssistantPage() {
       </div>
 
       {/* Input Area */}
-      <div className="absolute bottom-24 md:bottom-6 left-0 w-full px-6 md:px-0 md:relative md:bottom-0 bg-gradient-to-t from-[#faf8ff] via-[#faf8ff] to-transparent pt-6 pb-2">
-        <div className="relative max-w-3xl mx-auto">
-          <input
-            type="text"
-            placeholder="Ask a math concept..."
-            className="w-full bg-white border border-slate-200 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded-full py-4 pl-6 pr-14 text-[15px] placeholder-slate-400 shadow-sm transition-all"
-          />
-          <button className="absolute right-2 top-2 w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center shadow-md active:scale-90 transition-transform hover:bg-indigo-700">
-            <ArrowUp className="w-5 h-5" />
-          </button>
+      <div className="sticky bottom-0 left-0 w-full bg-gradient-to-t from-[#faf8ff] via-[#faf8ff] to-transparent pt-6 pb-6 mt-auto">
+        <div className="relative space-y-2">
+          {errorMsg && (
+            <div className="text-red-500 text-sm font-bold flex items-center gap-1.5 px-4 animate-in fade-in slide-in-from-bottom-2">
+              <AlertCircle className="w-4 h-4" /> {errorMsg}
+            </div>
+          )}
+          <div className="relative">
+            <input
+              type="text"
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleAsk()}
+              placeholder={`Ask a math concept... (${COST_PER_PROMPT} 💎)`}
+              className="w-full bg-white border border-slate-200 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded-full py-4 pl-6 pr-24 text-[15px] placeholder-slate-400 shadow-sm transition-all"
+            />
+            <div className="absolute right-2 top-2 flex items-center gap-2 text-xs font-bold text-slate-400">
+              <span className="hidden sm:inline-block">{COST_PER_PROMPT} 💎</span>
+              <button 
+                onClick={handleAsk}
+                disabled={deducting || !prompt.trim()}
+                className={`w-10 h-10 ${gems >= COST_PER_PROMPT ? 'bg-indigo-600' : 'bg-slate-300'} text-white rounded-full flex items-center justify-center shadow-md active:scale-90 transition-transform hover:bg-indigo-700 disabled:opacity-50`}
+              >
+                {deducting ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowUp className="w-5 h-5" />}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

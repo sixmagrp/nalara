@@ -13,15 +13,18 @@ import {
   Bell, 
   LogOut,
   SlidersHorizontal,
-  X
+  X,
+  Palette,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { useEffect, useState, useRef } from 'react';
+import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { evaluateUnlockedBadges } from '@/lib/badges';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-utils';
 import Image from 'next/image';
+import StudentCard from '@/components/StudentCard';
 
 interface UserProfileData {
   thinkMode: boolean;
@@ -35,6 +38,10 @@ interface UserProfileData {
   streakCount: number;
   totalPoints: number;
   currentLevel: number;
+  gems: number;
+  inventory: { streakFreezes: number; unlockedThemes: string[] };
+  cardConfig?: { themeId: string; badgeIds: string[] };
+  isPublicCard: boolean;
 }
 
 const DEFAULT_PROFILE: UserProfileData = {
@@ -48,8 +55,13 @@ const DEFAULT_PROFILE: UserProfileData = {
   badges: ["Top 5% Thinker", "7-Day Streak", "First Derivation", "Logic Master"],
   streakCount: 0,
   totalPoints: 0,
-  currentLevel: 1
+  currentLevel: 1,
+  gems: 0,
+  inventory: { streakFreezes: 0, unlockedThemes: ["default"] },
+  cardConfig: { themeId: "default", badgeIds: [] },
+  isPublicCard: true,
 };
+
 
 export default function ProfilePage() {
   const { user, logout, loading: authLoading } = useAuth();
@@ -66,11 +78,11 @@ export default function ProfilePage() {
   }, [user, authLoading, router]);
 
   useEffect(() => {
-    async function loadProfile() {
+    function loadProfile() {
       if (!user) return;
-      try {
-        const docRef = doc(db, "users", user.uid);
-        const docSnap = await getDoc(docRef);
+      const docRef = doc(db, "users", user.uid);
+      
+      const unsubscribe = onSnapshot(docRef, (docSnap) => {
         if (docSnap.exists()) {
           const data = docSnap.data();
           setProfileData({
@@ -85,15 +97,23 @@ export default function ProfilePage() {
             streakCount: data.streakCount ?? 0,
             totalPoints: data.totalPoints ?? 0,
             currentLevel: data.currentLevel ?? 1,
+            gems: data.gems ?? 0,
+            inventory: data.inventory ?? { streakFreezes: 0, unlockedThemes: ["default"] },
+            cardConfig: data.cardConfig ?? { themeId: "default", badgeIds: [] },
+            isPublicCard: data.isPublicCard ?? true,
           });
         }
-      } catch (error) {
-        console.error("Error loading profile:", error);
-      } finally {
         setLoading(false);
-      }
+      }, (error) => {
+        console.error("Error listening to profile:", error);
+        setLoading(false);
+      });
+
+      return unsubscribe;
     }
-    loadProfile();
+    
+    const unsub = loadProfile();
+    return () => unsub?.();
   }, [user]);
 
   if (authLoading || !user || loading) {
@@ -119,28 +139,29 @@ export default function ProfilePage() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#faf8ff] pb-12 font-sans">
-      {/* Header */}
-      <header className="sticky top-0 bg-[#faf8ff]/90 backdrop-blur-md z-50 px-6 py-4 flex items-center justify-between">
-        <Link href="/dashboard" className="p-2 -ml-2 text-indigo-600 hover:bg-indigo-50 rounded-full active:scale-90 transition-all duration-300 group">
-          <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform duration-300" />
-        </Link>
-        <h1 className="text-xl font-bold text-slate-900">Profile</h1>
-        <div className="w-10"></div> {/* Spacer for centering */}
-      </header>
+  const handleTogglePrivacy = async () => {
+    if (!user) return;
+    const newPrivacy = !profileData.isPublicCard;
+    setProfileData(prev => ({ ...prev, isPublicCard: newPrivacy }));
+    try {
+      await setDoc(doc(db, "users", user.uid), { isPublicCard: newPrivacy }, { merge: true });
+    } catch (error) {
+       handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`);
+    }
+  };
 
-      <main className="px-6 max-w-md mx-auto space-y-6 mt-2">
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10 space-y-8 font-sans">
+      <main className="space-y-6">
         {/* Profile Card */}
         <div className="bg-gradient-to-b from-indigo-100/60 to-white rounded-[2.5rem] p-8 flex flex-col items-center text-center shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-white">
           <div className="relative mb-4">
             <div className="w-24 h-24 rounded-full bg-slate-900 overflow-hidden border-4 border-white shadow-md relative">
-              <Image 
+              <img 
                 src={avatarUrl} 
                 alt="Profile" 
-                fill
-                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover opacity-80"
+                referrerPolicy="no-referrer"
               />
             </div>
             <Link href="/profile/edit" className="absolute bottom-0 right-0 w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center border-4 border-white shadow-md hover:bg-indigo-700 hover:scale-110 active:scale-95 transition-all duration-300 group">
@@ -159,8 +180,98 @@ export default function ProfilePage() {
               </div>
               <Award className="w-6 h-6 text-yellow-400" />
             </div>
+            <div className="bg-blue-50 border border-blue-100 text-slate-900 p-3 rounded-2xl flex items-center justify-between shadow-sm">
+              <div className="flex flex-col items-start">
+                <span className="text-[10px] font-black uppercase tracking-widest opacity-70 text-blue-600">Balance</span>
+                <span className="text-lg font-black tracking-tighter text-blue-700">{profileData.gems.toLocaleString()} Gems</span>
+              </div>
+              <span className="text-2xl">💎</span>
+            </div>
           </div>
         </div>
+
+        {/* Scholar Card Identity */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-slate-900 font-black text-xl tracking-tight">Scholar Identity</h3>
+            <Link 
+              href="/profile/card" 
+              className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full hover:bg-indigo-100 transition-colors flex items-center gap-1"
+            >
+              <Palette className="w-3 h-3" /> Customize Card
+            </Link>
+          </div>
+          
+          <div className="flex items-center justify-between bg-slate-50 p-4 rounded-2xl border border-slate-100">
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${profileData.isPublicCard ? 'bg-green-100 text-green-600' : 'bg-slate-200 text-slate-500'}`}>
+                {profileData.isPublicCard ? <Bell className="w-5 h-5" /> : <X className="w-5 h-5" />}
+              </div>
+              <div>
+                <p className="text-sm font-black text-slate-900">Public Visibility</p>
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Allow others to see your card</p>
+              </div>
+            </div>
+            <button 
+              onClick={handleTogglePrivacy}
+              className={`w-12 h-6 rounded-full relative transition-colors duration-300 ${profileData.isPublicCard ? 'bg-indigo-600' : 'bg-slate-300'}`}
+            >
+              <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all duration-300 ${profileData.isPublicCard ? 'left-7' : 'left-1'}`} />
+            </button>
+          </div>
+
+          <div className="flex justify-center">
+            <StudentCard 
+              user={user} 
+              userProfile={profileData} 
+              themeId={profileData.cardConfig?.themeId}
+              selectedBadges={profileData.cardConfig?.badgeIds}
+            />
+          </div>
+        </section>
+
+        {/* Shop / Inventory Section */}
+        <Card className="p-6 border-none shadow-[0_8px_30px_rgb(0,0,0,0.03)] bg-gradient-to-br from-indigo-50/50 to-white overflow-hidden relative rounded-[2rem]">
+          <div className="absolute -top-10 -right-10 w-32 h-32 bg-blue-100 rounded-full blur-2xl opacity-50 pointer-events-none" />
+          <h3 className="text-indigo-700 font-bold flex items-center gap-2 mb-6 text-lg relative z-10">
+            <span className="text-xl">🏪</span> Store & Inventory
+          </h3>
+          <div className="grid grid-cols-1 gap-4 relative z-10">
+            <div className="bg-white rounded-2xl p-4 flex items-center justify-between shadow-sm border border-slate-100">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-2xl">
+                  🧊
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm">Streak Freeze</h4>
+                  <p className="text-xs text-slate-500 mt-0.5">Saves your streak if you miss a day.</p>
+                  <p className="text-[10px] font-bold text-blue-600 uppercase tracking-wider mt-1.5 flex items-center gap-1">
+                    Owned: {profileData.inventory.streakFreezes}
+                  </p>
+                </div>
+              </div>
+              <button 
+                onClick={async () => {
+                  if (profileData.gems >= 100) {
+                    const newGems = profileData.gems - 100;
+                    const newInventory = { ...profileData.inventory, streakFreezes: profileData.inventory.streakFreezes + 1 };
+                    setProfileData(prev => ({ ...prev, gems: newGems, inventory: newInventory }));
+                    try {
+                      await setDoc(doc(db, "users", user.uid), { gems: newGems, inventory: newInventory }, { merge: true });
+                    } catch (e) {
+                      console.error(e);
+                    }
+                  } else {
+                    alert("Not enough gems!");
+                  }
+                }}
+                className={`px-4 py-2 rounded-xl font-bold text-sm shadow-sm transition-all active:scale-95 ${profileData.gems >= 100 ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}
+              >
+                100 💎
+              </button>
+            </div>
+          </div>
+        </Card>
 
         {/* Account Section */}
         <Card className="p-6 rounded-[2rem] border-none shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
@@ -242,16 +353,16 @@ export default function ProfilePage() {
             </div>
             <div className="bg-slate-50 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
               <Award className="w-6 h-6 text-indigo-700 fill-indigo-700 mb-2" />
-              <span className="text-2xl font-black text-slate-900">{profileData.badges.length}</span>
+              <span className="text-2xl font-black text-slate-900">{evaluateUnlockedBadges(profileData).length}</span>
               <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">Badges</span>
             </div>
           </div>
-          <button 
-            onClick={() => setShowGallery(true)}
+          <Link 
+            href="/badges"
             className="w-full block text-center text-sm font-bold text-indigo-700 bg-indigo-50/50 hover:bg-indigo-100/80 py-3.5 rounded-xl active:scale-[0.98] hover:shadow-sm transition-all duration-300"
           >
-            View Achievement Gallery
-          </button>
+            View Badge Almanac
+          </Link>
         </Card>
 
         {/* Notifications Section */}
@@ -319,43 +430,6 @@ export default function ProfilePage() {
           Nalara Axiom V2.4.0
         </p>
       </main>
-
-      {/* Achievement Gallery Modal */}
-      {showGallery && (
-        <div className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-[2.5rem] w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300 flex flex-col max-h-[80vh]">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-              <h2 className="text-2xl font-black text-slate-900">Achievement Gallery</h2>
-              <button 
-                onClick={() => setShowGallery(false)}
-                className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-900 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-6 overflow-y-auto">
-              {profileData.badges.length > 0 ? (
-                <div className="grid grid-cols-2 gap-4">
-                  {profileData.badges.map((badge, index) => (
-                    <div key={index} className="bg-indigo-50/50 border border-indigo-100 rounded-2xl p-4 flex flex-col items-center text-center">
-                      <div className="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center mb-3">
-                        <Award className="w-6 h-6 text-indigo-600" />
-                      </div>
-                      <h3 className="font-bold text-slate-900 text-sm">{badge}</h3>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8">
-                  <Award className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                  <p className="text-slate-500 font-medium">No badges earned yet.</p>
-                  <p className="text-sm text-slate-400 mt-1">Keep practicing to earn rewards!</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

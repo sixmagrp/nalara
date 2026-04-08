@@ -6,7 +6,8 @@ import { useAuth } from '@/components/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db, auth } from '@/lib/firebase';
+import { updateProfile } from 'firebase/auth';
 import Image from 'next/image';
 
 interface UserProfileData {
@@ -17,6 +18,8 @@ interface UserProfileData {
   emailDigest: boolean;
   showcasedRewards: string[];
   scholarLevel: string;
+  displayName: string;
+  photoURL: string;
 }
 
 const DEFAULT_PROFILE: UserProfileData = {
@@ -26,7 +29,9 @@ const DEFAULT_PROFILE: UserProfileData = {
   pushNotifications: true,
   emailDigest: false,
   showcasedRewards: ["Top 5% Thinker", "7-Day Streak"],
-  scholarLevel: "Novice"
+  scholarLevel: "Novice",
+  displayName: "",
+  photoURL: ""
 };
 
 export default function EditProfilePage() {
@@ -59,6 +64,8 @@ export default function EditProfilePage() {
             emailDigest: data.emailDigest ?? DEFAULT_PROFILE.emailDigest,
             showcasedRewards: data.showcasedRewards ?? DEFAULT_PROFILE.showcasedRewards,
             scholarLevel: data.scholarLevel ?? DEFAULT_PROFILE.scholarLevel,
+            displayName: data.displayName ?? user.displayName ?? "",
+            photoURL: data.photoURL ?? user.photoURL ?? "",
           });
         }
       } catch (error) {
@@ -82,21 +89,23 @@ export default function EditProfilePage() {
   const avatarUrl = user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}&backgroundColor=131b2e`;
 
   const handleSave = async () => {
+    if (!auth.currentUser) return;
     setSaving(true);
     try {
+      // 1. Update Firebase Auth Profile
+      await updateProfile(auth.currentUser, {
+        displayName: profileData.displayName,
+        photoURL: profileData.photoURL
+      });
+
+      // 2. Update Firestore
       const docRef = doc(db, "users", user.uid);
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
-        await updateDoc(docRef, { ...profileData });
-      } else {
-        await setDoc(docRef, {
-          uid: user.uid,
-          email: user.email,
-          displayName: displayName,
-          createdAt: new Date(),
-          ...profileData
-        });
-      }
+      await setDoc(docRef, { 
+        ...profileData,
+        uid: user.uid,
+        email: user.email,
+      }, { merge: true });
+
       router.push("/profile");
     } catch (error) {
       console.error("Error saving profile:", error);
@@ -146,19 +155,14 @@ export default function EditProfilePage() {
         <div className="flex flex-col items-center">
           <div className="relative mb-4">
             <div className="w-32 h-32 rounded-[2.5rem] bg-[#131b2e] overflow-hidden shadow-[0_20px_40px_rgba(19,27,46,0.06)] relative">
-              <Image 
-                src={avatarUrl} 
-                alt="Profile" 
-                fill
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover opacity-80" 
-              />
+                <img 
+                  src={profileData.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${profileData.displayName || 'Scholar'}&backgroundColor=131b2e`} 
+                  alt="Profile" 
+                  className="w-full h-full object-cover opacity-80" 
+                />
+              </div>
             </div>
-            <button className="absolute -bottom-2 -right-2 w-10 h-10 bg-[#2a14b4] text-white rounded-full flex items-center justify-center shadow-[0_10px_20px_rgba(42,20,180,0.3)] hover:bg-[#4338ca] transition-colors">
-              <Pencil className="w-5 h-5" />
-            </button>
-          </div>
-          <h1 className="text-3xl font-black tracking-tight text-[#131b2e]">{displayName}</h1>
+            <h1 className="text-3xl font-black tracking-tight text-[#131b2e]">{profileData.displayName || "Scholar"}</h1>
           <p className="text-[#464554] font-medium mt-1">Scholar ID: #{user.uid.substring(0, 5).toUpperCase()}</p>
         </div>
 
@@ -167,7 +171,24 @@ export default function EditProfilePage() {
           <div className="space-y-5">
             <div>
               <label className="block text-sm font-bold text-[#464554] mb-2 ml-4">Full Name</label>
-              <input type="text" defaultValue={displayName} className="w-full bg-[#f2f3ff] text-[#131b2e] font-medium rounded-[2rem] px-6 py-4 focus:outline-none focus:bg-white focus:shadow-[0_20px_40px_rgba(19,27,46,0.06)] transition-all" />
+              <input 
+                type="text" 
+                value={profileData.displayName} 
+                onChange={(e) => setProfileData({...profileData, displayName: e.target.value})}
+                placeholder="Enter your name"
+                className="w-full bg-[#f2f3ff] text-[#131b2e] font-medium rounded-[2rem] px-6 py-4 focus:outline-none focus:bg-white focus:shadow-[0_20px_40px_rgba(19,27,46,0.06)] transition-all" 
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-[#464554] mb-2 ml-4">Profile Photo URL</label>
+              <input 
+                type="text" 
+                value={profileData.photoURL} 
+                onChange={(e) => setProfileData({...profileData, photoURL: e.target.value})}
+                placeholder="Paste an image URL (e.g. from Google or Discord)"
+                className="w-full bg-[#f2f3ff] text-[#131b2e] font-medium rounded-[2rem] px-6 py-4 focus:outline-none focus:bg-white focus:shadow-[0_20px_40px_rgba(19,27,46,0.06)] transition-all" 
+              />
+              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-2 ml-4">Leave blank to use a dynamic avatar based on your name</p>
             </div>
             <div>
               <label className="block text-sm font-bold text-[#464554] mb-2 ml-4">Email Address (Read-only)</label>

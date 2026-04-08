@@ -24,8 +24,12 @@ import {
   Lock,
   BarChart3,
   ArrowUpRight,
+  Clock,
+  Award,
+  Brain,
 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { MODULES as MODULES_DATA } from "@/lib/modules";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
@@ -254,6 +258,7 @@ function QuickActionsSection() {
       {[
         { href: "/practice", icon: BrainCircuit, label: "Practice", sub: "Jump in", color: "indigo" },
         { href: "/tryout", icon: Target, label: "Try Out", sub: "IRT System", color: "orange" },
+        { href: "/leaderboard", icon: Trophy, label: "Leaderboard", sub: "Global ranking", color: "amber" },
         { href: "/assistant", icon: MessageSquare, label: "AI Tutor", sub: "Get help", color: "violet" },
         { href: "/mastery", icon: BarChart3, label: "Mastery", sub: "Track progress", color: "emerald" },
       ].map(({ href, icon: Icon, label, sub, color }) => (
@@ -329,11 +334,117 @@ export default function DashboardPage() {
   const accuracy = Math.round(userProfile?.accuracy || 0);
   const streak = userProfile?.streakCount || 0;
   const points = userProfile?.totalPoints || 0;
+  const gems = userProfile?.gems || 0;
   const level = userProfile?.currentLevel || 1;
   const dailyDone = userProfile?.dailyQuestionsDone || 0;
 
+  const isDailyGoalMet = dailyDone >= 10;
+  
+  // Weekly Streak Calculation
+  const past7Days = [];
+  const now = new Date();
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getTime() - (i * 86400000) + (7 * 60 * 60 * 1000));
+    const dateStr = d.toISOString().split('T')[0];
+    const statsForDay = userProfile?.dailyStats?.[dateStr] || { total: 0 };
+    const isMet = (statsForDay.total >= 10) || (i === 0 && isDailyGoalMet);
+    past7Days.push({ dateStr, dayName: dayNames[d.getUTCDay()], isToday: i === 0, isMet });
+  }
+
+  // Accuracy Trend Logic (Last 7 Days)
+  const accuracyTrend = [...Array(7)].map((_, i) => {
+    const d = new Date();
+    const wib = new Date(d.getTime() + (7 * 60 * 60 * 1000));
+    wib.setUTCDate(wib.getUTCDate() - (6 - i));
+    const key = wib.toISOString().split('T')[0];
+    const stats = (userProfile?.dailyStats || {})[key] || { correct: 0, total: 0 };
+    const acc = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+    const dayName = dayNames[wib.getUTCDay()];
+    return { dayName, acc, key, total: stats.total, isToday: i === 6 };
+  });
+
+  // Domain Proficiency Logic
+  const domainProficiency = userProfile?.domainProficiency || {};
+  const displayProficiencies = [
+    { name: "Algebra", key: "Foundational Algebra" },
+    { name: "Geometry", key: "Euclidean Geometry" },
+    { name: "Calculus", key: "Differential Calculus" },
+    { name: "Statistics", key: "Descriptive Statistics" },
+  ].map(p => {
+    const score = Math.round(domainProficiency[p.key] || 0);
+    return {
+      name: p.name,
+      score: score === 100 ? "Mastered" : `${score}%`,
+      val: score,
+      color: score === 100 ? "bg-gradient-to-r from-indigo-600 to-purple-600" : "bg-indigo-600",
+      textClass: score === 100 ? "text-indigo-600" : "text-slate-900"
+    };
+  });
+
+  // Improvement Options Logic (AI-Recommended)
+  const improvementOptions = [];
+  
+  // 1. Accuracy Boost
+  if (accuracy < 70 && accuracy > 0) {
+    improvementOptions.push({
+      title: "Accuracy Boost",
+      desc: "Focus on Easy questions to build confidence and precision.",
+      icon: Target,
+      color: "bg-red-50 text-red-600 border-red-100",
+      href: "/practice"
+    });
+  }
+
+  // 2. Volume Training
+  if (totalQuestions < 50) {
+    improvementOptions.push({
+      title: "Volume Training",
+      desc: "Solve more problems to improve your pattern recognition.",
+      icon: Zap,
+      color: "bg-amber-50 text-amber-600 border-amber-100",
+      href: "/practice"
+    });
+  }
+
+  // 3. Weak Topics - Practice
+  weakTopics.slice(0, 2).forEach(({ topic, proficiency }) => {
+    improvementOptions.push({
+      title: `Practice: ${topic}`,
+      desc: `Your proficiency is ${proficiency}%. Practice now to improve.`,
+      icon: Brain,
+      color: "bg-purple-50 text-purple-600 border-purple-100",
+      href: `/practice?topic=${encodeURIComponent(topic)}`
+    });
+  });
+
+  // 4. Weak Topics - Video
+  const weakModules = MODULES_DATA
+    .map(m => ({ ...m, proficiency: Math.round((domainProficiency[m.title] as number) || 0) }))
+    .sort((a, b) => a.proficiency - b.proficiency);
+
+  weakModules.slice(0, 2).forEach(m => {
+    improvementOptions.push({
+      title: `Learn: ${m.title}`,
+      desc: `Watch video lessons to strengthen your theoretical foundation.`,
+      icon: BookOpen,
+      color: "bg-blue-50 text-blue-600 border-blue-100",
+      href: `/learn/${m.id}`
+    });
+  });
+
+  if (improvementOptions.length === 0) {
+    improvementOptions.push({
+      title: "Maintain Excellence",
+      desc: "You're doing great! Keep up the daily streak to stay sharp.",
+      icon: Award,
+      color: "bg-green-50 text-green-600 border-green-100",
+      href: "/practice"
+    });
+  }
+
   return (
-    <div className="space-y-10 pb-16">
+    <div className="w-full max-w-[1280px] mx-auto px-6 py-8 md:px-10 space-y-10">
 
       {/* ── Hero Greeting ── */}
       <section className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
@@ -346,10 +457,17 @@ export default function DashboardPage() {
             Ready for today&apos;s mathematical deep dive?
           </p>
         </div>
-        <div className="flex items-center gap-2 bg-orange-50 border border-orange-100 rounded-2xl px-5 py-3 self-start sm:self-auto">
-          <Flame className="w-5 h-5 text-orange-500" />
-          <span className="font-black text-orange-600 text-lg">{streak}</span>
-          <span className="text-orange-500 font-semibold text-sm">day streak</span>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <div className="flex items-center gap-2 bg-orange-50 border border-orange-100 rounded-2xl px-5 py-3">
+            <Flame className="w-5 h-5 text-orange-500" />
+            <span className="font-black text-orange-600 text-lg">{streak}</span>
+            <span className="text-orange-500 font-semibold text-sm hidden sm:inline">day streak</span>
+          </div>
+          <div className="flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-2xl px-5 py-3">
+            <span className="text-xl">💎</span>
+            <span className="font-black text-blue-600 text-lg">{gems}</span>
+            <span className="text-blue-500 font-semibold text-sm hidden sm:inline">Gems</span>
+          </div>
         </div>
       </section>
 
@@ -372,34 +490,89 @@ export default function DashboardPage() {
         ))}
       </section>
 
+      {/* ── Accuracy Trend ── */}
+      <Card className="p-8 shadow-sm hover:shadow-md transition-shadow">
+        <div className="flex justify-between items-end mb-8">
+          <div>
+            <h3 className="text-xl font-bold text-slate-900">Accuracy Trend</h3>
+            <p className="text-sm text-slate-500 font-medium italic">History of your precision</p>
+          </div>
+          <div className="text-right">
+            <span className="text-3xl font-black text-indigo-600">{accuracy}%</span>
+            <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mt-1">Average Acc</p>
+          </div>
+        </div>
+
+        <div className="relative h-48 flex items-end justify-between gap-2 px-1">
+          {accuracyTrend.map((day, i) => (
+            <div key={day.key} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+              <div className="relative w-full h-full flex items-end">
+                <motion.div
+                  initial={{ height: 0 }}
+                  animate={{ height: `${day.acc === 0 && day.total > 0 ? 4 : day.acc}%` }}
+                  className={`w-full rounded-t-xl relative transition-all duration-700 cursor-pointer ${i === 6 ? "bg-indigo-600 shadow-lg shadow-indigo-100" : "bg-indigo-100 hover:bg-indigo-200"}`}
+                >
+                  {day.total > 0 && (
+                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-slate-950 text-white text-[10px] px-2.5 py-1.5 rounded-lg font-bold opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap z-20 shadow-xl border border-white/10 scale-90 group-hover:scale-100">
+                      {day.acc}% Accuracy ({day.total} Qs)
+                    </div>
+                  )}
+                </motion.div>
+              </div>
+              <span className={`text-[10px] font-black tracking-widest transition-colors ${day.isToday ? "text-indigo-600" : "text-slate-400"}`}>
+                {day.dayName}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Card>
+
       {/* ── Daily Target + Quick Actions ── */}
       <section className="grid grid-cols-1 md:grid-cols-5 gap-5">
         {/* Daily Target */}
-        <Card className="md:col-span-2 p-7 bg-gradient-to-br from-indigo-600 to-violet-700 text-white border-none shadow-xl shadow-indigo-200 relative overflow-hidden">
+        {/* Daily Target & Weekly Streak */}
+        <Card className="md:col-span-2 p-7 bg-gradient-to-br from-indigo-600 to-violet-700 text-white border-none shadow-xl shadow-indigo-200 relative overflow-hidden flex flex-col justify-between">
           <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="relative z-10 flex flex-col h-full gap-4">
+          
+          <div className="relative z-10 flex flex-col gap-6 h-full">
             <div className="flex items-center justify-between">
-              <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-                <Zap className="w-5 h-5 text-white" />
+              <div className="flex items-center gap-3">
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center backdrop-blur-sm ${isDailyGoalMet ? 'bg-orange-500/20 shadow-[0_0_20px_rgba(249,115,22,0.3)]' : 'bg-white/20'}`}>
+                  {isDailyGoalMet ? <Flame className="w-6 h-6 text-orange-400" /> : <Zap className="w-6 h-6 text-white" />}
+                </div>
+                <div>
+                  <h4 className="text-xl font-black">{isDailyGoalMet ? "Goal Completed!" : "Daily Goal"}</h4>
+                  <p className="text-indigo-200 text-xs font-bold tracking-wider uppercase mt-0.5">
+                    {isDailyGoalMet ? "Streak Extended" : `${10 - Math.min(10, dailyDone)} Questions Left`}
+                  </p>
+                </div>
               </div>
-              <span className="text-[10px] font-black tracking-[0.2em] uppercase opacity-60">Daily Goal</span>
+              <span className="text-[10px] font-black tracking-widest px-3 py-1.5 bg-white/10 rounded-full">
+                {Math.min(10, dailyDone)}/10
+              </span>
             </div>
-            <div>
-              <h4 className="text-2xl font-black">10 Questions</h4>
-              <p className="text-indigo-200 text-sm mt-1">Complete your daily goal to keep your streak alive.</p>
-            </div>
-            <div className="mt-auto space-y-2">
-              <div className="flex justify-between text-xs font-bold">
-                <span>Progress</span>
-                <span>{dailyDone}/10</span>
-              </div>
-              <div className="h-2.5 bg-white/20 rounded-full overflow-hidden">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${Math.min(100, (dailyDone / 10) * 100)}%` }}
-                  transition={{ duration: 0.8, ease: "easeOut" }}
-                  className="h-full bg-white rounded-full"
-                />
+            
+            {/* Weekly Streak Calendar */}
+            <div className="mt-auto bg-indigo-900/30 rounded-2xl p-5 border border-indigo-400/20 shadow-inner">
+              <div className="flex justify-between items-end">
+                {past7Days.map((day, idx) => (
+                  <div key={idx} className="flex flex-col items-center gap-2">
+                    <span className={`text-[9px] font-bold uppercase tracking-wider ${day.isToday ? 'text-white' : 'text-indigo-300/80'}`}>
+                      {day.dayName}
+                    </span>
+                    <div 
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all duration-500
+                        ${day.isMet 
+                          ? 'bg-gradient-to-tr from-orange-400 to-red-500 shadow-[0_0_15px_rgba(249,115,22,0.6)] scale-110' 
+                          : day.isToday 
+                            ? 'bg-white/10 border border-white/30 border-dashed'
+                            : 'bg-indigo-950/50 opacity-40'
+                        }`}
+                    >
+                      {day.isMet ? <Flame className="w-3 h-3 sm:w-4 sm:h-4 text-white" /> : null}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -409,49 +582,67 @@ export default function DashboardPage() {
         <QuickActionsSection />
       </section>
 
-      {/* ── Weak Topics ── */}
-      <section className="space-y-4">
+      {/* ── Improvement Options (Replaces Weak Topics) ── */}
+      <section className="space-y-6">
         <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold tracking-widest text-indigo-500 uppercase">Needs Attention</p>
-            <h3 className="text-xl font-bold text-slate-900 mt-0.5">Weak Topics</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-xl font-bold tracking-tight text-slate-900">
+              Improvement Options
+            </h3>
+            <span className="px-2 py-0.5 bg-indigo-100 text-indigo-600 text-[10px] font-black rounded-full uppercase tracking-tighter">AI Recommended</span>
           </div>
           <Link href="/mastery" className="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1">
-            View All <ChevronRight className="w-3 h-3" />
+            Full Report <ChevronRight className="w-3 h-3" />
           </Link>
         </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {improvementOptions.map((opt, i) => (
+            <Link 
+              href={opt.href} 
+              key={i} 
+              className={`p-6 rounded-2xl border flex items-start gap-5 hover:shadow-lg transition-all active:scale-[0.98] ${opt.color}`}
+            >
+              <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center shadow-sm shrink-0">
+                <opt.icon className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="font-bold text-lg mb-0.5">{opt.title}</h4>
+                <p className="text-sm opacity-80 leading-relaxed font-medium">{opt.desc}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-        {weakTopics.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {weakTopics.map((item, i) => (
-              <Link
-                href={`/practice?topic=${encodeURIComponent(item.topic)}`}
-                key={i}
-                className="p-5 bg-white rounded-2xl border border-slate-100 hover:border-red-200 hover:shadow-md transition-all group"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center group-hover:bg-red-500 transition-colors">
-                    <BrainCircuit className="w-5 h-5 text-red-500 group-hover:text-white transition-colors" />
-                  </div>
-                  <span className="text-xs font-black text-red-500 bg-red-50 px-2.5 py-1 rounded-full">
-                    {item.proficiency}%
-                  </span>
-                </div>
-                <h4 className="font-bold text-slate-900 text-sm mb-3">{item.topic}</h4>
-                <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-red-400 to-red-500 rounded-full transition-all"
-                    style={{ width: `${item.proficiency}%` }}
-                  />
-                </div>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="p-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-center">
-            <p className="text-slate-400 font-medium text-sm">No weak topics identified yet. Keep practicing!</p>
-          </div>
-        )}
+      {/* ── Domain Proficiency ── */}
+      <section className="space-y-6">
+        <h3 className="text-xl font-bold tracking-tight text-slate-900">
+          Domain Proficiency
+        </h3>
+        <Card className="p-8 space-y-8 bg-slate-50 border-none shadow-inner">
+          {displayProficiencies.map((topic) => (
+            <Link href="/learn" key={topic.name} className="block space-y-3 group cursor-pointer active:scale-[0.99] transition-transform">
+              <div className="flex justify-between items-center">
+                <span
+                  className={`text-sm font-black group-hover:underline ${topic.textClass || "text-slate-900"}`}
+                >
+                  {topic.name}
+                </span>
+                <span
+                  className={`text-sm font-mono font-black ${topic.textClass || "text-slate-500"}`}
+                >
+                  {topic.score}
+                </span>
+              </div>
+              <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-1000 ${topic.color}`}
+                  style={{ width: `${topic.val}%` }}
+                ></div>
+              </div>
+            </Link>
+          ))}
+        </Card>
       </section>
 
       {/* ── Recommended Videos ── */}

@@ -11,6 +11,8 @@ import Link from "next/link";
 import Papa from "papaparse";
 import { useAuth } from "@/components/AuthProvider";
 import { db } from "@/lib/firebase";
+import { playSound } from "@/lib/audio";
+import { evaluateUnlockedBadges, BADGE_REGISTRY } from "@/lib/badges";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { handleFirestoreError, OperationType } from "@/lib/firestore-utils";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -76,12 +78,13 @@ function PracticeContent() {
   const [showMilestoneModal, setShowMilestoneModal] = useState(false);
   const [milestoneStreak, setMilestoneStreak] = useState(0);
   const [currentMeme, setCurrentMeme] = useState<string | null>(null);
-  const [pointsGain, setPointsGain] = useState<{ amount: number; id: number } | null>(null);
+  const [pointsGain, setPointsGain] = useState<{ amount: number; gems: number; id: number } | null>(null);
   const [userThinkMode, setUserThinkMode] = useState(true);
   const [showLevelUpPopup, setShowLevelUpPopup] = useState(false);
   const [newLevelReached, setNewLevelReached] = useState(1);
   const [showStreakToast, setShowStreakToast] = useState(false);
   const [currentStreakValue, setCurrentStreakValue] = useState(0);
+  const [justUnlockedBadges, setJustUnlockedBadges] = useState<string[]>([]);
 
   const calculateLevel = (points: number) => {
     if (points < 1000) return 1;
@@ -206,17 +209,20 @@ function PracticeContent() {
           const multiplier = getPointsMultiplier(currentLevel);
 
           let pointsChange = 0;
+          let gemsChange = 0;
           if (isCorrect) {
-            if (selectedDifficulty === "Easy") pointsChange = Math.round(100 * multiplier);
-            else if (selectedDifficulty === "Medium") pointsChange = Math.round(250 * multiplier);
-            else if (selectedDifficulty === "Hard") pointsChange = 500; // Hard stays high to motivate
+            playSound('correct');
+            if (selectedDifficulty === "Easy") { pointsChange = Math.round(100 * multiplier); gemsChange = 1; }
+            else if (selectedDifficulty === "Medium") { pointsChange = Math.round(250 * multiplier); gemsChange = 2; }
+            else if (selectedDifficulty === "Hard") { pointsChange = 500; gemsChange = 5; } // Hard stays high to motivate
           } else {
+            playSound('wrong');
             if (selectedDifficulty === "Easy") pointsChange = -50;
             else if (selectedDifficulty === "Medium") pointsChange = -100;
             else if (selectedDifficulty === "Hard") pointsChange = -200;
           }
 
-          setPointsGain({ amount: pointsChange, id: Date.now() });
+          setPointsGain({ amount: pointsChange, gems: gemsChange, id: Date.now() });
           setTimeout(() => setPointsGain(null), 2000);
           
           // Adaptive Difficulty Logic
@@ -316,8 +322,13 @@ function PracticeContent() {
             const lastStreakDate = userData.lastStreakDate || "";
             
             // 1. Reset streak if they missed a day (only if they haven't already reset it today)
+            let consumesFreeze = false;
             if (!isSameDay && !isYesterday) {
-              newStreak = 0;
+              if (userData.inventory?.streakFreezes > 0) {
+                consumesFreeze = true;
+              } else {
+                newStreak = 0;
+              }
             }
             
             // 2. Increment streak if they hit the target today and haven't already earned it
@@ -347,10 +358,13 @@ function PracticeContent() {
 
             const currentPoints = userData.totalPoints || 0;
             const newPoints = Math.max(0, currentPoints + pointsChange);
+            const currentGems = userData.gems || 0;
+            const newGems = currentGems + gemsChange;
             const oldLevel = userData.currentLevel || 1;
             const newLevel = calculateLevel(newPoints);
 
             if (newLevel > oldLevel) {
+              playSound('levelup');
               setNewLevelReached(newLevel);
               setShowLevelUpPopup(true);
             }
@@ -366,6 +380,47 @@ function PracticeContent() {
             const proficiencies = Object.values(domainProficiency) as number[];
             const newMastery = proficiencies.reduce((a, b) => a + b, 0) / (proficiencies.length || 1);
 
+            const priorBadges = evaluateUnlockedBadges(userData);
+
+            const futureStats: any = {
+              ...userData,
+              totalQuestionsDone: totalDone,
+              totalCorrect: totalCorrect,
+              dailyQuestionsDone: newDailyQuestions,
+              streakCount: newStreak,
+              lastStreakDate: earnedStreakToday ? dateKey : (consumesFreeze ? userData.lastStreakDate : lastStreakDate),
+              accuracy: newAccuracy,
+              totalPoints: newPoints,
+              gems: newGems,
+              currentLevel: newLevel,
+              domainProficiency: domainProficiency,
+              mastery: newMastery,
+              inventory: {
+                ...userData.inventory,
+                streakFreezes: consumesFreeze ? (userData.inventory.streakFreezes - 1) : (userData.inventory?.streakFreezes || 0)
+              }
+            };
+
+            // Process Time-based secret badges
+            const currentWibHour = wibDate.getUTCHours();
+            futureStats.earnedSecretBadges = [...(futureStats.earnedSecretBadges || [])];
+            if (currentWibHour >= 0 && currentWibHour < 4 && !futureStats.earnedSecretBadges.includes("sec_1")) {
+              futureStats.earnedSecretBadges.push("sec_1");
+            } else if (currentWibHour >= 4 && currentWibHour < 7 && !futureStats.earnedSecretBadges.includes("sec_2")) {
+              futureStats.earnedSecretBadges.push("sec_2");
+            }
+
+            const newBadges = evaluateUnlockedBadges(futureStats);
+            const newlyEarned = newBadges.filter(b => !priorBadges.includes(b));
+            
+            if (newlyEarned.length > 0) {
+              setJustUnlockedBadges(prev => [...prev, ...newlyEarned]);
+              playSound('levelup');
+              setTimeout(() => {
+                setJustUnlockedBadges(prev => prev.filter(b => !newlyEarned.includes(b)));
+              }, 4000);
+            }
+
             await setDoc(userRef, {
               totalQuestionsDone: totalDone,
               totalCorrect: totalCorrect,
@@ -376,10 +431,12 @@ function PracticeContent() {
               accuracy: newAccuracy,
               dailyStats: dailyStats,
               totalPoints: newPoints,
+              gems: newGems,
               currentLevel: newLevel,
               domainProficiency: domainProficiency,
               mastery: newMastery,
-              learningPathProgress: Math.min(100, (totalDone / 500) * 100) // Example: 500 questions to finish path
+              learningPathProgress: Math.min(100, (totalDone / 500) * 100),
+              earnedSecretBadges: futureStats.earnedSecretBadges
             }, { merge: true });
           }
         } catch (error) {
@@ -413,7 +470,7 @@ function PracticeContent() {
   }
 
   return (
-    <div className="space-y-8 relative">
+    <div className="w-full max-w-[1280px] mx-auto px-6 py-8 md:px-10 space-y-8 relative">
       {/* Points Gain Animation */}
       <AnimatePresence>
         {pointsGain && (
@@ -424,15 +481,51 @@ function PracticeContent() {
             exit={{ opacity: 0 }}
             className="fixed left-1/2 bottom-1/2 z-[200] pointer-events-none"
           >
-            <div className={`flex items-center gap-2 px-6 py-3 rounded-full shadow-2xl border-2 ${pointsGain.amount > 0 ? 'bg-green-500 border-green-400 text-white' : 'bg-red-500 border-red-400 text-white'}`}>
-              <Trophy className="w-6 h-6" />
-              <span className="text-2xl font-black tracking-tighter">
-                {pointsGain.amount > 0 ? `+${pointsGain.amount}` : pointsGain.amount} PTS
-              </span>
+            <div className={`flex flex-col sm:flex-row items-center gap-2 px-6 py-3 rounded-[2rem] shadow-2xl border-2 ${pointsGain.amount > 0 ? 'bg-green-500 border-green-400 text-white' : 'bg-red-500 border-red-400 text-white'}`}>
+              <div className="flex items-center gap-2">
+                <Trophy className="w-6 h-6" />
+                <span className="text-xl sm:text-2xl font-black tracking-tighter">
+                  {pointsGain.amount > 0 ? `+${pointsGain.amount}` : pointsGain.amount} PTS
+                </span>
+              </div>
+              {pointsGain.gems > 0 && (
+                <div className="flex items-center gap-1.5 bg-white/20 px-3 py-1 rounded-full">
+                  <span className="text-xl">💎</span>
+                  <span className="text-lg font-bold">+{pointsGain.gems}</span>
+                </div>
+              )}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Badge Unlock Notification */}
+      <div className="fixed top-20 right-4 z-[250] flex flex-col gap-3 pointer-events-none">
+        <AnimatePresence>
+          {justUnlockedBadges.map((badgeId) => {
+            const config = BADGE_REGISTRY.find(b => b.id === badgeId);
+            if (!config) return null;
+            return (
+              <motion.div
+                key={badgeId}
+                initial={{ opacity: 0, x: 100, scale: 0.8 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: 100, scale: 0.8 }}
+                className="bg-slate-900 border border-slate-700 text-white p-4 rounded-2xl shadow-2xl flex items-center gap-4 min-w-[280px]"
+              >
+                <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-2xl shadow-inner border border-white/20">
+                  {config.icon}
+                </div>
+                <div>
+                  <p className="text-[10px] font-black tracking-widest text-indigo-400 uppercase">New Badge Unlocked!</p>
+                  <h4 className="font-bold text-sm leading-tight text-white">{config.title}</h4>
+                  <p className="text-xs text-slate-400 mt-0.5">{config.tier} Tier</p>
+                </div>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
+      </div>
 
       {/* Setup */}
       <section>

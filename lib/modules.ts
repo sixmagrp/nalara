@@ -15,7 +15,7 @@ export interface ModuleData {
   icon: any;
   totalLessons: number;
   domainKey: string;
-  color?: string;
+  status?: "featured" | "core"; // Diganti dari color?: string menjadi status
   lessons: Lesson[];
 }
 
@@ -59,7 +59,7 @@ export const MODULES: ModuleData[] = [
     icon: TrendingUp,
     totalLessons: 6,
     domainKey: "Calculus",
-    color: "red",
+    status: "featured",
     lessons: [
       { id: 1, title: 'Limits and Continuity', videoId: 'NB7WuqWzDhw', duration: '12:45', description: 'Introduction to the fundamental concept of approaching a value.' },
       { id: 2, title: 'The Derivative Definition', videoId: 'WUvTqyG_G_G', duration: '18:20', description: 'Transitioning from average to instantaneous velocity.' },

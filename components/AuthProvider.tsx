@@ -47,6 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               uid: currentUser.uid,
               email: currentUser.email,
               displayName: currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
+              photoURL: currentUser.photoURL,
               createdAt: serverTimestamp(),
               mastery: 0,
               learningPathProgress: 0,
@@ -57,6 +58,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               accuracy: 0,
               domainProficiency: {}
             });
+          } else {
+            // Update photo if it changed
+            await setDoc(userRef, {
+              photoURL: currentUser.photoURL,
+              displayName: currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
+            }, { merge: true });
           }
         } catch (error) {
           handleFirestoreError(error, OperationType.WRITE, `users/${currentUser.uid}`);

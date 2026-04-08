@@ -12,6 +12,7 @@ import MathRenderer from '@/components/MathRenderer';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-utils';
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy } from 'lucide-react';
+import Image from 'next/image';
 
 export default function ModuleDetailPage() {
   const params = useParams();
@@ -154,9 +155,14 @@ export default function ModuleDetailPage() {
           <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
         </Link>
         <h1 className="text-lg font-bold text-[#131b2e]">Module Detail: {moduleData.title}</h1>
-        <div className="w-8 h-8 rounded-full bg-[#131b2e] overflow-hidden border-2 border-white shadow-sm flex items-center justify-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover opacity-80" />
+        <div className="w-8 h-8 rounded-full bg-[#131b2e] overflow-hidden border-2 border-white shadow-sm flex items-center justify-center relative">
+          <Image 
+            src={avatarUrl} 
+            alt="Profile" 
+            fill
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover opacity-80" 
+          />
         </div>
       </header>
 
@@ -204,8 +210,13 @@ export default function ModuleDetailPage() {
                   className="bg-white rounded-[2.5rem] overflow-hidden shadow-[0_20px_40px_rgba(19,27,46,0.06)] group cursor-pointer active:scale-[0.98] transition-all"
                 >
                   <div className="h-40 bg-slate-200 relative overflow-hidden flex items-center justify-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`https://img.youtube.com/vi/${lesson.videoId}/maxresdefault.jpg`} alt={lesson.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <Image 
+                      src={`https://img.youtube.com/vi/${lesson.videoId}/maxresdefault.jpg`} 
+                      alt={lesson.title} 
+                      fill
+                      referrerPolicy="no-referrer"
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                    />
                     <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
                     <div className="relative w-12 h-12 bg-white/30 backdrop-blur-md rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
                       {isCompleted ? <Check className="w-6 h-6 text-white" /> : <Play className="w-5 h-5 fill-white" />}

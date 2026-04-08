@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css"; // Global styles
 import { AuthProvider } from "@/components/AuthProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import AppShell from "@/components/AppShell";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -24,7 +25,9 @@ export default function RootLayout({
       <body suppressHydrationWarning className="font-sans antialiased">
         <ErrorBoundary>
           <AuthProvider>
-            {children}
+            <AppShell>
+              {children}
+            </AppShell>
           </AuthProvider>
         </ErrorBoundary>
       </body>
