@@ -157,9 +157,12 @@ export default function ProfilePage() {
         <div className="bg-gradient-to-b from-indigo-100/60 to-white rounded-[2.5rem] p-8 flex flex-col items-center text-center shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-white">
           <div className="relative mb-4">
             <div className="w-24 h-24 rounded-full bg-slate-900 overflow-hidden border-4 border-white shadow-md relative">
-              <img 
+              <Image 
                 src={avatarUrl} 
                 alt="Profile" 
+                width={96}
+                height={96}
+                unoptimized
                 className="w-full h-full object-cover opacity-80"
                 referrerPolicy="no-referrer"
               />

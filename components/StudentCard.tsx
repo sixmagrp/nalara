@@ -57,11 +57,13 @@ export default function StudentCard({ user, userProfile, themeId = "default", se
           <div className="relative w-24 h-24 sm:w-26 sm:h-26 shrink-0">
             <div className="absolute inset-0 bg-white/20 backdrop-blur-sm rounded-xl border-2 border-white/30 translate-x-1 translate-y-1" />
             <div className="relative w-full h-full rounded-xl bg-slate-900 border border-white overflow-hidden shadow-xl">
-              <img 
+              <Image 
                 src={avatarUrl} 
                 alt={displayName} 
+                width={96}
+                height={96}
+                unoptimized
                 className="w-full h-full object-cover"
-                referrerPolicy="no-referrer"
               />
             </div>
           </div>

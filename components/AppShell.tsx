@@ -19,10 +19,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Persistent choice
-    const saved = localStorage.getItem("nalara-sidebar-collapsed");
-    if (saved !== null) setIsCollapsed(saved === "true");
-    setMounted(true);
+    // We defer the state update to the next tick to satisfy strict linting 
+    // against synchronous setState in effects (Next.js 15 preference)
+    const timeout = setTimeout(() => {
+      const saved = localStorage.getItem("nalara-sidebar-collapsed");
+      if (saved === "true") setIsCollapsed(true);
+      setMounted(true);
+    }, 0);
+    return () => clearTimeout(timeout);
   }, []);
 
   const toggleSidebar = () => {

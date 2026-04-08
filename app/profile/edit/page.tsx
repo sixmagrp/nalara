@@ -155,9 +155,12 @@ export default function EditProfilePage() {
         <div className="flex flex-col items-center">
           <div className="relative mb-4">
             <div className="w-32 h-32 rounded-[2.5rem] bg-[#131b2e] overflow-hidden shadow-[0_20px_40px_rgba(19,27,46,0.06)] relative">
-                <img 
+                <Image 
                   src={profileData.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${profileData.displayName || 'Scholar'}&backgroundColor=131b2e`} 
                   alt="Profile" 
+                  width={128}
+                  height={128}
+                  unoptimized
                   className="w-full h-full object-cover opacity-80" 
                 />
               </div>

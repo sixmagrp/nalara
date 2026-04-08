@@ -110,7 +110,7 @@ export default function LeaderboardPage() {
                       </div>
 
                       <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-sm relative bg-slate-800">
-                        <img src={leader.avatarUrl} alt={leader.name} className="w-full h-full object-cover" />
+                        <Image src={leader.avatarUrl} alt={leader.name} width={48} height={48} unoptimized className="w-full h-full object-cover" />
                       </div>
 
                       <div className="flex-1 min-w-0">
