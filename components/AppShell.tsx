@@ -26,6 +26,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleSidebar = () => {
+    const newState = !isCollapsed;
+    setIsCollapsed(newState);
     localStorage.setItem("nalara-sidebar-collapsed", String(newState));
   };
 
