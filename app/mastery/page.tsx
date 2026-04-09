@@ -57,16 +57,14 @@ const STARS = [...Array(40)].map((_, i) => ({
 }));
 
 const MODULES_LIST = [
-  "Foundational Algebra",
-  "Trigonometric Functions",
-  "Differential Calculus",
-  "Integral Calculus",
-  "Euclidean Geometry",
-  "Matrix Algebra",
-  "Probability Theory",
-  "Descriptive Statistics",
-  "Discrete Mathematics",
-  "Number Theory"
+  "Penalaran Umum",
+  "Pengetahuan Kuantitatif",
+  "Pemahaman Umum",
+  "PBM",
+  "Lit. Bahasa Indonesia",
+  "Lit. Bahasa Inggris",
+  "Penalaran Matematika",
+  "Matematika SMA"
 ];
 
 function getGlobalPercentile(points: number): string {
@@ -149,7 +147,7 @@ export default function MasteryPage() {
             Intellectual Record
           </h1>
           <p className="text-slate-500 font-medium mt-3 max-w-md leading-relaxed">
-            A deep-dive into your mathematical evolution, proficiency mapping, and global standing.
+            A deep-dive into your UTBK SNBT readiness, proficiency mapping, and global standing.
           </p>
         </motion.div>
       </section>
@@ -248,7 +246,7 @@ export default function MasteryPage() {
           </div>
           <div className="flex gap-2">
             <span className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-100 px-3 py-1.5 rounded-full">
-               All 10 Modules Locked-in
+               All 8 SNBT Subtests Active
             </span>
           </div>
         </div>
@@ -356,7 +354,7 @@ export default function MasteryPage() {
         <div className="text-center mb-16">
           <span className="text-indigo-600 font-black tracking-widest text-[10px] uppercase mb-2 block">Career Projection</span>
           <h2 className="text-4xl font-black tracking-tight text-slate-900">Cosmic Voyage</h2>
-          <p className="text-slate-500 font-medium mt-2">Evolutionary milestones of your mathematical consciousness</p>
+          <p className="text-slate-500 font-medium mt-2">Evolutionary milestones of your UTBK preparation</p>
         </div>
 
         <div className="relative max-w-4xl mx-auto px-4">

@@ -19,16 +19,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import MathRenderer from "@/components/MathRenderer";
 
 const MODULES = [
-  "Foundational Algebra",
-  "Trigonometric Functions",
-  "Differential Calculus",
-  "Integral Calculus",
-  "Euclidean Geometry",
-  "Matrix Algebra",
-  "Probability Theory",
-  "Descriptive Statistics",
-  "Discrete Mathematics",
-  "Number Theory"
+  "Penalaran Umum",
+  "Pengetahuan Kuantitatif",
+  "Pemahaman Umum",
+  "PBM",
+  "Lit. Bahasa Indonesia",
+  "Lit. Bahasa Inggris",
+  "Penalaran Matematika",
+  "Matematika SMA"
 ];
 
 const DIFFICULTIES = ["Easy", "Medium", "Hard"];
@@ -57,7 +55,7 @@ function PracticeContent() {
   const [showFeedback, setShowFeedback] = useState(false);
   const [isTopicModalOpen, setIsTopicModalOpen] = useState(false);
   const [isDiffModalOpen, setIsDiffModalOpen] = useState(false);
-  const [selectedTopic, setSelectedTopic] = useState(topicParam || "Differential Calculus");
+  const [selectedTopic, setSelectedTopic] = useState(topicParam || "Penalaran Umum");
   const [selectedDifficulty, setSelectedDifficulty] = useState("Medium");
 
   const [animationKey, setAnimationKey] = useState(0);
@@ -472,35 +470,36 @@ function PracticeContent() {
   return (
     <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10 relative">
       {/* Points Gain Animation */}
-      <AnimatePresence>
-        {pointsGain && (
-          <motion.div
-            key={pointsGain.id}
-            initial={{ opacity: 0, y: 20, x: "-50%" }}
-            animate={{ opacity: 1, y: -100, x: "-50%" }}
-            exit={{ opacity: 0 }}
-            className="fixed left-1/2 bottom-1/2 z-[200] pointer-events-none"
-          >
-            <div className={`flex flex-col sm:flex-row items-center gap-2 px-6 py-3 rounded-[2rem] shadow-2xl border-2 ${pointsGain.amount > 0 ? 'bg-green-500 border-green-400 text-white' : 'bg-red-500 border-red-400 text-white'}`}>
-              <div className="flex items-center gap-2">
-                <Trophy className="w-6 h-6" />
-                <span className="text-xl sm:text-2xl font-black tracking-tighter">
-                  {pointsGain.amount > 0 ? `+${pointsGain.amount}` : pointsGain.amount} PTS
-                </span>
-              </div>
-              {pointsGain.gems > 0 && (
-                <div className="flex items-center gap-1.5 bg-white/20 px-3 py-1 rounded-full">
-                  <span className="text-xl">💎</span>
-                  <span className="text-lg font-bold">+{pointsGain.gems}</span>
+      <div className="fixed top-[40%] md:top-1/2 left-1/2 -translate-x-1/2 z-[200] pointer-events-none">
+        <AnimatePresence>
+          {pointsGain && (
+            <motion.div
+              key={pointsGain.id}
+              initial={{ opacity: 0, y: 0, scale: 0.5 }}
+              animate={{ opacity: 1, y: -60, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+            >
+              <div className={`flex flex-col sm:flex-row items-center gap-2 px-6 py-3 rounded-[2rem] shadow-2xl border-2 ${pointsGain.amount > 0 ? 'bg-green-500 border-green-400 text-white' : 'bg-red-500 border-red-400 text-white'}`}>
+                <div className="flex items-center gap-2">
+                  <Trophy className="w-6 h-6" />
+                  <span className="text-xl sm:text-2xl font-black tracking-tighter">
+                    {pointsGain.amount > 0 ? `+${pointsGain.amount}` : pointsGain.amount} PTS
+                  </span>
                 </div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                {pointsGain.gems > 0 && (
+                  <div className="flex items-center gap-1.5 bg-white/20 px-3 py-1 rounded-full">
+                    <span className="text-xl">💎</span>
+                    <span className="text-lg font-bold">+{pointsGain.gems}</span>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
       {/* Badge Unlock Notification */}
-      <div className="fixed top-20 right-4 z-[250] flex flex-col gap-3 pointer-events-none">
+      <div className="fixed bottom-28 left-1/2 -translate-x-1/2 md:bottom-auto md:top-20 md:left-auto md:right-6 md:-translate-x-0 z-[250] flex flex-col gap-3 pointer-events-none px-4 w-full md:w-auto items-center md:items-end">
         <AnimatePresence>
           {justUnlockedBadges.map((badgeId) => {
             const config = BADGE_REGISTRY.find(b => b.id === badgeId);
@@ -508,10 +507,10 @@ function PracticeContent() {
             return (
               <motion.div
                 key={badgeId}
-                initial={{ opacity: 0, x: 100, scale: 0.8 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 100, scale: 0.8 }}
-                className="bg-slate-900 border border-slate-700 text-white p-4 rounded-2xl shadow-2xl flex items-center gap-4 min-w-[280px]"
+                initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 20, scale: 0.9 }}
+                className="bg-slate-900 border border-slate-700 text-white p-4 rounded-2xl shadow-2xl flex items-center gap-4 w-full max-w-sm md:min-w-[280px]"
               >
                 <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-2xl shadow-inner border border-white/20">
                   {config.icon}
@@ -727,26 +726,28 @@ function PracticeContent() {
       </button>
 
       {/* Streak Toast Notification */}
-      <AnimatePresence>
-        {showStreakToast && (
-          <motion.div
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 100 }}
-            className="fixed top-24 right-6 z-[150] pointer-events-none"
-          >
-            <div className="bg-white/90 backdrop-blur-md border border-orange-200 shadow-xl rounded-2xl p-4 flex items-center gap-4">
-              <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center shadow-lg shadow-orange-200">
-                <Flame className="w-6 h-6 text-white animate-pulse" />
+      <div className="fixed top-6 left-1/2 -translate-x-1/2 md:top-24 md:left-auto md:right-6 md:translate-x-0 z-[150] pointer-events-none px-4 w-full md:w-auto flex justify-center md:justify-end">
+        <AnimatePresence>
+          {showStreakToast && (
+            <motion.div
+              initial={{ opacity: 0, y: -20, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.9 }}
+              className="w-full max-w-sm"
+            >
+              <div className="bg-white/90 backdrop-blur-md border border-orange-200 shadow-xl rounded-2xl p-4 flex items-center gap-4">
+                <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center shadow-lg shadow-orange-200 shrink-0">
+                  <Flame className="w-6 h-6 text-white animate-pulse" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-orange-600 uppercase tracking-widest">Streak Active!</p>
+                  <h4 className="text-lg font-black text-slate-900">{currentStreakValue} Correct Answers</h4>
+                </div>
               </div>
-              <div>
-                <p className="text-[10px] font-bold text-orange-600 uppercase tracking-widest">Streak Active!</p>
-                <h4 className="text-lg font-black text-slate-900">{currentStreakValue} Correct Answers</h4>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
       {/* Level Up Modal */}
       {showLevelUpPopup && (

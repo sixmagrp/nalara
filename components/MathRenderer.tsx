@@ -24,18 +24,29 @@ export default function MathRenderer({ text, block = false }: MathRendererProps)
     }
   };
 
-  // If the text has $ markers, we need to split and render parts
-  if (text.includes('$')) {
-    // Split by $$...$$ first, then by $...$
-    const parts = text.split(/(\$\$.*?\$\$|\$.*?\$)/g);
+  // If the text has $ markers or [IMG:] markers, we need to split and render parts
+  if (text.includes('$') || text.includes('[IMG:')) {
+    // Split by $$...$$, $...$, and [IMG:...]
+    const parts = text.split(/(\$\$.*?\$\$|\$.*?\$|\[IMG:.*?\])/g);
     return (
-      <span>
+      <span className="flex flex-col gap-2">
         {parts.map((part, i) => {
           if (part.startsWith('$$') && part.endsWith('$$')) {
             return <span key={i}>{renderMath(part.slice(2, -2), true)}</span>;
           }
           if (part.startsWith('$') && part.endsWith('$')) {
             return <span key={i}>{renderMath(part.slice(1, -1), false)}</span>;
+          }
+          if (part.startsWith('[IMG:') && part.endsWith(']')) {
+            const url = part.slice(5, -1);
+            return (
+              <img 
+                key={i} 
+                src={url} 
+                alt="Content Visual" 
+                className="max-w-full rounded-xl shadow-sm border border-slate-100 my-2 self-start" 
+              />
+            );
           }
           return <span key={i}>{part}</span>;
         })}
