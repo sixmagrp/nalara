@@ -13,18 +13,19 @@ import {
   BookOpen, 
   Zap, 
   Brain, 
-  TrendingUp, 
+  TrendingUp,
+  Sparkles,
   Clock, 
   CheckCircle2, 
   MessageSquare, 
   Flag, 
   Lock, 
   ChevronRight,
-  Sparkles,
   BarChart3,
   Dna,
   Atom
 } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
@@ -80,6 +81,7 @@ function getGlobalPercentile(points: number): string {
 export default function MasteryPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
+  const { t } = useLanguage();
   const [selectedLevel, setSelectedLevel] = useState<any>(null);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [timeRange, setTimeRange] = useState<'7D' | '14D'>('14D');
@@ -146,7 +148,7 @@ export default function MasteryPage() {
         >
           <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-2">Scholar Analytics</p>
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
-            Intellectual Record
+            Knowledge {t('common.mastery')}
           </h1>
           <p className="text-slate-500 font-medium mt-3 max-w-md leading-relaxed">
             A deep-dive into your UTBK SNBT readiness, proficiency mapping, and global standing.
@@ -247,7 +249,7 @@ export default function MasteryPage() {
       <section className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-2xl font-black text-slate-900">Domain Proficiency Grid</h3>
+            <h3 className="text-2xl font-black text-slate-900">{t('mastery.performanceByDomain')}</h3>
             <p className="text-sm font-medium text-slate-500">Exhaustive mapping of your intellectual territory</p>
           </div>
           <div className="flex gap-2">
@@ -276,7 +278,7 @@ export default function MasteryPage() {
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{topic.name}</p>
                   <div className="flex items-baseline gap-1">
                     <span className={`text-2xl font-black ${topic.val === 100 ? 'text-indigo-600' : 'text-slate-900'}`}>{topic.val}%</span>
-                    <span className="text-[10px] font-bold text-slate-400">Mastery</span>
+                    <span className="text-[10px] font-bold text-slate-400">{t('common.mastery')}</span>
                   </div>
                 </div>
 
@@ -289,7 +291,7 @@ export default function MasteryPage() {
                     />
                   </div>
                   <Link href={`/practice?topic=${encodeURIComponent(topic.name)}`} className="text-[9px] font-black text-indigo-600 flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    PRACTICE <ChevronRight className="w-3 h-3" />
+                    {t('common.practice').toUpperCase()} <ChevronRight className="w-3 h-3" />
                   </Link>
                 </div>
               </Card>
@@ -303,7 +305,7 @@ export default function MasteryPage() {
          {/* Focus Areas */}
          <div className="space-y-4">
             <h4 className="text-sm font-black text-rose-600 uppercase tracking-widest flex items-center gap-2">
-              <Target className="w-4 h-4" /> Focus Areas
+              <Target className="w-4 h-4" /> {t('mastery.focusAreas')}
             </h4>
             <div className="space-y-3">
               {weakTopics.length > 0 ? weakTopics.map((topic, i) => (
@@ -318,11 +320,11 @@ export default function MasteryPage() {
                     </div>
                   </div>
                   <Button variant="ghost" size="sm" className="bg-white hover:bg-rose-600 hover:text-white rounded-xl text-[10px] font-black">
-                     BOOST
+                     {t('common.boost').toUpperCase()}
                   </Button>
                 </Link>
               )) : (
-                <p className="text-slate-400 text-sm italic py-4">No critical areas detected. Keep it up!</p>
+                 <p className="text-slate-400 text-sm italic py-4">{t('mastery.noCriticalAreas')}</p>
               )}
             </div>
          </div>
@@ -330,7 +332,7 @@ export default function MasteryPage() {
          {/* Strengths */}
          <div className="space-y-4">
             <h4 className="text-sm font-black text-emerald-600 uppercase tracking-widest flex items-center gap-2">
-              <Award className="w-4 h-4" /> Wall of Strength
+              <Award className="w-4 h-4" /> {t('mastery.wallOfStrength')}
             </h4>
             <div className="space-y-3">
               {masteredTopics.length > 0 ? masteredTopics.map((topic, i) => (
@@ -341,7 +343,7 @@ export default function MasteryPage() {
                     </div>
                     <div>
                       <p className="text-sm font-black text-slate-900">{topic.name}</p>
-                      <p className="text-[10px] font-bold text-emerald-600 uppercase">Mastery Perfected</p>
+                       <p className="text-[10px] font-bold text-emerald-600 uppercase">{t('mastery.masteryPerfected')}</p>
                     </div>
                   </div>
                   <div className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center">
@@ -349,7 +351,7 @@ export default function MasteryPage() {
                   </div>
                 </div>
               )) : (
-                <p className="text-slate-400 text-sm italic py-4">Master a domain to see it displayed here.</p>
+                 <p className="text-slate-400 text-sm italic py-4">{t('mastery.masterADomain')}</p>
               )}
             </div>
          </div>
@@ -358,9 +360,9 @@ export default function MasteryPage() {
       {/* ── Enhanced Cosmic Voyage ── */}
       <section className="pt-20 pb-20">
         <div className="text-center mb-16">
-          <span className="text-indigo-600 font-black tracking-widest text-[10px] uppercase mb-2 block">Career Projection</span>
-          <h2 className="text-4xl font-black tracking-tight text-slate-900">Cosmic Voyage</h2>
-          <p className="text-slate-500 font-medium mt-2">Evolutionary milestones of your UTBK preparation</p>
+          <span className="text-indigo-600 font-black tracking-widest text-[10px] uppercase mb-2 block">{t('mastery.careerProjection')}</span>
+          <h2 className="text-4xl font-black tracking-tight text-slate-900">{t('mastery.cosmicVoyage')}</h2>
+          <p className="text-slate-500 font-medium mt-2">{t('mastery.milestones')}</p>
         </div>
 
         <div className="relative max-w-4xl mx-auto px-4">
@@ -405,7 +407,7 @@ export default function MasteryPage() {
                     <span className="text-3xl sm:text-4xl">{levelObj.icon}</span>
                     {isCurrent && (
                       <div className="absolute -top-10 bg-indigo-600 text-white px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl whitespace-nowrap">
-                        Current Station
+                        {t('mastery.currentStation')}
                       </div>
                     )}
                   </motion.div>
@@ -415,7 +417,7 @@ export default function MasteryPage() {
                       {levelObj.name}
                     </h4>
                     <p className={`text-[10px] sm:text-xs font-bold leading-relaxed ${isUnlocked ? 'text-indigo-300' : 'text-slate-700'}`}>
-                      {isUnlocked ? levelObj.benefits : `Requires Level ${lvl}`}
+                      {isUnlocked ? levelObj.benefits : `${t('mastery.requiresLevel')} ${lvl}`}
                     </p>
                   </div>
 
@@ -443,8 +445,8 @@ export default function MasteryPage() {
             >
               <button 
                 onClick={() => setSelectedLevel(null)} 
-                className="absolute top-6 right-6 w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors"
-                title="Close"
+                 className="absolute top-6 right-6 w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors"
+                title={t('common.close')}
               >
                 <X className="w-5 h-5" />
               </button>

@@ -37,6 +37,7 @@ import { useRouter } from "next/navigation";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { handleFirestoreError, OperationType } from "@/lib/firestore-utils";
+import { useLanguage } from "@/lib/LanguageContext";
 
 const LEVELS = [
   { id: 1, name: "Foundations", icon: "🌱", prerequisites: "None", benefits: "Unlock basic arithmetic and logic puzzles." },
@@ -68,6 +69,7 @@ const VIDEOS = [
 ];
 
 function VideoSection() {
+  const { t } = useLanguage();
   const sliderRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const startX = useRef(0);
@@ -118,14 +120,15 @@ function VideoSection() {
     <>
       <section className="space-y-4 relative group">
         <div>
-          <p className="text-xs font-bold tracking-widest text-indigo-500 uppercase">Watch & Learn</p>
-          <h3 className="text-xl font-bold text-slate-900 mt-0.5">Recommended for You</h3>
+          <p className="text-xs font-bold tracking-widest text-indigo-500 uppercase">{t('dashboard.watchAndLearn')}</p>
+          <h3 className="text-xl font-bold text-slate-900 mt-0.5">{t('dashboard.recommendedForYou')}</h3>
         </div>
 
         {/* Indicators Overlay */}
         <AnimatePresence>
           {canScrollLeft && (
             <motion.div 
+              key="video-left-indicator"
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -10 }}
@@ -138,6 +141,7 @@ function VideoSection() {
           )}
           {canScrollRight && (
             <motion.div 
+              key="video-right-indicator"
               initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 10 }}
@@ -261,6 +265,7 @@ function VideoSection() {
 }
 
 function QuickActionsSection() {
+  const { t } = useLanguage();
   const sliderRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const startX = useRef(0);
@@ -322,6 +327,7 @@ function QuickActionsSection() {
       <AnimatePresence>
         {canScrollLeft && (
           <motion.div 
+            key="qa-left-indicator"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
@@ -334,6 +340,7 @@ function QuickActionsSection() {
         )}
         {canScrollRight && (
           <motion.div 
+            key="qa-right-indicator"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
@@ -357,11 +364,11 @@ function QuickActionsSection() {
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {[
-          { href: "/practice", icon: BrainCircuit, label: "Practice", sub: "Jump in", color: "indigo" },
-          { href: "/tryout", icon: Target, label: "Try Out", sub: "IRT System", color: "orange" },
-          { href: "/leaderboard", icon: Trophy, label: "Leaderboard", sub: "Global ranking", color: "amber" },
-          { href: "#", icon: MessageSquare, label: "AI Tutor", sub: "Coming Soon", color: "slate" },
-          { href: "/mastery", icon: BarChart3, label: "Mastery", sub: "Track progress", color: "emerald" },
+          { href: "/practice", icon: BrainCircuit, label: t('common.practice'), sub: t('dashboard.jumpIn'), color: "indigo" },
+          { href: "/tryout", icon: Target, label: t('common.tryout'), sub: t('dashboard.irtSystem'), color: "orange" },
+          { href: "/leaderboard", icon: Trophy, label: t('common.leaderboard'), sub: t('dashboard.globalRanking'), color: "amber" },
+          { href: "#", icon: MessageSquare, label: "AI Tutor", sub: t('common.comingSoon'), color: "slate" },
+          { href: "/mastery", icon: BarChart3, label: t('common.mastery'), sub: t('dashboard.trackProgress'), color: "emerald" },
         ].map(({ href, icon: Icon, label, sub, color }) => (
           <a
             key={href}
@@ -398,6 +405,7 @@ const MODULES_LIST = [
 export default function DashboardPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const { t } = useLanguage();
   const [selectedLevel, setSelectedLevel] = useState<any>(null);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [weakTopics, setWeakTopics] = useState<any[]>([]);
@@ -567,20 +575,20 @@ export default function DashboardPage() {
                )}
             </div>
             <div>
-              <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-1">Level {level} Scholar</p>
+              <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-1">{t('profile.scholarLevel')} {level}</p>
               <h1 className="text-3xl md:text-5xl font-black tracking-tight text-slate-900 leading-tight">
-                Hello, {displayName}!
+                {t('dashboard.welcomeBack')}, {displayName}!
               </h1>
             </div>
           </div>
           <div className="flex items-center gap-2 bg-slate-100/50 p-1 rounded-full border border-slate-200/60 backdrop-blur-sm">
               <div className="flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-red-500 rounded-full px-4 py-2 text-white shadow-sm shadow-orange-100">
                  <Flame className="w-4 h-4 fill-white" />
-                 <span className="font-black text-[10px] sm:text-xs whitespace-nowrap">{streak} Days</span>
+                 <span className="font-black text-[10px] sm:text-xs whitespace-nowrap">{streak} {t('common.streak')}</span>
               </div>
               <div className="flex items-center gap-1.5 bg-white rounded-full px-4 py-2 text-slate-700 shadow-sm">
                  <span className="text-sm leading-none">💎</span>
-                 <span className="font-black text-[10px] sm:text-xs whitespace-nowrap">{gems} Gems</span>
+                 <span className="font-black text-[10px] sm:text-xs whitespace-nowrap">{gems} {t('common.gems')}</span>
               </div>
           </div>
         </div>
@@ -659,12 +667,12 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h3 className="text-xl font-bold tracking-tight text-slate-900">
-              Improvement Options
+              {t('dashboard.improvementOptions')}
             </h3>
-            <span className="px-2 py-0.5 bg-indigo-100 text-indigo-600 text-[10px] font-black rounded-full uppercase tracking-tighter">AI Recommended</span>
+            <span className="px-2 py-0.5 bg-indigo-100 text-indigo-600 text-[10px] font-black rounded-full uppercase tracking-tighter">{t('dashboard.aiRecommended')}</span>
           </div>
           <Link href="/mastery" className="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1">
-            Full Report <ChevronRight className="w-3 h-3" />
+            {t('dashboard.fullReport')} <ChevronRight className="w-3 h-3" />
           </Link>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -692,12 +700,12 @@ export default function DashboardPage() {
         <Card className="p-8 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex justify-between items-end mb-8">
             <div>
-              <h3 className="text-xl font-bold text-slate-900">Accuracy Trend</h3>
-              <p className="text-sm text-slate-500 font-medium italic">History of your precision</p>
+              <h3 className="text-xl font-bold text-slate-900">{t('dashboard.accuracyTrend')}</h3>
+              <p className="text-sm text-slate-500 font-medium italic">{t('dashboard.historyOfPrecision')}</p>
             </div>
             <div className="text-right">
               <span className="text-3xl font-black text-indigo-600">{accuracy}%</span>
-              <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mt-1">Average Acc</p>
+              <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mt-1">{t('dashboard.averageAcc')}</p>
             </div>
           </div>
           <div className="relative h-48 flex items-end justify-between gap-1 sm:gap-2 px-1">

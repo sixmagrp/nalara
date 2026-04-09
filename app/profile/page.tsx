@@ -25,6 +25,7 @@ import { evaluateUnlockedBadges } from '@/lib/badges';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-utils';
 import Image from 'next/image';
 import StudentCard from '@/components/StudentCard';
+import { useLanguage } from '@/lib/LanguageContext';
 
 interface UserProfileData {
   thinkMode: boolean;
@@ -66,6 +67,7 @@ const DEFAULT_PROFILE: UserProfileData = {
 export default function ProfilePage() {
   const { user, logout, loading: authLoading } = useAuth();
   const router = useRouter();
+  const { lang, setLang, t } = useLanguage();
   
   const [profileData, setProfileData] = useState<UserProfileData>(DEFAULT_PROFILE);
   const [loading, setLoading] = useState(true);
@@ -323,13 +325,35 @@ export default function ProfilePage() {
         {/* Learning Preferences Section */}
         <Card className="p-6 rounded-[2rem] border-none shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
           <h3 className="text-indigo-700 font-bold flex items-center gap-2 mb-6 text-lg">
-            <Settings className="w-5 h-5" /> Learning Preferences
+            <Settings className="w-5 h-5" /> {t('profile.learningPreferences')}
           </h3>
           <div className="space-y-2">
+            {/* Language Toggle */}
+            <div className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
+              <div className="flex-1">
+                <p className="font-bold text-slate-900 group-hover:text-indigo-900 transition-colors">{t('profile.language')}</p>
+                <p className="text-xs text-slate-500 mt-0.5">{lang === 'id' ? 'Bahasa Indonesia' : 'English'}</p>
+              </div>
+              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                <button 
+                  onClick={() => setLang('id')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${lang === 'id' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                >
+                  ID
+                </button>
+                <button 
+                  onClick={() => setLang('en')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${lang === 'en' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                >
+                  EN
+                </button>
+              </div>
+            </div>
+
             <div className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
               <div onClick={handleToggleThinkMode} className="flex-1">
-                <p className="font-bold text-slate-900 group-hover:text-indigo-900 transition-colors">Think Mode</p>
-                <p className="text-xs text-slate-500 mt-0.5">Prioritizes proof-based logic</p>
+                <p className="font-bold text-slate-900 group-hover:text-indigo-900 transition-colors">{t('profile.thinkMode')}</p>
+                <p className="text-xs text-slate-500 mt-0.5">{t('profile.thinkModeDesc')}</p>
               </div>
               {/* Toggle Switch */}
               <div 
@@ -341,7 +365,7 @@ export default function ProfilePage() {
             </div>
             <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
               <div>
-                <p className="font-bold text-slate-900 group-hover:text-indigo-900 transition-colors">Difficulty Default</p>
+                <p className="font-bold text-slate-900 group-hover:text-indigo-900 transition-colors">{t('profile.difficultyDefault')}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{profileData.difficultyDefault}</p>
               </div>
               <div className="w-8 h-8 rounded-full bg-transparent group-hover:bg-white flex items-center justify-center transition-all duration-300 group-hover:shadow-sm">

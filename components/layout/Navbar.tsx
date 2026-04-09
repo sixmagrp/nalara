@@ -8,11 +8,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export function Navbar() {
   const { user, logout } = useAuth();
   const router = useRouter();
   const [streak, setStreak] = useState(0);
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (!user) return;
@@ -40,16 +42,16 @@ export function Navbar() {
       </Link>
       <nav className="hidden md:flex items-center gap-8 font-medium text-slate-600">
         <Link href="/dashboard" className="hover:text-indigo-600 transition-colors">
-          Dashboard
+          {t('common.dashboard')}
         </Link>
         <Link href="/practice" className="hover:text-indigo-600 transition-colors">
-          Practice
+          {t('common.practice')}
         </Link>
         <Link href="/tryout" className="hover:text-indigo-600 transition-colors">
-          Try Out
+          {t('common.tryout')}
         </Link>
         <Link href="/mastery" className="hover:text-indigo-600 transition-colors">
-          Mastery
+          {t('common.mastery')}
         </Link>
       </nav>
       <div className="flex items-center gap-4">
@@ -66,15 +68,15 @@ export function Navbar() {
             </Link>
             <Button variant="ghost" onClick={logout} className="flex items-center gap-2 text-slate-500 hover:text-red-600">
               <LogOut className="w-4 h-4" />
-              <span className="hidden md:inline-block">Sign Out</span>
+              <span className="hidden md:inline-block">{t('common.logout')}</span>
             </Button>
           </>
         ) : (
           <>
             <Button variant="ghost" className="hidden md:inline-flex" onClick={() => router.push('/auth')}>
-              Log in
+              {t('common.login')}
             </Button>
-            <Button onClick={() => router.push('/auth')}>Get Started</Button>
+            <Button onClick={() => router.push('/auth')}>{t('common.getStarted')}</Button>
           </>
         )}
       </div>
