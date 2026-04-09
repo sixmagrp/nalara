@@ -450,7 +450,14 @@ export default function DashboardPage() {
           <div className="flex items-center gap-5">
             <div className="w-16 h-16 md:w-20 md:h-20 rounded-full border-4 border-white shadow-xl overflow-hidden shrink-0 relative bg-gradient-to-br from-indigo-100 to-purple-100">
                {user.photoURL ? (
-                 <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                 <Image 
+                   src={user.photoURL} 
+                   alt="Profile" 
+                   width={80} 
+                   height={80} 
+                   className="w-full h-full object-cover" 
+                   unoptimized
+                 />
                ) : (
                  <div className="w-full h-full flex items-center justify-center text-indigo-600 font-bold text-3xl">
                    {(displayName || "S").charAt(0).toUpperCase()}

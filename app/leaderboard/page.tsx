@@ -42,7 +42,6 @@ export default function LeaderboardPage() {
   useEffect(() => {
     if (!user) return;
 
-    setLoading(true);
     const usersRef = collection(db, "users");
     
     // Sort by the selected category key
@@ -118,7 +117,10 @@ export default function LeaderboardPage() {
           return (
             <button
               key={cat.id}
-              onClick={() => setSelectedCategory(cat)}
+              onClick={() => {
+                setLoading(true);
+                setSelectedCategory(cat);
+              }}
               className={`whitespace-nowrap px-6 py-2.5 rounded-full text-xs font-black tracking-wide transition-all ${
                 isActive 
                   ? "bg-indigo-600 text-white shadow-lg shadow-indigo-200 transform scale-105 z-10" 

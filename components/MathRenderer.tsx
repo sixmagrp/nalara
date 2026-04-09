@@ -2,6 +2,7 @@
 
 import 'katex/dist/katex.min.css';
 import katex from 'katex';
+import Image from 'next/image';
 
 interface MathRendererProps {
   text: string;
@@ -40,11 +41,14 @@ export default function MathRenderer({ text, block = false }: MathRendererProps)
           if (part.startsWith('[IMG:') && part.endsWith(']')) {
             const url = part.slice(5, -1);
             return (
-              <img 
+              <Image 
                 key={i} 
                 src={url} 
                 alt="Content Visual" 
-                className="max-w-full rounded-xl shadow-sm border border-slate-100 my-2 self-start" 
+                width={800}
+                height={600}
+                unoptimized
+                className="max-w-full h-auto rounded-xl shadow-sm border border-slate-100 my-2 self-start" 
               />
             );
           }
