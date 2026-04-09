@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
-import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut, Loader2, Trophy, Flame } from "lucide-react";
+import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut, Loader2, Trophy, Flame, BookOpenCheck, FileText } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Papa from "papaparse";
@@ -459,6 +459,35 @@ function PracticeContent() {
     setDifficultyChangeMsg("Level Up Successful! 🚀");
   };
 
+  const parseQuestionContent = (text: string) => {
+    const teksPattern = /(?:TEKS|Teks):\s*/i;
+    const qPattern = /(?:PERTANYAAN|Pertanyaan):\s*/i;
+
+    if (teksPattern.test(text)) {
+      let parts = text.split(qPattern);
+      if (parts.length > 1) {
+        return {
+          passage: parts[0].replace(teksPattern, '').trim(),
+          question: parts[1].trim()
+        };
+      }
+      
+      const questionMatch = text.match(/([\s\S]*?[.!?])\s*([^.!?]+\?)$/);
+      if (questionMatch) {
+        return {
+          passage: questionMatch[1].replace(teksPattern, '').trim(),
+          question: questionMatch[2].trim()
+        };
+      }
+
+      return {
+        passage: text.replace(teksPattern, '').trim(),
+        question: ""
+      };
+    }
+    return { passage: null, question: text };
+  };
+
   if (authLoading || !user) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
@@ -588,9 +617,32 @@ function PracticeContent() {
                 </span>
               </div>
 
-              <h3 className="text-2xl font-bold mb-10 text-slate-900 leading-snug">
-                <MathRenderer text={currentQuestion.question} />
-              </h3>
+              {(() => {
+                const { passage, question: coreQuestion } = parseQuestionContent(currentQuestion.question);
+                return (
+                  <>
+                    {passage && (
+                      <div className="mb-8 bg-slate-50/80 border border-slate-100 rounded-[2rem] p-6 md:p-8 relative overflow-hidden group">
+                        <div className="flex items-center gap-2 mb-4">
+                          <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
+                            <BookOpenCheck className="w-4 h-4 text-indigo-600" />
+                          </div>
+                          <span className="text-[10px] font-black tracking-widest text-indigo-600 uppercase">Reading Material</span>
+                        </div>
+                        <div className="text-slate-700 leading-relaxed text-lg font-medium">
+                          <MathRenderer text={passage} />
+                        </div>
+                        <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                          <FileText className="w-24 h-24 text-indigo-900" />
+                        </div>
+                      </div>
+                    )}
+                    <h3 className={`${passage ? 'text-xl' : 'text-2xl'} font-bold mb-10 text-slate-900 leading-snug flex gap-3`}>
+                      <MathRenderer text={coreQuestion || currentQuestion.question} />
+                    </h3>
+                  </>
+                );
+              })()}
 
               <div className="space-y-3">
                 {[
