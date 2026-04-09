@@ -94,6 +94,32 @@ export const translations = {
       "06": "Lit. Bahasa Inggris",
       "07": "Penalaran Matematika",
       "08": "Matematika SMA"
+    },
+    auth: {
+      welcomeBack: "Selamat Datang Kembali",
+      signInToContinue: "Masuk untuk melanjutkan perjalananmu",
+      emailAddress: "Alamat Email",
+      password: "Kata Sandi",
+      forgotPassword: "Lupa Kata Sandi?",
+      signIn: "Masuk",
+      continueWith: "Atau lanjutkan dengan",
+      noAccount: "Belum punya akun?",
+      registerNow: "Daftar Sekarang",
+      createAccount: "Buat Akun",
+      fullName: "Nama Lengkap",
+      createPassword: "Buat Kata Sandi (min 6 karakter)",
+      startJourney: "Mulai Perjalananmu",
+      resetPassword: "Reset Kata Sandi",
+      enterEmailReset: "Masukkan email Anda dan kami akan mengirimkan tautan untuk kembali ke akun Anda.",
+      sendResetLink: "Kirim Tautan Reset",
+      resetLinkSent: "Tautan reset telah dikirim ke email Anda!",
+      phoneLogin: "Login No. HP",
+      phoneIntro: "Kami akan mengirimkan 6-digit kode ke nomor HP Anda untuk verifikasi.",
+      sendOtp: "Kirim OTP",
+      verifyOtp: "Verifikasi OTP",
+      enterOtpSent: "Masukkan kode yang dikirim ke",
+      verifyAndContinue: "Verifikasi & Lanjutkan",
+      termsAndPrivacy: "Dengan mendaftar, Anda menyetujui Ketentuan Layanan dan Kebijakan Privasi NALARA."
     }
   },
   en: {
@@ -187,6 +213,32 @@ export const translations = {
       "06": "English Literacy",
       "07": "Math Reasoning",
       "08": "High School Math"
+    },
+    auth: {
+      welcomeBack: "Welcome Back",
+      signInToContinue: "Sign in to continue your journey",
+      emailAddress: "Email Address",
+      password: "Password",
+      forgotPassword: "Forgot Password?",
+      signIn: "Sign In",
+      continueWith: "Or continue with",
+      noAccount: "Don't have an account?",
+      registerNow: "Register Now",
+      createAccount: "Create Account",
+      fullName: "Full Name",
+      createPassword: "Create Password (min 6 chars)",
+      startJourney: "Start Your Journey",
+      resetPassword: "Reset Password",
+      enterEmailReset: "Enter your email and we'll send you a link to get back into your account.",
+      sendResetLink: "Send Reset Link",
+      resetLinkSent: "Reset link sent to your email!",
+      phoneLogin: "Phone Login",
+      phoneIntro: "We'll send a 6-digit code to your phone number for verification.",
+      sendOtp: "Send OTP",
+      verifyOtp: "Verify OTP",
+      enterOtpSent: "Enter the code sent to",
+      verifyAndContinue: "Verify & Continue",
+      termsAndPrivacy: "By continuing, you agree to NALARA's Terms of Service and Privacy Policy."
     }
   }
 };

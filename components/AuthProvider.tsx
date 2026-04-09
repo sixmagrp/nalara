@@ -6,7 +6,14 @@ import {
   onAuthStateChanged, 
   signInWithPopup, 
   GoogleAuthProvider, 
-  signOut
+  signOut,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signInWithPhoneNumber,
+  RecaptchaVerifier,
+  updateProfile,
+  ConfirmationResult
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
@@ -16,6 +23,10 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   signInWithGoogle: () => Promise<void>;
+  signInWithEmail: (email: string, password: string) => Promise<void>;
+  signUpWithEmail: (email: string, password: string, name: string) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
+  setupPhoneAuth: (phoneNumber: string, containerId: string) => Promise<ConfirmationResult>;
   logout: () => Promise<void>;
 }
 
@@ -23,6 +34,10 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
   signInWithGoogle: async () => {},
+  signInWithEmail: async () => {},
+  signUpWithEmail: async () => {},
+  resetPassword: async () => {},
+  setupPhoneAuth: async () => ({} as ConfirmationResult),
   logout: async () => {},
 });
 
@@ -76,12 +91,88 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => unsubscribe();
   }, []);
 
+  const createUserProfile = async (currentUser: User, name?: string) => {
+    try {
+      const userRef = doc(db, 'users', currentUser.uid);
+      const userSnap = await getDoc(userRef);
+      
+      if (!userSnap.exists()) {
+        await setDoc(userRef, {
+          uid: currentUser.uid,
+          email: currentUser.email,
+          displayName: name || currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
+          photoURL: currentUser.photoURL,
+          createdAt: serverTimestamp(),
+          mastery: 0,
+          learningPathProgress: 0,
+          streakCount: 0,
+          lastActivityDate: serverTimestamp(),
+          dailyQuestionsDone: 0,
+          totalQuestionsDone: 0,
+          accuracy: 0,
+          domainProficiency: {}
+        });
+      } else if (currentUser.photoURL || name) {
+        // Update profile details if they changed or are provided
+        const updates: any = {};
+        if (currentUser.photoURL) updates.photoURL = currentUser.photoURL;
+        if (name) updates.displayName = name;
+        
+        await setDoc(userRef, updates, { merge: true });
+      }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `users/${currentUser.uid}`);
+    }
+  };
+
   const signInWithGoogle = async () => {
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      await createUserProfile(result.user);
     } catch (error) {
       console.error("Error signing in with Google", error);
+      throw error;
+    }
+  };
+
+  const signInWithEmail = async (email: string, password: string) => {
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      console.error("Error signing in with Email", error);
+      throw error;
+    }
+  };
+
+  const signUpWithEmail = async (email: string, password: string, name: string) => {
+    try {
+      const result = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(result.user, { displayName: name });
+      await createUserProfile(result.user, name);
+    } catch (error) {
+      console.error("Error signing up with Email", error);
+      throw error;
+    }
+  };
+
+  const resetPassword = async (email: string) => {
+    try {
+      await sendPasswordResetEmail(auth, email);
+    } catch (error) {
+      console.error("Error resetting password", error);
+      throw error;
+    }
+  };
+
+  const setupPhoneAuth = async (phoneNumber: string, containerId: string) => {
+    try {
+      const recaptchaVerifier = new RecaptchaVerifier(auth, containerId, {
+        size: 'invisible'
+      });
+      return await signInWithPhoneNumber(auth, phoneNumber, recaptchaVerifier);
+    } catch (error) {
+      console.error("Error setup phone auth", error);
       throw error;
     }
   };
@@ -95,7 +186,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signInWithGoogle, logout }}>
+    <AuthContext.Provider value={{ 
+      user, 
+      loading, 
+      signInWithGoogle, 
+      signInWithEmail, 
+      signUpWithEmail, 
+      resetPassword,
+      setupPhoneAuth,
+      logout 
+    }}>
       {children}
     </AuthContext.Provider>
   );
