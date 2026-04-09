@@ -12,6 +12,7 @@ import {
   BrainCircuit,
   MessageSquare,
   ChevronRight,
+  ChevronLeft,
   X,
   GraduationCap,
   Trophy,
@@ -70,15 +71,32 @@ function VideoSection() {
   const sliderRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const startX = useRef(0);
-  const scrollLeft = useRef(0);
+  const scrollLeftValue = useRef(0); // Renamed to avoid confusion with internal scroll state
   const didDrag = useRef(false);
   const [activeVideo, setActiveVideo] = useState<typeof VIDEOS[0] | null>(null);
+
+  // Scroll Indicators State
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  const checkScroll = () => {
+    if (!sliderRef.current) return;
+    const { scrollLeft, scrollWidth, clientWidth } = sliderRef.current;
+    setCanScrollLeft(scrollLeft > 10);
+    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 10);
+  };
+
+  useEffect(() => {
+    checkScroll();
+    window.addEventListener('resize', checkScroll);
+    return () => window.removeEventListener('resize', checkScroll);
+  }, []);
 
   const onMouseDown = (e: React.MouseEvent) => {
     isDragging.current = true;
     didDrag.current = false;
     startX.current = e.pageX - (sliderRef.current?.offsetLeft || 0);
-    scrollLeft.current = sliderRef.current?.scrollLeft || 0;
+    scrollLeftValue.current = sliderRef.current?.scrollLeft || 0;
   };
 
   const onMouseMove = (e: React.MouseEvent) => {
@@ -86,7 +104,8 @@ function VideoSection() {
     const x = e.pageX - sliderRef.current.offsetLeft;
     const walk = x - startX.current;
     if (Math.abs(walk) > 5) didDrag.current = true;
-    sliderRef.current.scrollLeft = scrollLeft.current - walk;
+    sliderRef.current.scrollLeft = scrollLeftValue.current - walk;
+    checkScroll();
   };
 
   const onMouseUp = () => { isDragging.current = false; };
@@ -97,11 +116,39 @@ function VideoSection() {
 
   return (
     <>
-      <section className="space-y-4">
+      <section className="space-y-4 relative group">
         <div>
           <p className="text-xs font-bold tracking-widest text-indigo-500 uppercase">Watch & Learn</p>
           <h3 className="text-xl font-bold text-slate-900 mt-0.5">Recommended for You</h3>
         </div>
+
+        {/* Indicators Overlay */}
+        <AnimatePresence>
+          {canScrollLeft && (
+            <motion.div 
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              className="absolute left-0 bottom-[100px] z-20 pointer-events-none"
+            >
+              <div className="bg-white/40 backdrop-blur-md p-3 rounded-r-2xl border-y border-r border-white/20 shadow-xl shadow-indigo-100/20">
+                <ChevronLeft className="w-6 h-6 text-indigo-400 opacity-60 flex-shrink-0" />
+              </div>
+            </motion.div>
+          )}
+          {canScrollRight && (
+            <motion.div 
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 10 }}
+              className="absolute right-0 bottom-[100px] z-20 pointer-events-none"
+            >
+              <div className="bg-white/40 backdrop-blur-md p-3 rounded-l-2xl border-y border-l border-white/20 shadow-xl shadow-indigo-100/20">
+                <ChevronRight className="w-6 h-6 text-indigo-400 opacity-60 flex-shrink-0" />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Draggable horizontal scroll — no scrollbar */}
         <div
@@ -110,6 +157,7 @@ function VideoSection() {
           onMouseMove={onMouseMove}
           onMouseUp={onMouseUp}
           onMouseLeave={onMouseUp}
+          onScroll={checkScroll}
           className="flex gap-5 overflow-x-auto cursor-grab active:cursor-grabbing select-none"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
@@ -216,15 +264,37 @@ function QuickActionsSection() {
   const sliderRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const startX = useRef(0);
-  const scrollLeft = useRef(0);
+  const scrollLeftValue = useRef(0);
   const didDrag = useRef(false);
   const router = useRouter();
+
+  // Scroll Indicators State
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const checkScroll = () => {
+    if (!sliderRef.current) return;
+    const { scrollLeft, scrollWidth, clientWidth } = sliderRef.current;
+    setCanScrollLeft(scrollLeft > 10);
+    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 10);
+  };
+
+  useEffect(() => {
+    checkScroll();
+    // Re-check after a brief delay to ensure content is measured
+    const timer = setTimeout(checkScroll, 100);
+    window.addEventListener('resize', checkScroll);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', checkScroll);
+    };
+  }, []);
 
   const onMouseDown = (e: React.MouseEvent) => {
     isDragging.current = true;
     didDrag.current = false;
     startX.current = e.pageX - (sliderRef.current?.offsetLeft || 0);
-    scrollLeft.current = sliderRef.current?.scrollLeft || 0;
+    scrollLeftValue.current = sliderRef.current?.scrollLeft || 0;
   };
 
   const onMouseMove = (e: React.MouseEvent) => {
@@ -232,7 +302,8 @@ function QuickActionsSection() {
     const x = e.pageX - sliderRef.current.offsetLeft;
     const walk = x - startX.current;
     if (Math.abs(walk) > 5) didDrag.current = true;
-    sliderRef.current.scrollLeft = scrollLeft.current - walk;
+    sliderRef.current.scrollLeft = scrollLeftValue.current - walk;
+    checkScroll();
   };
 
   const onMouseUp = () => { isDragging.current = false; };
@@ -246,38 +317,69 @@ function QuickActionsSection() {
   };
 
   return (
-    <div 
-      ref={sliderRef}
-      onMouseDown={onMouseDown}
-      onMouseMove={onMouseMove}
-      onMouseUp={onMouseUp}
-      onMouseLeave={onMouseUp}
-      className="md:col-span-3 flex gap-3 overflow-x-auto cursor-grab active:cursor-grabbing select-none pb-2"
-      style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-    >
-      {[
-        { href: "/practice", icon: BrainCircuit, label: "Practice", sub: "Jump in", color: "indigo" },
-        { href: "/tryout", icon: Target, label: "Try Out", sub: "IRT System", color: "orange" },
-        { href: "/leaderboard", icon: Trophy, label: "Leaderboard", sub: "Global ranking", color: "amber" },
-        { href: "/assistant", icon: MessageSquare, label: "AI Tutor", sub: "Get help", color: "violet" },
-        { href: "/mastery", icon: BarChart3, label: "Mastery", sub: "Track progress", color: "emerald" },
-      ].map(({ href, icon: Icon, label, sub, color }) => (
-        <a
-          key={href}
-          href={href}
-          onClick={(e) => handleCardClick(e, href)}
-          className="min-w-[140px] flex-1 flex flex-col gap-3 p-4 bg-white rounded-2xl border border-slate-100 hover:border-indigo-200 hover:shadow-md transition-all group"
-        >
-          <div className={`w-10 h-10 bg-${color}-50 rounded-xl flex items-center justify-center group-hover:bg-${color}-600 transition-colors`}>
-            <Icon className={`w-5 h-5 text-${color}-600 group-hover:text-white transition-colors`} />
-          </div>
-          <div>
-            <p className="font-bold text-slate-900 text-sm">{label}</p>
-            <p className="text-slate-400 text-xs mt-0.5">{sub}</p>
-          </div>
-          <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 transition-colors mt-auto self-end" />
-        </a>
-      ))}
+    <div className="md:col-span-3 relative group">
+      {/* Indicators Overlay */}
+      <AnimatePresence>
+        {canScrollLeft && (
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-20 pointer-events-none"
+          >
+            <div className="bg-white/40 backdrop-blur-md p-2 rounded-r-xl border-y border-r border-white/20 shadow-lg shadow-indigo-100/10">
+              <ChevronLeft className="w-5 h-5 text-indigo-400 opacity-50" />
+            </div>
+          </motion.div>
+        )}
+        {canScrollRight && (
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 pointer-events-none"
+          >
+            <div className="bg-white/40 backdrop-blur-md p-2 rounded-l-xl border-y border-l border-white/20 shadow-lg shadow-indigo-100/10">
+              <ChevronRight className="w-5 h-5 text-indigo-400 opacity-50" />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div 
+        ref={sliderRef}
+        onMouseDown={onMouseDown}
+        onMouseMove={onMouseMove}
+        onMouseUp={onMouseUp}
+        onMouseLeave={onMouseUp}
+        onScroll={checkScroll}
+        className="flex gap-3 overflow-x-auto cursor-grab active:cursor-grabbing select-none pb-2"
+        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+      >
+        {[
+          { href: "/practice", icon: BrainCircuit, label: "Practice", sub: "Jump in", color: "indigo" },
+          { href: "/tryout", icon: Target, label: "Try Out", sub: "IRT System", color: "orange" },
+          { href: "/leaderboard", icon: Trophy, label: "Leaderboard", sub: "Global ranking", color: "amber" },
+          { href: "#", icon: MessageSquare, label: "AI Tutor", sub: "Coming Soon", color: "slate" },
+          { href: "/mastery", icon: BarChart3, label: "Mastery", sub: "Track progress", color: "emerald" },
+        ].map(({ href, icon: Icon, label, sub, color }) => (
+          <a
+            key={href}
+            href={href}
+            onClick={(e) => handleCardClick(e, href)}
+            className="min-w-[140px] flex-1 flex flex-col gap-3 p-4 bg-white rounded-2xl border border-slate-100 hover:border-indigo-200 hover:shadow-md transition-all group"
+          >
+            <div className={`w-10 h-10 bg-${color}-50 rounded-xl flex items-center justify-center group-hover:bg-${color}-600 transition-colors`}>
+              <Icon className={`w-5 h-5 text-${color}-600 group-hover:text-white transition-colors`} />
+            </div>
+            <div>
+              <p className="font-bold text-slate-900 text-sm">{label}</p>
+              <p className="text-slate-400 text-xs mt-0.5">{sub}</p>
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 transition-colors mt-auto self-end" />
+          </a>
+        ))}
+      </div>
     </div>
   );
 }
@@ -471,15 +573,15 @@ export default function DashboardPage() {
               </h1>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-             <div className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 rounded-full px-5 py-2.5 shadow-lg shadow-orange-200 text-white transform hover:scale-105 transition-transform cursor-default">
-                <Flame className="w-5 h-5 fill-white" />
-                <span className="font-black text-sm">{streak} Day Streak</span>
-             </div>
-             <div className="flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full px-5 py-2.5 shadow-lg shadow-blue-200 text-white transform hover:scale-105 transition-transform cursor-default">
-                <span className="text-lg leading-none shadow-sm drop-shadow-md">💎</span>
-                <span className="font-black text-sm">{gems} Gems</span>
-             </div>
+          <div className="flex items-center gap-2 bg-slate-100/50 p-1 rounded-full border border-slate-200/60 backdrop-blur-sm">
+              <div className="flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-red-500 rounded-full px-4 py-2 text-white shadow-sm shadow-orange-100">
+                 <Flame className="w-4 h-4 fill-white" />
+                 <span className="font-black text-[10px] sm:text-xs whitespace-nowrap">{streak} Days</span>
+              </div>
+              <div className="flex items-center gap-1.5 bg-white rounded-full px-4 py-2 text-slate-700 shadow-sm">
+                 <span className="text-sm leading-none">💎</span>
+                 <span className="font-black text-[10px] sm:text-xs whitespace-nowrap">{gems} Gems</span>
+              </div>
           </div>
         </div>
         <QuickActionsSection />
@@ -570,14 +672,14 @@ export default function DashboardPage() {
             <Link 
               href={opt.href} 
               key={i} 
-              className={`p-6 rounded-2xl border flex items-start gap-5 hover:shadow-lg transition-all active:scale-[0.98] ${opt.color}`}
+              className={`p-4 sm:p-6 rounded-2xl border flex items-start gap-4 sm:gap-5 hover:shadow-lg transition-all active:scale-[0.98] ${opt.color}`}
             >
               <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center shadow-sm shrink-0">
                 <opt.icon className="w-6 h-6" />
               </div>
-              <div>
-                <h4 className="font-bold text-lg mb-0.5">{opt.title}</h4>
-                <p className="text-sm opacity-80 leading-relaxed font-medium">{opt.desc}</p>
+              <div className="min-w-0">
+                <h4 className="font-bold text-base sm:text-lg mb-0.5 truncate">{opt.title}</h4>
+                <p className="text-xs sm:text-sm opacity-80 leading-relaxed font-medium line-clamp-2 sm:line-clamp-none">{opt.desc}</p>
               </div>
             </Link>
           ))}

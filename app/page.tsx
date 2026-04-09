@@ -125,7 +125,8 @@ export default function LandingPage() {
                 {
                   icon: MessageSquare,
                   title: "AI Sanctuary",
-                  desc: "A dedicated AI tutor available 24/7 to break down complex concepts into simple, intuitive steps."
+                  desc: "A dedicated AI tutor available 24/7 to break down complex concepts into simple, intuitive steps.",
+                  badge: "Coming Soon"
                 }
               ].map((feature, i) => (
                 <motion.div
@@ -134,8 +135,13 @@ export default function LandingPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.2 }}
-                  className="group"
+                  className="group relative"
                 >
+                  {feature.badge && (
+                    <span className="absolute -top-3 left-0 px-3 py-1 bg-indigo-100 text-indigo-600 text-[10px] font-black rounded-full uppercase tracking-tighter">
+                      {feature.badge}
+                    </span>
+                  )}
                   <div className="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-indigo-600 transition-colors duration-300">
                     <feature.icon className="w-7 h-7 text-indigo-600 group-hover:text-white transition-colors" />
                   </div>

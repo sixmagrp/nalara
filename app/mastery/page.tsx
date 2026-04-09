@@ -82,6 +82,7 @@ export default function MasteryPage() {
   const router = useRouter();
   const [selectedLevel, setSelectedLevel] = useState<any>(null);
   const [userProfile, setUserProfile] = useState<any>(null);
+  const [timeRange, setTimeRange] = useState<'7D' | '14D'>('14D');
 
   useEffect(() => {
     if (!authLoading && !user) router.push("/auth");
@@ -121,11 +122,12 @@ export default function MasteryPage() {
   const weakTopics = [...sortedTopics].filter(t => t.val < 100).sort((a,b) => a.val - b.val).slice(0, 3);
   const masteredTopics = sortedTopics.filter(t => t.val === 100);
 
-  // Extended History (14 days)
-  const historyData = [...Array(14)].map((_, i) => {
+  // Extended History (dynamic range)
+  const rangeDays = timeRange === '7D' ? 7 : 14;
+  const historyData = [...Array(rangeDays)].map((_, i) => {
     const d = new Date();
     const wib = new Date(d.getTime() + (7 * 60 * 60 * 1000));
-    wib.setUTCDate(wib.getUTCDate() - (13 - i));
+    wib.setUTCDate(wib.getUTCDate() - (rangeDays - 1 - i));
     const key = wib.toISOString().split('T')[0];
     const stats = (userProfile?.dailyStats || {})[key] || { correct: 0, total: 0 };
     const acc = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
@@ -204,11 +206,15 @@ export default function MasteryPage() {
             <h3 className="text-xl font-black text-slate-900 flex items-center gap-2">
               Accuracy Trajectory <Sparkles className="w-4 h-4 text-amber-400" />
             </h3>
-            <p className="text-sm font-medium text-slate-500 mt-1">Consistency analysis over the last 14 sessions</p>
+            <p className="text-sm font-medium text-slate-500 mt-1">Consistency analysis over the last {timeRange === '7D' ? '7' : '14'} sessions</p>
           </div>
           <div className="flex items-center gap-4 bg-slate-50 p-1.5 rounded-xl border border-slate-100">
             {['7D', '14D'].map(t => (
-              <button key={t} className={`px-4 py-1.5 rounded-lg text-xs font-black transition-all ${t === '14D' ? 'bg-white shadow-sm text-indigo-600' : 'text-slate-400 hover:text-slate-600'}`}>
+              <button 
+                key={t} 
+                onClick={() => setTimeRange(t as '7D' | '14D')}
+                className={`px-4 py-1.5 rounded-lg text-xs font-black transition-all ${t === timeRange ? 'bg-white shadow-sm text-indigo-600' : 'text-slate-400 hover:text-slate-600'}`}
+              >
                 {t}
               </button>
             ))}

@@ -111,13 +111,36 @@ export default function AssistantPage() {
         )}
       </AnimatePresence>
 
+      {/* Coming Soon Overlay */}
+      <div className="absolute inset-0 z-[100] bg-white/40 backdrop-blur-[2px] flex items-center justify-center pointer-events-auto">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="bg-white/90 p-8 rounded-[2.5rem] shadow-2xl border border-indigo-100 flex flex-col items-center text-center gap-4 max-w-sm mx-4"
+        >
+          <div className="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center mb-2">
+            <BrainCircuit className="w-8 h-8 text-indigo-600" />
+          </div>
+          <h3 className="text-2xl font-black text-slate-900">Coming Soon</h3>
+          <p className="text-slate-500 font-medium text-sm leading-relaxed">
+            The Oracle is currently being calibrated for UTBK SNBT logic. Stay tuned for a smarter, more powerful AI Tutor experience.
+          </p>
+          <button 
+            onClick={() => router.push('/dashboard')}
+            className="mt-2 w-full py-3 bg-indigo-600 text-white font-black rounded-xl text-xs tracking-widest uppercase hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-100"
+          >
+            Back to Dashboard
+          </button>
+        </motion.div>
+      </div>
+
       <section className="mb-6 shrink-0 flex items-start justify-between">
         <div>
           <h2 className="text-3xl flex items-center gap-2 font-extrabold tracking-tight text-slate-900 mb-2">
-            AI Tutor <span className="text-[10px] font-black tracking-widest uppercase bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md align-middle mb-1">Premium</span>
+            AI Tutor <span className="text-[10px] font-black tracking-widest uppercase bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md align-middle mb-1">Coming Soon</span>
           </h2>
           <p className="text-slate-500 text-sm leading-relaxed max-w-md">
-            Master calculus and algebra through guided discovery. Each query costs 10 Gems.
+            Master calculus and algebra through guided discovery. Our next-gen AI mentor is almost ready.
           </p>
         </div>
         <div className="flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-2xl px-4 py-2 shrink-0">
