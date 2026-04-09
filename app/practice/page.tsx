@@ -39,6 +39,7 @@ interface Question {
   optB: string;
   optC: string;
   optD: string;
+  optE: string;
   correct: string;
   exp1: string;
   exp2: string;
@@ -597,6 +598,7 @@ function PracticeContent() {
                   { id: "B", text: currentQuestion.optB },
                   { id: "C", text: currentQuestion.optC },
                   { id: "D", text: currentQuestion.optD },
+                  { id: "E", text: currentQuestion.optE },
                 ].map((option) => {
                   const isSelected = selectedAnswer === option.id;
                   const isCorrect = option.id === currentQuestion.correct;
