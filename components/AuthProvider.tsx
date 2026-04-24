@@ -75,11 +75,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               inventory: { streakFreezes: 0, unlockedThemes: ["default"] }
             });
           } else {
-            // Update photo if it changed
-            await setDoc(userRef, {
-              photoURL: currentUser.photoURL,
-              displayName: currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
-            }, { merge: true });
+            // Update photo / displayName if changed — use merge to avoid overwriting other fields
+            // Wrapped separately so failure here doesn't break auth flow
+            try {
+              await setDoc(userRef, {
+                photoURL: currentUser.photoURL,
+                displayName: currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
+              }, { merge: true });
+            } catch (updateError) {
+              // Non-critical — profile sync failed but user is still authenticated
+              console.warn('Profile sync update skipped:', updateError);
+            }
           }
         } catch (error) {
           handleFirestoreError(error, OperationType.WRITE, `users/${currentUser.uid}`);
@@ -131,10 +137,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
-      await createUserProfile(result.user);
-    } catch (error) {
-      console.error("Error signing in with Google", error);
-      throw error;
+      // Profile create/update is handled by onAuthStateChanged
+      // We call createUserProfile here only for new users as a fallback
+      try {
+        await createUserProfile(result.user);
+      } catch (profileError) {
+        // Non-critical: profile sync failed but Google auth succeeded
+        console.warn('Profile sync after Google sign-in failed:', profileError);
+      }
+    } catch (error: any) {
+      // Only re-throw actual auth errors (not Firestore errors)
+      if (error?.code?.startsWith('auth/')) {
+        console.error("Error signing in with Google", error);
+        throw error;
+      }
+      console.warn('Non-auth error during Google sign-in flow:', error);
     }
   };
 

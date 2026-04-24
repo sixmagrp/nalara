@@ -65,7 +65,7 @@ service cloud.firestore {
     }
     function isValidUserProfile() {
       return hasRequiredFields(['uid', 'email', 'createdAt']) &&
-             hasOnlyAllowedFields(['uid', 'email', 'displayName', 'createdAt', 'thinkMode', 'difficultyDefault', 'interests', 'pushNotifications', 'emailDigest', 'showcasedRewards', 'badges', 'scholarLevel', 'mastery', 'learningPathProgress', 'streakCount', 'lastActivityDate', 'dailyQuestionsDone', 'totalQuestionsDone', 'totalCorrect', 'accuracy', 'domainProficiency', 'role', 'completedLessons']) &&
+             hasOnlyAllowedFields(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'thinkMode', 'difficultyDefault', 'interests', 'pushNotifications', 'emailDigest', 'showcasedRewards', 'badges', 'scholarLevel', 'mastery', 'learningPathProgress', 'streakCount', 'lastActivityDate', 'dailyQuestionsDone', 'totalQuestionsDone', 'totalCorrect', 'accuracy', 'domainProficiency', 'role', 'completedLessons', 'inventory', 'gems', 'totalPoints', 'currentLevel', 'dailyStats', 'tryoutScores', 'earnedSecretBadges', 'lastStreakDate']) &&
              request.resource.data.uid is string &&
              request.resource.data.uid.size() > 0 &&
              request.resource.data.email is string &&
@@ -90,7 +90,13 @@ service cloud.firestore {
              (!('totalQuestionsDone' in request.resource.data) || request.resource.data.totalQuestionsDone is number) &&
              (!('totalCorrect' in request.resource.data) || request.resource.data.totalCorrect is number) &&
              (!('accuracy' in request.resource.data) || request.resource.data.accuracy is number) &&
-             (!('domainProficiency' in request.resource.data) || request.resource.data.domainProficiency is map);
+             (!('domainProficiency' in request.resource.data) || request.resource.data.domainProficiency is map) &&
+             (!('inventory' in request.resource.data) || request.resource.data.inventory is map) &&
+             (!('gems' in request.resource.data) || request.resource.data.gems is number) &&
+             (!('totalPoints' in request.resource.data) || request.resource.data.totalPoints is number) &&
+             (!('currentLevel' in request.resource.data) || request.resource.data.currentLevel is number) &&
+             (!('dailyStats' in request.resource.data) || request.resource.data.dailyStats is map) &&
+             (!('earnedSecretBadges' in request.resource.data) || request.resource.data.earnedSecretBadges is list);
     }
 
     function isValidUserProgress() {
