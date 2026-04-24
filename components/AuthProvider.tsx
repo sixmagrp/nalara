@@ -138,8 +138,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     try {
-      // Use redirect to prevent popup blockers (auth/popup-blocked)
-      await signInWithRedirect(auth, provider);
+      // Use popup. Redirect fails on Safari/iOS due to Intelligent Tracking Prevention (cross-site cookies)
+      await signInWithPopup(auth, provider);
     } catch (error: any) {
       // Only re-throw actual auth errors (not Firestore errors)
       if (error?.code?.startsWith('auth/')) {

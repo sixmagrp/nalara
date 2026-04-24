@@ -59,16 +59,17 @@ export default function AuthPage() {
     }
   }, [user, router]);
 
-  const handleGoogleSignIn = async () => {
-    try {
-      setError("");
-      setLoading(true);
-      await signInWithGoogle();
-      router.push("/practice");
-    } catch (err: any) {
-      setError(err?.message ? `Google Sign-In failed: ${err.message}` : "Failed to sign in with Google.");
-      setLoading(false);
-    }
+  const handleGoogleSignIn = () => {
+    // Popup blocking fix: call signInWithGoogle synchronously in the event handler
+    // before React processes state transitions and invalidates the user gesture.
+    signInWithGoogle()
+      .then(() => {
+        router.push("/practice");
+      })
+      .catch((err: any) => {
+        setError(err?.message ? `Google Sign-In failed: ${err.message}` : "Failed to sign in with Google.");
+        setLoading(false);
+      });
   };
 
   const handleEmailLogin = async (e: React.FormEvent) => {
