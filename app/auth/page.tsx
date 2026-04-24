@@ -156,7 +156,7 @@ export default function AuthPage() {
         </p>
       </div>
 
-      <Card className="w-full max-w-md p-8 shadow-2xl shadow-indigo-100/50 border-slate-100 overflow-hidden">
+      <Card className="w-full max-w-md p-6 sm:p-8 shadow-2xl shadow-indigo-100/50 border-slate-100 overflow-hidden">
         <AnimatePresence mode="wait">
           {mode === "login" && (
             <motion.div 

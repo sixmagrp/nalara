@@ -169,7 +169,7 @@ export default function EditProfilePage() {
           <p className="text-[#464554] font-medium mt-1">Scholar ID: #{user.uid.substring(0, 5).toUpperCase()}</p>
         </div>
 
-        <section className="bg-white rounded-[2.5rem] p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
+        <section className="bg-white rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
           <h2 className="text-xl font-bold text-[#131b2e] mb-6">Identity & Reach</h2>
           <div className="space-y-5">
             <div>
@@ -203,7 +203,7 @@ export default function EditProfilePage() {
           </div>
         </section>
 
-        <section className="bg-white rounded-[2.5rem] p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
+        <section className="bg-white rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
           <h2 className="text-xl font-bold text-[#131b2e] mb-6">Security</h2>
           <div className="space-y-5">
             <div>
@@ -254,7 +254,7 @@ export default function EditProfilePage() {
           </div>
         </section>
 
-        <section className="bg-white rounded-[2.5rem] p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
+        <section className="bg-white rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
           <h2 className="text-xl font-bold text-[#131b2e] mb-6">Learning Preferences</h2>
           <div className="space-y-5">
             <div className="flex items-center justify-between">
@@ -285,7 +285,7 @@ export default function EditProfilePage() {
           </div>
         </section>
 
-        <section className="bg-white rounded-[2.5rem] p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
+        <section className="bg-white rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
           <h2 className="text-xl font-bold text-[#131b2e] mb-6">Intellectual Interests</h2>
           <div className="flex flex-wrap gap-3">
             {profileData.interests.map(interest => (
@@ -308,7 +308,7 @@ export default function EditProfilePage() {
           </div>
         </section>
 
-        <section className="bg-white rounded-[2.5rem] p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
+        <section className="bg-white rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
           <h2 className="text-xl font-bold text-[#131b2e] mb-6">Rewards Display</h2>
           <p className="text-sm text-[#464554] mb-6">Choose which achievements to showcase on your public profile.</p>
           <div className="space-y-4">

@@ -25,7 +25,7 @@ export default function StudentCard({ user, userProfile, themeId = "default", se
     <motion.div
       layout
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className={`relative w-full aspect-[1.586/1] max-w-[420px] rounded-[1.25rem] overflow-hidden shadow-2xl ${theme.className} text-white selection:bg-white/30 border border-white/10`}
+      className={`relative w-full sm:aspect-[1.586/1] max-w-[420px] rounded-[1.25rem] overflow-hidden shadow-2xl ${theme.className} text-white selection:bg-white/30 border border-white/10`}
     >
       {/* Decorative Overlays */}
       <div className="absolute inset-0 opacity-10 pointer-events-none">

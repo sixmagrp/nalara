@@ -164,7 +164,7 @@ export default function ProfilePage() {
           </p>
         </section>
         {/* Profile Card */}
-        <div className="bg-gradient-to-b from-indigo-100/60 to-white rounded-[2.5rem] p-8 flex flex-col items-center text-center shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-white">
+        <div className="bg-gradient-to-b from-indigo-100/60 to-white rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-8 flex flex-col items-center text-center shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-white">
           <div className="relative mb-4">
             <div className="w-24 h-24 rounded-full bg-slate-900 overflow-hidden border-4 border-white shadow-md relative">
               <Image 
@@ -244,7 +244,7 @@ export default function ProfilePage() {
         </section>
 
         {/* Shop / Inventory Section */}
-        <Card className="p-6 border-none shadow-[0_8px_30px_rgb(0,0,0,0.03)] bg-gradient-to-br from-indigo-50/50 to-white overflow-hidden relative rounded-[2rem]">
+        <Card className="p-5 sm:p-6 border-none shadow-[0_8px_30px_rgb(0,0,0,0.03)] bg-gradient-to-br from-indigo-50/50 to-white overflow-hidden relative rounded-[2rem]">
           <div className="absolute -top-10 -right-10 w-32 h-32 bg-blue-100 rounded-full blur-2xl opacity-50 pointer-events-none" />
           <h3 className="text-indigo-700 font-bold flex items-center gap-2 mb-6 text-lg relative z-10">
             <span className="text-xl">🏪</span> Store & Inventory

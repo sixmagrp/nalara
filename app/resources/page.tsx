@@ -19,7 +19,7 @@ export default function ResourcesPage() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-8 mb-16">
-          <Card className="p-8">
+          <Card className="p-5 sm:p-8">
             <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 mb-6">
               <FileText className="w-6 h-6" />
             </div>
@@ -35,7 +35,7 @@ export default function ResourcesPage() {
             </Button>
           </Card>
 
-          <Card className="p-8">
+          <Card className="p-5 sm:p-8">
             <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center text-red-600 mb-6">
               <PlayCircle className="w-6 h-6" />
             </div>
@@ -56,7 +56,7 @@ export default function ResourcesPage() {
           <h2 className="text-2xl font-bold mb-8 text-slate-900">
             Preview: Step-by-Step Solution
           </h2>
-          <Card className="p-8">
+          <Card className="p-5 sm:p-8">
             <div className="mb-6 pb-6 border-b border-slate-100">
               <span className="text-sm font-bold text-indigo-600 uppercase tracking-widest mb-2 block">
                 Question

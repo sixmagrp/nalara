@@ -8,8 +8,10 @@ import {
   Swords, 
   Trophy, 
   User,
-  BotMessageSquare
+  BotMessageSquare,
+  ShieldCheck
 } from "lucide-react";
+import { useAdmin } from "@/hooks/use-admin";
 
 export default function GlobalNav({ 
   isMobile = false, 
@@ -21,6 +23,7 @@ export default function GlobalNav({
   onDiamondClick?: () => void;
 }) {
   const pathname = usePathname();
+  const { isAdmin } = useAdmin();
 
   const navItems = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -29,6 +32,7 @@ export default function GlobalNav({
     { name: "AI Tutor", href: "/assistant", icon: BotMessageSquare },
     { name: "Try Out", href: "/tryout", icon: Trophy },
     { name: "Profile", href: "/profile", icon: User },
+    ...(isAdmin ? [{ name: "Admin", href: "/admin", icon: ShieldCheck }] : []),
   ];
 
   if (isMobile) {

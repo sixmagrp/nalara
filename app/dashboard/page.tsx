@@ -597,7 +597,7 @@ export default function DashboardPage() {
 
       {/* ── Daily Briefing & Core Stats ── */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-1 p-7 bg-gradient-to-br from-indigo-600 to-violet-700 text-white border-none shadow-xl shadow-indigo-200 relative overflow-hidden flex flex-col justify-between">
+        <Card className="lg:col-span-1 p-5 sm:p-7 bg-gradient-to-br from-indigo-600 to-violet-700 text-white border-none shadow-xl shadow-indigo-200 relative overflow-hidden flex flex-col justify-between">
           <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
           <div className="relative z-10 flex flex-col gap-6 h-full">
             <div className="flex items-center justify-between">
@@ -697,7 +697,7 @@ export default function DashboardPage() {
       {/* ── Analytics Grid ── */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Accuracy Trend */}
-        <Card className="p-8 shadow-sm hover:shadow-md transition-shadow">
+        <Card className="p-5 sm:p-8 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex justify-between items-end mb-8">
             <div>
               <h3 className="text-xl font-bold text-slate-900">{t('dashboard.accuracyTrend')}</h3>
@@ -733,7 +733,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* Domain Proficiency */}
-        <Card className="p-8 shadow-sm hover:shadow-md transition-shadow bg-slate-50 border-none">
+        <Card className="p-5 sm:p-8 shadow-sm hover:shadow-md transition-shadow bg-slate-50 border-none">
           <h3 className="text-xl font-bold tracking-tight text-slate-900 mb-8">
             Domain Proficiency
           </h3>

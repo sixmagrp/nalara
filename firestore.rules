@@ -122,5 +122,13 @@ service cloud.firestore {
       allow update: if isAuthenticated() && isDocOwner() && isValidUserProgress() && uidNotModified();
       allow delete: if false;
     }
+
+    match /questions/{questionId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
   }
 }
+

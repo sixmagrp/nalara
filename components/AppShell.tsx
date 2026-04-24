@@ -13,7 +13,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   
   // Routes without global layout
-  const isPublicRoute = pathname === "/" || pathname === "/auth";
+  const isPublicRoute = pathname === "/" || pathname === "/auth" || pathname.startsWith("/admin");
 
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mounted, setMounted] = useState(false);

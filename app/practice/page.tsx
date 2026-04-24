@@ -421,19 +421,20 @@ function PracticeContent() {
             }
 
             await setDoc(userRef, {
-              totalQuestionsDone: totalDone,
-              totalCorrect: totalCorrect,
-              dailyQuestionsDone: newDailyQuestions,
-              streakCount: newStreak,
-              lastStreakDate: earnedStreakToday ? dateKey : lastStreakDate,
+              totalQuestionsDone: futureStats.totalQuestionsDone,
+              totalCorrect: futureStats.totalCorrect,
+              dailyQuestionsDone: futureStats.dailyQuestionsDone,
+              streakCount: futureStats.streakCount,
+              lastStreakDate: futureStats.lastStreakDate,
               lastActivityDate: serverTimestamp(),
-              accuracy: newAccuracy,
+              accuracy: futureStats.accuracy,
               dailyStats: dailyStats,
-              totalPoints: newPoints,
-              gems: newGems,
-              currentLevel: newLevel,
-              domainProficiency: domainProficiency,
-              mastery: newMastery,
+              totalPoints: futureStats.totalPoints,
+              gems: futureStats.gems,
+              currentLevel: futureStats.currentLevel,
+              domainProficiency: futureStats.domainProficiency,
+              mastery: futureStats.mastery,
+              inventory: futureStats.inventory,
               learningPathProgress: Math.min(100, (totalDone / 500) * 100),
               earnedSecretBadges: futureStats.earnedSecretBadges
             }, { merge: true });
@@ -607,7 +608,7 @@ function PracticeContent() {
             // exit={{ opacity: 0, x: -50 }}
             // transition={{ duration: 0.3, ease: "easeInOut" }}
           >
-            <Card className="p-8">
+            <Card className="p-5 sm:p-8">
               <div className="flex items-center gap-2 mb-6">
                 <div className="h-1.5 w-8 bg-indigo-600 rounded-full"></div>
                 <div className="h-1.5 w-4 bg-slate-200 rounded-full"></div>
@@ -622,7 +623,7 @@ function PracticeContent() {
                 return (
                   <>
                     {passage && (
-                      <div className="mb-8 bg-slate-50/80 border border-slate-100 rounded-[2rem] p-6 md:p-8 relative overflow-hidden group">
+                      <div className="mb-8 bg-slate-50/80 border border-slate-100 rounded-[2rem] p-4 sm:p-8 relative overflow-hidden group">
                         <div className="flex items-center gap-2 mb-4">
                           <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
                             <BookOpenCheck className="w-4 h-4 text-indigo-600" />

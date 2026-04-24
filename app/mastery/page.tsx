@@ -159,7 +159,7 @@ export default function MasteryPage() {
       {/* ── Key Stats ── */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
 
-        <Card className="p-8 bg-gradient-to-br from-indigo-900 to-slate-900 text-white border-none shadow-2xl relative overflow-hidden group">
+        <Card className="p-5 sm:p-8 bg-gradient-to-br from-indigo-900 to-slate-900 text-white border-none shadow-2xl relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <Trophy className="w-24 h-24" />
           </div>
@@ -202,7 +202,7 @@ export default function MasteryPage() {
       </section>
 
       {/* ── Extended Accuracy History ── */}
-      <Card className="p-8 border-slate-100">
+      <Card className="p-5 sm:p-8 border-slate-100">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-10">
           <div>
             <h3 className="text-xl font-black text-slate-900 flex items-center gap-2">

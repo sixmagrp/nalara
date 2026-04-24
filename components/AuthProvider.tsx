@@ -71,7 +71,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               dailyQuestionsDone: 0,
               totalQuestionsDone: 0,
               accuracy: 0,
-              domainProficiency: {}
+              domainProficiency: {},
+              inventory: { streakFreezes: 0, unlockedThemes: ["default"] }
             });
           } else {
             // Update photo if it changed
@@ -110,7 +111,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           dailyQuestionsDone: 0,
           totalQuestionsDone: 0,
           accuracy: 0,
-          domainProficiency: {}
+          domainProficiency: {},
+          inventory: { streakFreezes: 0, unlockedThemes: ["default"] }
         });
       } else if (currentUser.photoURL || name) {
         // Update profile details if they changed or are provided

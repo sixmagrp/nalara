@@ -144,7 +144,7 @@ export default function TryOutPage() {
           const isCompleted = pkgScore !== undefined;
 
           return (
-            <Card key={pkg.id} className={`p-6 flex flex-col h-full ${!isUnlocked ? 'bg-slate-50 border-slate-200' : 'bg-white hover:border-orange-200 hover:shadow-lg'} transition-all group`}>
+            <Card key={pkg.id} className={`p-5 sm:p-6 flex flex-col h-full ${!isUnlocked ? 'bg-slate-50 border-slate-200' : 'bg-white hover:border-orange-200 hover:shadow-lg'} transition-all group`}>
               <div className="flex justify-between items-start mb-4">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${!isUnlocked ? 'bg-slate-200' : 'bg-orange-50 group-hover:bg-orange-600 transition-colors'}`}>
                   {!isUnlocked ? (
