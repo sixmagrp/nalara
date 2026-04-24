@@ -51,6 +51,14 @@ export default function AuthPage() {
     setSuccess("");
   };
 
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (user) {
+      router.push("/practice");
+    }
+  }, [user, router]);
+
   const handleGoogleSignIn = async () => {
     try {
       setError("");

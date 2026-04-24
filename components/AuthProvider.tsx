@@ -5,6 +5,7 @@ import {
   User, 
   onAuthStateChanged, 
   signInWithPopup, 
+  signInWithRedirect,
   GoogleAuthProvider, 
   signOut,
   createUserWithEmailAndPassword,
@@ -135,16 +136,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = async () => {
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
     try {
-      const result = await signInWithPopup(auth, provider);
-      // Profile create/update is handled by onAuthStateChanged
-      // We call createUserProfile here only for new users as a fallback
-      try {
-        await createUserProfile(result.user);
-      } catch (profileError) {
-        // Non-critical: profile sync failed but Google auth succeeded
-        console.warn('Profile sync after Google sign-in failed:', profileError);
-      }
+      // Use redirect to prevent popup blockers (auth/popup-blocked)
+      await signInWithRedirect(auth, provider);
     } catch (error: any) {
       // Only re-throw actual auth errors (not Firestore errors)
       if (error?.code?.startsWith('auth/')) {
