@@ -58,7 +58,7 @@ export default function AuthPage() {
       await signInWithGoogle();
       router.push("/practice");
     } catch (err: any) {
-      setError("Failed to sign in with Google.");
+      setError(err?.message ? `Google Sign-In failed: ${err.message}` : "Failed to sign in with Google.");
       setLoading(false);
     }
   };
@@ -71,7 +71,7 @@ export default function AuthPage() {
       await signInWithEmail(email, password);
       router.push("/practice");
     } catch (err: any) {
-      setError("Invalid email or password.");
+      setError(err?.message ? `Invalid email or password. (${err.code})` : "Invalid email or password.");
       setLoading(false);
     }
   };
