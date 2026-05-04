@@ -116,9 +116,9 @@ service cloud.firestore {
     // Rules
     // ===============================================================
     match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow create: if isAuthenticated() && isValidUserProfile() && uidUnchanged() && ((isOwner(userId) && request.resource.data.role == 'scholar') || isAdmin());
-      allow update: if isAuthenticated() && isValidUserProfile() && uidNotModified() && request.resource.data.createdAt == resource.data.createdAt && ((isOwner(userId) && request.resource.data.role == resource.data.role) || isAdmin());
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidUserProfile() && uidUnchanged() && (isOwner(userId) || isAdmin());
+      allow update: if isAuthenticated() && isValidUserProfile() && uidNotModified() && request.resource.data.createdAt == resource.data.createdAt && (isOwner(userId) || isAdmin());
       allow delete: if isAdmin();
     }
 
