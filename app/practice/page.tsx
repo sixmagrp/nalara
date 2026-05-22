@@ -790,7 +790,7 @@ function PracticeContent() {
             
             <h3 className="text-3xl font-black text-[#131b2e] mb-2 uppercase tracking-tighter">Level Up!</h3>
             <p className="text-slate-500 font-bold mb-8">
-              You&apos;ve reached <span className="text-indigo-600 text-xl">Level {newLevelReached}</span>
+              You&apos;ve reached <span className="text-indigo-600 text-xl">Level {levelUpData.new}</span>
             </p>
             
             <div className="bg-slate-50 rounded-2xl p-6 mb-8 border border-slate-100">
