@@ -15,18 +15,7 @@ import {
   ToggleLeft,
   ToggleRight,
 } from "lucide-react";
-import {
-  collection,
-  getDocs,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  serverTimestamp,
-  query,
-  orderBy,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { createClient } from "@/lib/supabase/client";
 
 const TOPICS = [
   "Penalaran Umum",
@@ -46,27 +35,27 @@ interface Question {
   topic: string;
   difficulty: string;
   question: string;
-  optA: string;
-  optB: string;
-  optC: string;
-  optD: string;
-  optE: string;
+  opt_a: string;
+  opt_b: string;
+  opt_c: string;
+  opt_d: string;
+  opt_e: string;
   correct: string;
   exp1: string;
   exp2: string;
   active?: boolean;
-  createdAt?: any;
+  created_at?: string;
 }
 
 const EMPTY_QUESTION: Omit<Question, "id"> = {
   topic: "Penalaran Umum",
   difficulty: "Medium",
   question: "",
-  optA: "",
-  optB: "",
-  optC: "",
-  optD: "",
-  optE: "",
+  opt_a: "",
+  opt_b: "",
+  opt_c: "",
+  opt_d: "",
+  opt_e: "",
   correct: "A",
   exp1: "",
   exp2: "",
@@ -76,6 +65,7 @@ const EMPTY_QUESTION: Omit<Question, "id"> = {
 const PAGE_SIZE = 15;
 
 export default function AdminQuestionsPage() {
+  const supabase = createClient();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -90,16 +80,12 @@ export default function AdminQuestionsPage() {
   const fetchQuestions = async () => {
     setLoading(true);
     try {
-      const q = query(
-        collection(db, "questions"),
-        orderBy("createdAt", "desc")
-      );
-      const snap = await getDocs(q);
-      const data = snap.docs.map((d) => ({
-        id: d.id,
-        ...d.data(),
-      })) as Question[];
-      setQuestions(data);
+      const { data, error } = await supabase
+        .from("questions")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      setQuestions((data || []) as Question[]);
     } catch (e) {
       console.error(e);
     } finally {
@@ -132,11 +118,11 @@ export default function AdminQuestionsPage() {
       topic: q.topic,
       difficulty: q.difficulty,
       question: q.question,
-      optA: q.optA,
-      optB: q.optB,
-      optC: q.optC,
-      optD: q.optD,
-      optE: q.optE,
+      opt_a: q.opt_a,
+      opt_b: q.opt_b,
+      opt_c: q.opt_c,
+      opt_d: q.opt_d,
+      opt_e: q.opt_e,
       correct: q.correct,
       exp1: q.exp1,
       exp2: q.exp2,
@@ -146,22 +132,21 @@ export default function AdminQuestionsPage() {
   };
 
   const handleSave = async () => {
-    if (!form.question || !form.optA || !form.optB || !form.optC) {
-      alert("Question, optA, optB, optC are required.");
+    if (!form.question || !form.opt_a || !form.opt_b || !form.opt_c) {
+      alert("Question, opt_a, opt_b, opt_c are required.");
       return;
     }
     setSaving(true);
     try {
       if (editingQ?.id) {
-        await updateDoc(doc(db, "questions", editingQ.id), {
-          ...form,
-          updatedAt: serverTimestamp(),
-        });
+        const { error } = await supabase
+          .from("questions")
+          .update(form)
+          .eq("id", editingQ.id);
+        if (error) throw error;
       } else {
-        await addDoc(collection(db, "questions"), {
-          ...form,
-          createdAt: serverTimestamp(),
-        });
+        const { error } = await supabase.from("questions").insert(form);
+        if (error) throw error;
       }
       setIsFormOpen(false);
       fetchQuestions();
@@ -176,7 +161,11 @@ export default function AdminQuestionsPage() {
   const handleToggleActive = async (q: Question) => {
     if (!q.id) return;
     try {
-      await updateDoc(doc(db, "questions", q.id), { active: !q.active });
+      const { error } = await supabase
+        .from("questions")
+        .update({ active: !q.active })
+        .eq("id", q.id);
+      if (error) throw error;
       setQuestions((prev) =>
         prev.map((item) =>
           item.id === q.id ? { ...item, active: !item.active } : item
@@ -191,7 +180,8 @@ export default function AdminQuestionsPage() {
     if (!confirm("Yakin hapus soal ini?")) return;
     setDeleting(id);
     try {
-      await deleteDoc(doc(db, "questions", id));
+      const { error } = await supabase.from("questions").delete().eq("id", id);
+      if (error) throw error;
       setQuestions((prev) => prev.filter((q) => q.id !== id));
     } catch (e) {
       console.error(e);
@@ -211,7 +201,6 @@ export default function AdminQuestionsPage() {
       <AdminSidebar />
 
       <main className="flex-1 overflow-y-auto p-8 space-y-6">
-        {/* Header */}
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-bold tracking-widest text-indigo-400 uppercase mb-1">
@@ -221,7 +210,7 @@ export default function AdminQuestionsPage() {
               Question Management
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              {filtered.length} questions · Firestore collection:{" "}
+              {filtered.length} questions · Supabase table:{" "}
               <code className="text-indigo-400">questions</code>
             </p>
           </div>
@@ -231,9 +220,7 @@ export default function AdminQuestionsPage() {
               disabled={loading}
               className="flex items-center gap-2 px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm font-bold text-slate-300 hover:bg-white/10 transition-all disabled:opacity-50"
             >
-              <RefreshCw
-                className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
-              />
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
               Refresh
             </button>
             <button
@@ -246,7 +233,6 @@ export default function AdminQuestionsPage() {
           </div>
         </div>
 
-        {/* Filters */}
         <div className="flex flex-wrap gap-3">
           <select
             value={topicFilter}
@@ -255,9 +241,7 @@ export default function AdminQuestionsPage() {
           >
             <option value="all" className="bg-[#0a0b1e]">All Topics</option>
             {TOPICS.map((t) => (
-              <option key={t} value={t} className="bg-[#0a0b1e]">
-                {t}
-              </option>
+              <option key={t} value={t} className="bg-[#0a0b1e]">{t}</option>
             ))}
           </select>
           <select
@@ -267,14 +251,11 @@ export default function AdminQuestionsPage() {
           >
             <option value="all" className="bg-[#0a0b1e]">All Difficulties</option>
             {DIFFICULTIES.map((d) => (
-              <option key={d} value={d} className="bg-[#0a0b1e]">
-                {d}
-              </option>
+              <option key={d} value={d} className="bg-[#0a0b1e]">{d}</option>
             ))}
           </select>
         </div>
 
-        {/* Table */}
         <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
           <div className="grid grid-cols-[3fr_1fr_1fr_1fr_auto] gap-4 px-6 py-3 border-b border-white/10 text-[10px] font-black text-slate-500 uppercase tracking-widest">
             <span>Question</span>
@@ -285,13 +266,9 @@ export default function AdminQuestionsPage() {
           </div>
 
           {loading ? (
-            <div className="py-16 text-center text-slate-500 font-semibold">
-              Loading questions...
-            </div>
+            <div className="py-16 text-center text-slate-500 font-semibold">Loading questions...</div>
           ) : paginated.length === 0 ? (
-            <div className="py-16 text-center text-slate-500 font-semibold">
-              No questions found. Add your first question!
-            </div>
+            <div className="py-16 text-center text-slate-500 font-semibold">No questions found. Add your first question!</div>
           ) : (
             <div className="divide-y divide-white/5">
               {paginated.map((q) => (
@@ -299,12 +276,8 @@ export default function AdminQuestionsPage() {
                   key={q.id}
                   className="grid grid-cols-[3fr_1fr_1fr_1fr_auto] gap-4 items-center px-6 py-4 hover:bg-white/5 transition-colors"
                 >
-                  <p className="text-white text-sm font-medium line-clamp-2">
-                    {q.question}
-                  </p>
-                  <span className="text-slate-400 text-xs font-semibold truncate">
-                    {q.topic}
-                  </span>
+                  <p className="text-white text-sm font-medium line-clamp-2">{q.question}</p>
+                  <span className="text-slate-400 text-xs font-semibold truncate">{q.topic}</span>
                   <span
                     className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full w-fit ${
                       DIFF_COLOR[q.difficulty] || DIFF_COLOR["Medium"]
@@ -353,7 +326,6 @@ export default function AdminQuestionsPage() {
           )}
         </div>
 
-        {/* Pagination */}
         <div className="flex items-center justify-between">
           <p className="text-xs text-slate-500 font-semibold">
             Page {page} of {totalPages}
@@ -377,15 +349,10 @@ export default function AdminQuestionsPage() {
         </div>
       </main>
 
-      {/* Form Modal */}
       {isFormOpen && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center">
-          <div
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => setIsFormOpen(false)}
-          />
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setIsFormOpen(false)} />
           <div className="relative bg-[#131b2e] border border-white/10 rounded-3xl w-full max-w-2xl mx-4 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            {/* Header */}
             <div className="flex items-center justify-between px-6 py-5 border-b border-white/10 shrink-0">
               <h2 className="font-black text-white text-lg">
                 {editingQ ? "Edit Question" : "Add New Question"}
@@ -398,9 +365,7 @@ export default function AdminQuestionsPage() {
               </button>
             </div>
 
-            {/* Form Body */}
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-              {/* Topic + Difficulty */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
@@ -408,15 +373,11 @@ export default function AdminQuestionsPage() {
                   </label>
                   <select
                     value={form.topic}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, topic: e.target.value }))
-                    }
+                    onChange={(e) => setForm((f) => ({ ...f, topic: e.target.value }))}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
                   >
                     {TOPICS.map((t) => (
-                      <option key={t} value={t} className="bg-[#131b2e]">
-                        {t}
-                      </option>
+                      <option key={t} value={t} className="bg-[#131b2e]">{t}</option>
                     ))}
                   </select>
                 </div>
@@ -426,54 +387,43 @@ export default function AdminQuestionsPage() {
                   </label>
                   <select
                     value={form.difficulty}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, difficulty: e.target.value }))
-                    }
+                    onChange={(e) => setForm((f) => ({ ...f, difficulty: e.target.value }))}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
                   >
                     {DIFFICULTIES.map((d) => (
-                      <option key={d} value={d} className="bg-[#131b2e]">
-                        {d}
-                      </option>
+                      <option key={d} value={d} className="bg-[#131b2e]">{d}</option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              {/* Question */}
               <div>
                 <label className="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
                   Question *
                 </label>
                 <textarea
                   value={form.question}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, question: e.target.value }))
-                  }
+                  onChange={(e) => setForm((f) => ({ ...f, question: e.target.value }))}
                   rows={3}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 resize-none"
                   placeholder="Enter question text (supports LaTeX: $formula$)"
                 />
               </div>
 
-              {/* Options */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {(["A", "B", "C", "D", "E"] as const).map((opt) => (
+                {(["a", "b", "c", "d", "e"] as const).map((opt) => (
                   <div key={opt}>
                     <label className="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
-                      Option {opt} {opt === "A" || opt === "B" || opt === "C" ? "*" : ""}
+                      Option {opt.toUpperCase()} {opt === "a" || opt === "b" || opt === "c" ? "*" : ""}
                     </label>
                     <input
                       type="text"
-                      value={(form as any)[`opt${opt}`]}
+                      value={(form as any)[`opt_${opt}`]}
                       onChange={(e) =>
-                        setForm((f) => ({
-                          ...f,
-                          [`opt${opt}`]: e.target.value,
-                        }))
+                        setForm((f) => ({ ...f, [`opt_${opt}`]: e.target.value }))
                       }
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
-                      placeholder={`Option ${opt}`}
+                      placeholder={`Option ${opt.toUpperCase()}`}
                     />
                   </div>
                 ))}
@@ -483,21 +433,16 @@ export default function AdminQuestionsPage() {
                   </label>
                   <select
                     value={form.correct}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, correct: e.target.value }))
-                    }
+                    onChange={(e) => setForm((f) => ({ ...f, correct: e.target.value }))}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
                   >
                     {["A", "B", "C", "D", "E"].map((o) => (
-                      <option key={o} value={o} className="bg-[#131b2e]">
-                        {o}
-                      </option>
+                      <option key={o} value={o} className="bg-[#131b2e]">{o}</option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              {/* Explanations */}
               <div>
                 <label className="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
                   Explanation Step 1
@@ -505,9 +450,7 @@ export default function AdminQuestionsPage() {
                 <input
                   type="text"
                   value={form.exp1}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, exp1: e.target.value }))
-                  }
+                  onChange={(e) => setForm((f) => ({ ...f, exp1: e.target.value }))}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
                   placeholder="First step of explanation"
                 />
@@ -519,16 +462,13 @@ export default function AdminQuestionsPage() {
                 <input
                   type="text"
                   value={form.exp2}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, exp2: e.target.value }))
-                  }
+                  onChange={(e) => setForm((f) => ({ ...f, exp2: e.target.value }))}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
                   placeholder="Second step / conclusion"
                 />
               </div>
             </div>
 
-            {/* Footer */}
             <div className="shrink-0 px-6 py-5 border-t border-white/10 flex justify-end gap-3">
               <button
                 onClick={() => setIsFormOpen(false)}

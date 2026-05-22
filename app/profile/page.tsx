@@ -18,11 +18,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useRef } from 'react';
-import { doc, onSnapshot, setDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { evaluateUnlockedBadges } from '@/lib/badges';
-import { handleFirestoreError, OperationType } from '@/lib/firestore-utils';
 import Image from 'next/image';
 import StudentCard from '@/components/StudentCard';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -65,12 +62,10 @@ const DEFAULT_PROFILE: UserProfileData = {
 
 
 export default function ProfilePage() {
-  const { user, logout, loading: authLoading } = useAuth();
+  const { user, metadata, logout, loading: authLoading, updateProfile } = useAuth();
   const router = useRouter();
   const { lang, setLang, t } = useLanguage();
   
-  const [profileData, setProfileData] = useState<UserProfileData>(DEFAULT_PROFILE);
-  const [loading, setLoading] = useState(true);
   const [showGallery, setShowGallery] = useState(false);
 
   useEffect(() => {
@@ -79,46 +74,29 @@ export default function ProfilePage() {
     }
   }, [user, authLoading, router]);
 
-  useEffect(() => {
-    function loadProfile() {
-      if (!user) return;
-      const docRef = doc(db, "users", user.uid);
-      
-      const unsubscribe = onSnapshot(docRef, (docSnap) => {
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          setProfileData({
-            thinkMode: data.thinkMode ?? DEFAULT_PROFILE.thinkMode,
-            difficultyDefault: data.difficultyDefault ?? DEFAULT_PROFILE.difficultyDefault,
-            interests: data.interests ?? DEFAULT_PROFILE.interests,
-            pushNotifications: data.pushNotifications ?? DEFAULT_PROFILE.pushNotifications,
-            emailDigest: data.emailDigest ?? DEFAULT_PROFILE.emailDigest,
-            showcasedRewards: data.showcasedRewards ?? DEFAULT_PROFILE.showcasedRewards,
-            scholarLevel: data.scholarLevel ?? DEFAULT_PROFILE.scholarLevel,
-            badges: data.badges ?? DEFAULT_PROFILE.badges,
-            streakCount: data.streakCount ?? 0,
-            totalPoints: data.totalPoints ?? 0,
-            currentLevel: data.currentLevel ?? 1,
-            gems: data.gems ?? 0,
-            inventory: data.inventory ?? { streakFreezes: 0, unlockedThemes: ["default"] },
-            cardConfig: data.cardConfig ?? { themeId: "default", badgeIds: [] },
-            isPublicCard: data.isPublicCard ?? true,
-          });
-        }
-        setLoading(false);
-      }, (error) => {
-        console.error("Error listening to profile:", error);
-        setLoading(false);
-      });
+  const profileData = useMemo(() => {
+    if (!metadata) return DEFAULT_PROFILE;
+    const prefs: any = metadata.preferences || {};
+    return {
+      thinkMode: prefs.thinkMode ?? DEFAULT_PROFILE.thinkMode,
+      difficultyDefault: prefs.difficultyDefault ?? DEFAULT_PROFILE.difficultyDefault,
+      interests: prefs.interests ?? DEFAULT_PROFILE.interests,
+      pushNotifications: prefs.pushNotifications ?? DEFAULT_PROFILE.pushNotifications,
+      emailDigest: prefs.emailDigest ?? DEFAULT_PROFILE.emailDigest,
+      showcasedRewards: prefs.showcasedRewards ?? DEFAULT_PROFILE.showcasedRewards,
+      scholarLevel: prefs.scholarLevel ?? DEFAULT_PROFILE.scholarLevel,
+      badges: prefs.badges ?? DEFAULT_PROFILE.badges,
+      streakCount: metadata.streakCount ?? 0,
+      totalPoints: metadata.totalPoints ?? 0,
+      currentLevel: metadata.currentLevel ?? 1,
+      gems: metadata.gems ?? 0,
+      inventory: metadata.inventory ?? { streakFreezes: 0, unlockedThemes: ["default"] },
+      cardConfig: metadata.cardConfig ?? { themeId: "default", badgeIds: [] },
+      isPublicCard: metadata.isPublicCard ?? true,
+    };
+  }, [metadata]);
 
-      return unsubscribe;
-    }
-    
-    const unsub = loadProfile();
-    return () => unsub?.();
-  }, [user]);
-
-  if (authLoading || !user || loading) {
+  if (authLoading || !user) {
     return null; // or a loading spinner
   }
 
@@ -133,22 +111,22 @@ export default function ProfilePage() {
   const handleToggleThinkMode = async () => {
     if (!user) return;
     const newMode = !profileData.thinkMode;
-    setProfileData(prev => ({ ...prev, thinkMode: newMode }));
     try {
-      await setDoc(doc(db, "users", user.uid), { thinkMode: newMode }, { merge: true });
+      await updateProfile({
+        preferences: { ...(metadata?.preferences || {}), thinkMode: newMode },
+      });
     } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`);
+      console.error(error);
     }
   };
 
   const handleTogglePrivacy = async () => {
     if (!user) return;
     const newPrivacy = !profileData.isPublicCard;
-    setProfileData(prev => ({ ...prev, isPublicCard: newPrivacy }));
     try {
-      await setDoc(doc(db, "users", user.uid), { isPublicCard: newPrivacy }, { merge: true });
+      await updateProfile({ isPublicCard: newPrivacy });
     } catch (error) {
-       handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`);
+      console.error(error);
     }
   };
 
@@ -268,9 +246,8 @@ export default function ProfilePage() {
                   if (profileData.gems >= 100) {
                     const newGems = profileData.gems - 100;
                     const newInventory = { ...profileData.inventory, streakFreezes: profileData.inventory.streakFreezes + 1 };
-                    setProfileData(prev => ({ ...prev, gems: newGems, inventory: newInventory }));
                     try {
-                      await setDoc(doc(db, "users", user.uid), { gems: newGems, inventory: newInventory }, { merge: true });
+                      await updateProfile({ gems: newGems, inventory: newInventory });
                     } catch (e) {
                       console.error(e);
                     }

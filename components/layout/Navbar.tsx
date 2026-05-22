@@ -5,32 +5,13 @@ import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/components/AuthProvider";
 import { LogOut, Flame } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { doc, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { useLanguage } from "@/lib/LanguageContext";
 
 export function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, metadata, logout } = useAuth();
   const router = useRouter();
-  const [streak, setStreak] = useState(0);
   const { t } = useLanguage();
-
-  useEffect(() => {
-    if (!user) return;
-
-    const userRef = doc(db, 'users', user.uid);
-    const unsubscribe = onSnapshot(userRef, (doc) => {
-      if (doc.exists()) {
-        setStreak(doc.data().streakCount || 0);
-      }
-    });
-    
-    return () => {
-      unsubscribe();
-      setStreak(0);
-    };
-  }, [user]);
+  const streak = metadata?.streakCount || 0;
 
   return (
     <header className="fixed top-0 w-full px-6 py-4 flex justify-between items-center bg-white/80 backdrop-blur-xl z-50 border-b border-slate-100">

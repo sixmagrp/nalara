@@ -11,14 +11,7 @@ import {
   Activity,
   RefreshCw,
 } from "lucide-react";
-import {
-  collection,
-  getDocs,
-  query,
-  orderBy,
-  limit,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { createClient } from "@/lib/supabase/client";
 
 interface PlatformStats {
   totalUsers: number;
@@ -29,14 +22,15 @@ interface PlatformStats {
 }
 
 interface RecentUser {
-  uid: string;
-  displayName?: string;
-  email?: string;
-  role?: string;
-  createdAt?: any;
+  id: string;
+  display_name?: string | null;
+  email?: string | null;
+  role?: string | null;
+  created_at?: string | null;
 }
 
 export default function AdminOverviewPage() {
+  const supabase = createClient();
   const [stats, setStats] = useState<PlatformStats>({
     totalUsers: 0,
     totalQuestionsAnswered: 0,
@@ -50,20 +44,21 @@ export default function AdminOverviewPage() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Fetch all users
-      const usersSnap = await getDocs(collection(db, "users"));
-      const users = usersSnap.docs.map((d) => ({ uid: d.id, ...d.data() })) as any[];
+      const { data, error } = await supabase
+        .from("profiles")
+        .select(
+          "id, display_name, email, role, total_questions_done, streak_count, total_points, accuracy, created_at"
+        );
+      if (error) throw error;
 
+      const users = data || [];
       const totalUsers = users.length;
       const totalQuestionsAnswered = users.reduce(
-        (sum, u) => sum + (u.totalQuestionsDone || 0),
+        (sum, u) => sum + (u.total_questions_done || 0),
         0
       );
-      const activeStreaks = users.filter((u) => (u.streakCount || 0) > 0).length;
-      const totalPoints = users.reduce(
-        (sum, u) => sum + (u.totalPoints || 0),
-        0
-      );
+      const activeStreaks = users.filter((u) => (u.streak_count || 0) > 0).length;
+      const totalPoints = users.reduce((sum, u) => sum + (u.total_points || 0), 0);
       const avgAccuracy =
         totalUsers > 0
           ? Math.round(
@@ -79,11 +74,10 @@ export default function AdminOverviewPage() {
         avgAccuracy,
       });
 
-      // Sort recent users by createdAt desc
       const sorted = [...users]
         .sort((a, b) => {
-          const ta = a.createdAt?.toDate?.()?.getTime() || 0;
-          const tb = b.createdAt?.toDate?.()?.getTime() || 0;
+          const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
+          const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
           return tb - ta;
         })
         .slice(0, 8);
@@ -110,7 +104,6 @@ export default function AdminOverviewPage() {
       <AdminSidebar />
 
       <main className="flex-1 overflow-y-auto p-8 space-y-8">
-        {/* Header */}
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-bold tracking-widest text-indigo-400 uppercase mb-1">
@@ -130,51 +123,21 @@ export default function AdminOverviewPage() {
           </button>
         </div>
 
-        {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            label="Total Users"
-            value={stats.totalUsers}
-            icon={Users}
-            color="indigo"
-          />
-          <StatCard
-            label="Questions Answered"
-            value={stats.totalQuestionsAnswered}
-            icon={BookOpen}
-            color="emerald"
-          />
-          <StatCard
-            label="Active Streaks"
-            value={stats.activeStreaks}
-            icon={Flame}
-            color="amber"
-          />
-          <StatCard
-            label="Total Points"
-            value={stats.totalPoints}
-            icon={Trophy}
-            color="violet"
-          />
+          <StatCard label="Total Users" value={stats.totalUsers} icon={Users} color="indigo" />
+          <StatCard label="Questions Answered" value={stats.totalQuestionsAnswered} icon={BookOpen} color="emerald" />
+          <StatCard label="Active Streaks" value={stats.activeStreaks} icon={Flame} color="amber" />
+          <StatCard label="Total Points" value={stats.totalPoints} icon={Trophy} color="violet" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <StatCard
-            label="Avg. Accuracy"
-            value={`${stats.avgAccuracy}%`}
-            icon={Activity}
-            color="cyan"
-          />
+          <StatCard label="Avg. Accuracy" value={`${stats.avgAccuracy}%`} icon={Activity} color="cyan" />
         </div>
 
-        {/* Recent Users */}
         <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
           <div className="px-6 py-5 border-b border-white/10 flex items-center justify-between">
             <h2 className="font-bold text-white">Recent Registrations</h2>
-            <a
-              href="/admin/users"
-              className="text-xs font-bold text-indigo-400 hover:underline"
-            >
+            <a href="/admin/users" className="text-xs font-bold text-indigo-400 hover:underline">
               View All →
             </a>
           </div>
@@ -187,27 +150,22 @@ export default function AdminOverviewPage() {
             <div className="divide-y divide-white/5">
               {recentUsers.map((u) => {
                 const role = u.role || "scholar";
-                const badgeClass =
-                  ROLE_BADGE[role] || ROLE_BADGE["scholar"];
-                const joinedDate = u.createdAt?.toDate
-                  ? u.createdAt.toDate().toLocaleDateString("id-ID")
+                const badgeClass = ROLE_BADGE[role] || ROLE_BADGE["scholar"];
+                const joinedDate = u.created_at
+                  ? new Date(u.created_at).toLocaleDateString("id-ID")
                   : "—";
 
                 return (
                   <div
-                    key={u.uid}
+                    key={u.id}
                     className="flex items-center justify-between px-6 py-4 hover:bg-white/5 transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-sm shrink-0">
-                        {(u.displayName || u.email || "U")
-                          .charAt(0)
-                          .toUpperCase()}
+                        {(u.display_name || u.email || "U").charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <p className="font-bold text-white text-sm">
-                          {u.displayName || "—"}
-                        </p>
+                        <p className="font-bold text-white text-sm">{u.display_name || "—"}</p>
                         <p className="text-xs text-slate-500">{u.email}</p>
                       </div>
                     </div>
@@ -217,9 +175,7 @@ export default function AdminOverviewPage() {
                       >
                         {role}
                       </span>
-                      <span className="text-xs text-slate-600 hidden sm:block">
-                        {joinedDate}
-                      </span>
+                      <span className="text-xs text-slate-600 hidden sm:block">{joinedDate}</span>
                     </div>
                   </div>
                 );

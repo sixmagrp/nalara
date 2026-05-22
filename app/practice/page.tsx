@@ -4,17 +4,14 @@ import { Suspense } from "react";
 import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import Image from "next/image";
 import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut, Loader2, Trophy, Flame, BookOpenCheck, FileText } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Papa from "papaparse";
 import { useAuth } from "@/components/AuthProvider";
-import { db } from "@/lib/firebase";
 import { playSound } from "@/lib/audio";
+import StreakCombo, { MilestonePopup, MILESTONES } from "@/components/StreakCombo";
 import { evaluateUnlockedBadges, BADGE_REGISTRY } from "@/lib/badges";
-import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
-import { handleFirestoreError, OperationType } from "@/lib/firestore-utils";
 import { useRouter, useSearchParams } from "next/navigation";
 import MathRenderer from "@/components/MathRenderer";
 
@@ -46,7 +43,9 @@ interface Question {
 }
 
 function PracticeContent() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, metadata, loading: authLoading, updateProfile } = useAuth();
+  const prefs: any = metadata?.preferences || {};
+  const userThinkMode = prefs.thinkMode !== false;
   const router = useRouter();
   const searchParams = useSearchParams();
   const topicParam = searchParams.get('topic');
@@ -76,9 +75,8 @@ function PracticeContent() {
   const [difficultyChangeMsg, setDifficultyChangeMsg] = useState<string | null>(null);
   const [showMilestoneModal, setShowMilestoneModal] = useState(false);
   const [milestoneStreak, setMilestoneStreak] = useState(0);
-  const [currentMeme, setCurrentMeme] = useState<string | null>(null);
   const [pointsGain, setPointsGain] = useState<{ amount: number; gems: number; id: number } | null>(null);
-  const [userThinkMode, setUserThinkMode] = useState(true);
+
   const [showLevelUpPopup, setShowLevelUpPopup] = useState(false);
   const [newLevelReached, setNewLevelReached] = useState(1);
   const [showStreakToast, setShowStreakToast] = useState(false);
@@ -103,16 +101,7 @@ function PracticeContent() {
     return Math.max(0.4, 1 - (level - 1) * 0.07);
   };
 
-  useEffect(() => {
-    if (user) {
-      const userRef = doc(db, 'users', user.uid);
-      getDoc(userRef).then(snap => {
-        if (snap.exists()) {
-          setUserThinkMode(snap.data().thinkMode !== false);
-        }
-      });
-    }
-  }, [user]);
+
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -197,14 +186,13 @@ function PracticeContent() {
     if (selectedAnswer) {
       setShowFeedback(true);
       
-      if (user && currentQuestion) {
+      if (user && metadata && currentQuestion) {
         try {
           const isCorrect = selectedAnswer === currentQuestion.correct;
-          
+
           // Points Logic with Diminishing Returns
-          const userRef = doc(db, 'users', user.uid);
-          const userSnap = await getDoc(userRef);
-          const currentLevel = userSnap.exists() ? (userSnap.data().currentLevel || 1) : 1;
+          const userData: any = { ...metadata, ...(metadata.preferences || {}) };
+          const currentLevel = userData.currentLevel || 1;
           const multiplier = getPointsMultiplier(currentLevel);
 
           let pointsChange = 0;
@@ -237,20 +225,13 @@ function PracticeContent() {
               setTimeout(() => setShowStreakToast(false), 3000);
             }
             
-            const milestones = [3, 7, 10, 15, 30, 50, 100];
-            if (milestones.includes(newStreak)) {
+            if (MILESTONES.includes(newStreak)) {
               setMilestoneStreak(newStreak);
-              
-              // Quizizz-style Memes (You can replace these URLs with your own favorites)
-              const memes = [
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7abKhOpuMcmLj3S8/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/l41lI4b61g5S5j5S8/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7TKVUn7iM8FMEU24/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/26u49w435qnS1ySqc/giphy.gif",
-                "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6Z3R6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/l0HlHFRbmaZtBRhXG/giphy.gif"
-              ];
-              setCurrentMeme(memes[Math.floor(Math.random() * memes.length)]);
               setShowMilestoneModal(true);
+              playSound("levelup");
+              // Bonus gem reward for milestones
+              const milestoneBonus = newStreak >= 100 ? 1000 : newStreak >= 50 ? 500 : newStreak >= 30 ? 200 : newStreak >= 15 ? 100 : newStreak >= 10 ? 50 : newStreak >= 7 ? 25 : newStreak >= 5 ? 15 : 10;
+              gemsChange += milestoneBonus;
             }
           } else {
             const newFailStreak = failStreak + 1;
@@ -270,42 +251,26 @@ function PracticeContent() {
             }
           }
 
-          const progressId = `${user.uid}_${currentQuestion.topic}_${currentQuestion.difficulty}`.replace(/\s+/g, '_');
-          const progressRef = doc(db, 'progress', progressId);
+          const progressId = `${currentQuestion.topic}_${currentQuestion.difficulty}`.replace(/\s+/g, '_');
+          const topicProgress = userData.topicProgress || {};
+          const currentTopicProgress = topicProgress[progressId] || { correctAnswers: 0, totalAttempts: 0 };
           
-          const progressSnap = await getDoc(progressRef);
-          
-          // Update Topic Progress
-          if (progressSnap.exists()) {
-            const data = progressSnap.data();
-            await setDoc(progressRef, {
-              uid: user.uid,
-              topic: currentQuestion.topic,
-              difficulty: currentQuestion.difficulty,
-              correctAnswers: data.correctAnswers + (isCorrect ? 1 : 0),
-              totalAttempts: data.totalAttempts + 1,
-              updatedAt: serverTimestamp()
-            }, { merge: true });
-          } else {
-            await setDoc(progressRef, {
-              uid: user.uid,
-              topic: currentQuestion.topic,
-              difficulty: currentQuestion.difficulty,
-              correctAnswers: isCorrect ? 1 : 0,
-              totalAttempts: 1,
-              updatedAt: serverTimestamp()
-            });
-          }
+          topicProgress[progressId] = {
+            topic: currentQuestion.topic,
+            difficulty: currentQuestion.difficulty,
+            correctAnswers: currentTopicProgress.correctAnswers + (isCorrect ? 1 : 0),
+            totalAttempts: currentTopicProgress.totalAttempts + 1,
+            updatedAt: new Date().toISOString()
+          };
 
           // Update User Profile Metrics
-          if (userSnap.exists()) {
-            const userData = userSnap.data();
-            const now = new Date();
+          const now = new Date();
             // Convert to WIB (UTC+7)
             const wibDate = new Date(now.getTime() + (7 * 60 * 60 * 1000));
             const dateKey = wibDate.toISOString().split('T')[0];
             
-            const lastActivity = userData.lastActivityDate?.toDate() || new Date(0);
+            const lastActivityStr = userData.lastActivityDate as string | undefined;
+            const lastActivity = lastActivityStr ? new Date(lastActivityStr) : new Date(0);
             const lastActivityWib = new Date(lastActivity.getTime() + (7 * 60 * 60 * 1000));
             const lastActivityKey = lastActivityWib.toISOString().split('T')[0];
             
@@ -420,15 +385,11 @@ function PracticeContent() {
               }, 4000);
             }
 
-            await setDoc(userRef, {
+            await updateProfile({
               totalQuestionsDone: futureStats.totalQuestionsDone,
-              totalCorrect: futureStats.totalCorrect,
               dailyQuestionsDone: futureStats.dailyQuestionsDone,
               streakCount: futureStats.streakCount,
-              lastStreakDate: futureStats.lastStreakDate,
-              lastActivityDate: serverTimestamp(),
               accuracy: futureStats.accuracy,
-              dailyStats: dailyStats,
               totalPoints: futureStats.totalPoints,
               gems: futureStats.gems,
               currentLevel: futureStats.currentLevel,
@@ -436,11 +397,20 @@ function PracticeContent() {
               mastery: futureStats.mastery,
               inventory: futureStats.inventory,
               learningPathProgress: Math.min(100, (totalDone / 500) * 100),
-              earnedSecretBadges: futureStats.earnedSecretBadges
-            }, { merge: true });
-          }
+              earnedSecretBadges: futureStats.earnedSecretBadges,
+              // Move flexible runtime stats (totalCorrect, lastActivityDate,
+              // lastStreakDate, dailyStats, topicProgress) into preferences bag.
+              preferences: {
+                ...(metadata?.preferences || {}),
+                totalCorrect: futureStats.totalCorrect,
+                lastStreakDate: futureStats.lastStreakDate,
+                lastActivityDate: new Date().toISOString(),
+                dailyStats: dailyStats,
+                topicProgress: topicProgress,
+              },
+            });
         } catch (error) {
-          handleFirestoreError(error, OperationType.WRITE, 'progress/user');
+          console.error('Error updating progress:', error);
         }
       }
     }
@@ -839,54 +809,18 @@ function PracticeContent() {
         </div>
       )}
 
-      {/* Milestone Appreciation Modal */}
+      {/* Milestone Celebration — NEW prominent popup */}
       {showMilestoneModal && (
-        <div className="fixed inset-0 z-[110] bg-[#131b2e]/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="bg-white rounded-[2.5rem] w-full max-w-sm overflow-hidden shadow-[0_32px_64px_rgba(0,0,0,0.2)] flex flex-col animate-in zoom-in-95 duration-500 text-center p-6 md:p-8 max-h-[90vh] overflow-y-auto no-scrollbar">
-            <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce shrink-0">
-              <BrainCircuit className="w-8 h-8 text-indigo-600" />
-            </div>
-            
-            <h3 className="text-2xl font-black text-[#131b2e] mb-1">
-              {milestoneStreak === 3 && "Nice Start! 🌟"}
-              {milestoneStreak === 7 && "Unstoppable! 🔥"}
-              {milestoneStreak === 10 && "Mathematical Genius! 🧠"}
-              {milestoneStreak === 15 && "Legendary Streak! 🏆"}
-              {milestoneStreak >= 30 && "Godlike Mastery! ⚡"}
-            </h3>
+        <MilestonePopup
+          streak={milestoneStreak}
+          onClose={() => setShowMilestoneModal(false)}
+        />
+      )}
 
-            {currentMeme && (
-              <div className="my-4 rounded-xl overflow-hidden border-2 border-indigo-50 shadow-md shrink-0 relative h-48">
-                <Image 
-                  src={currentMeme} 
-                  alt="Meme Reward" 
-                  fill
-                  className="object-cover"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-            )}
-            
-            <p className="text-slate-500 text-sm font-medium mb-6">
-              You&apos;ve answered <span className="text-indigo-600 font-bold">{milestoneStreak} questions</span> correctly in a row!
-            </p>
-
-            {milestoneStreak === 7 && selectedDifficulty !== "Hard" ? (
-              <div className="space-y-2">
-                <p className="text-xs text-slate-400 mb-2 italic">Ready for a bigger challenge?</p>
-                <Button className="w-full py-4 text-base" onClick={handleLevelUp}>
-                  Yes, Level Up! 🚀
-                </Button>
-                <Button variant="outline" className="w-full py-4 text-base border-slate-200" onClick={() => setShowMilestoneModal(false)}>
-                  Stay in {selectedDifficulty}
-                </Button>
-              </div>
-            ) : (
-              <Button className="w-full py-4 text-base" onClick={() => setShowMilestoneModal(false)}>
-                Keep Going! ⚡
-              </Button>
-            )}
-          </div>
+      {/* Floating combo widget — always visible when streak > 0 */}
+      {streak > 0 && (
+        <div className="fixed bottom-24 lg:bottom-6 right-6 z-[90] w-64 max-w-[80vw]">
+          <StreakCombo streak={streak} />
         </div>
       )}
 

@@ -4,8 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Trophy, Flame, BrainCircuit, ChevronRight } from "lucide-react";
-import { collection, query, orderBy, limit, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import StudentCardModal from "@/components/StudentCardModal";
@@ -41,42 +39,40 @@ export default function LeaderboardPage() {
 
   useEffect(() => {
     if (!user) return;
-
-    const usersRef = collection(db, "users");
     
-    // Sort by the selected category key
-    const q = query(usersRef, orderBy(selectedCategory.key, "desc"), limit(20));
+    let isMounted = true;
     
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const fetchedLeaders: LeaderboardUser[] = [];
-      snapshot.forEach((doc) => {
-        const data = doc.data();
-        const pName = data.displayName || data.email?.split('@')[0] || "Scholar";
+    const fetchLeaders = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch('/api/leaderboard');
+        if (!res.ok) throw new Error("Failed to fetch leaders");
+        const data = await res.json();
         
-        // If sorting by module, use that proficiency, otherwise use totalPoints
-        const displayValue = selectedCategory.id === "all" 
-          ? (data.totalPoints || 0)
-          : Math.round(data.domainProficiency?.[selectedCategory.label] || 0);
+        const sorted = data.leaders.sort((a: any, b: any) => {
+          const valA = selectedCategory.id === "all" ? a.points : (a.domainProficiency?.[selectedCategory.label] || 0);
+          const valB = selectedCategory.id === "all" ? b.points : (b.domainProficiency?.[selectedCategory.label] || 0);
+          return valB - valA;
+        }).slice(0, 20);
 
-        fetchedLeaders.push({
-          id: doc.id,
-          name: pName,
-          points: displayValue,
-          currentLevel: data.currentLevel || 1,
-          streak: data.streakCount || 0,
-          avatarUrl: data.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${pName}&backgroundColor=1e293b`,
-          cardConfig: data.cardConfig || { themeId: "default", badgeIds: [] },
-          isPublicCard: data.isPublicCard !== false,
-        });
-      });
-      setLeaders(fetchedLeaders);
-      setLoading(false);
-    }, (error) => {
-      console.error("Error listening to leaderboard:", error);
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
+        if (isMounted) {
+          setLeaders(sorted.map((item: any) => ({
+            ...item,
+            points: selectedCategory.id === "all" ? item.points : Math.round(item.domainProficiency?.[selectedCategory.label] || 0)
+          })));
+        }
+      } catch (e) {
+        console.error("Error fetching leaderboard:", e);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+    
+    fetchLeaders();
+    
+    return () => {
+      isMounted = false;
+    };
   }, [user, selectedCategory]);
 
   const [selectedLeader, setSelectedLeader] = useState<LeaderboardUser | null>(null);

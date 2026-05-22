@@ -2,23 +2,22 @@
 
 import { useState } from "react";
 import { X, Save, Loader2, Trash2, AlertTriangle } from "lucide-react";
-import { doc, setDoc, deleteDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { createClient } from "@/lib/supabase/client";
 
 interface UserProfile {
-  uid: string;
+  id: string;
   email: string;
-  displayName?: string;
+  display_name?: string;
   role?: string;
   gems?: number;
-  streakCount?: number;
-  totalQuestionsDone?: number;
-  totalPoints?: number;
+  streak_count?: number;
+  total_questions_done?: number;
+  total_points?: number;
   accuracy?: number;
-  currentLevel?: number;
+  current_level?: number;
   mastery?: number;
-  createdAt?: any;
-  photoURL?: string;
+  created_at?: string;
+  photo_url?: string;
 }
 
 interface UserDetailModalProps {
@@ -32,11 +31,10 @@ export default function UserDetailModal({
   onClose,
   onSaved,
 }: UserDetailModalProps) {
+  const supabase = createClient();
   const [role, setRole] = useState(user?.role || "scholar");
   const [gems, setGems] = useState<number>(user?.gems || 0);
-  const [streakCount, setStreakCount] = useState<number>(
-    user?.streakCount || 0
-  );
+  const [streakCount, setStreakCount] = useState<number>(user?.streak_count || 0);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -46,11 +44,11 @@ export default function UserDetailModal({
   const handleSave = async () => {
     setSaving(true);
     try {
-      await setDoc(
-        doc(db, "users", user.uid),
-        { role, gems, streakCount },
-        { merge: true }
-      );
+      const { error } = await supabase
+        .from("profiles")
+        .update({ role, gems, streak_count: streakCount })
+        .eq("id", user.id);
+      if (error) throw error;
       onSaved();
       onClose();
     } catch (e) {
@@ -68,7 +66,10 @@ export default function UserDetailModal({
     }
     setDeleting(true);
     try {
-      await deleteDoc(doc(db, "users", user.uid));
+      // NOTE: deleting from `profiles` is a soft delete here; to fully delete the
+      // auth user, call an Edge Function or API route using the service_role key.
+      const { error } = await supabase.from("profiles").delete().eq("id", user.id);
+      if (error) throw error;
       onSaved();
       onClose();
     } catch (e) {
@@ -79,29 +80,26 @@ export default function UserDetailModal({
     }
   };
 
-  const createdDate = user.createdAt?.toDate
-    ? user.createdAt.toDate().toLocaleDateString("id-ID")
+  const createdDate = user.created_at
+    ? new Date(user.created_at).toLocaleDateString("id-ID")
     : "—";
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center">
-      {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      {/* Modal */}
       <div className="relative bg-[#131b2e] border border-white/10 rounded-3xl w-full max-w-lg mx-4 shadow-2xl overflow-hidden">
-        {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-lg">
-              {(user.displayName || user.email || "U").charAt(0).toUpperCase()}
+              {(user.display_name || user.email || "U").charAt(0).toUpperCase()}
             </div>
             <div>
               <p className="font-bold text-white text-sm">
-                {user.displayName || "—"}
+                {user.display_name || "—"}
               </p>
               <p className="text-xs text-slate-400">{user.email}</p>
             </div>
@@ -114,23 +112,17 @@ export default function UserDetailModal({
           </button>
         </div>
 
-        {/* Stats read-only */}
         <div className="grid grid-cols-3 gap-3 px-6 py-5">
           {[
-            { label: "Total Qs", value: user.totalQuestionsDone || 0 },
-            { label: "Points", value: user.totalPoints || 0 },
+            { label: "Total Qs", value: user.total_questions_done || 0 },
+            { label: "Points", value: user.total_points || 0 },
             { label: "Accuracy", value: `${Math.round(user.accuracy || 0)}%` },
-            { label: "Level", value: user.currentLevel || 1 },
+            { label: "Level", value: user.current_level || 1 },
             { label: "Mastery", value: `${Math.round(user.mastery || 0)}%` },
             { label: "Joined", value: createdDate },
           ].map((s) => (
-            <div
-              key={s.label}
-              className="bg-white/5 rounded-xl p-3 text-center"
-            >
-              <p className="text-white font-black text-lg leading-tight">
-                {s.value}
-              </p>
+            <div key={s.label} className="bg-white/5 rounded-xl p-3 text-center">
+              <p className="text-white font-black text-lg leading-tight">{s.value}</p>
               <p className="text-slate-500 text-[10px] font-bold uppercase tracking-wider mt-0.5">
                 {s.label}
               </p>
@@ -138,7 +130,6 @@ export default function UserDetailModal({
           ))}
         </div>
 
-        {/* Editable Fields */}
         <div className="px-6 pb-3 space-y-4">
           <div>
             <label className="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
@@ -183,7 +174,6 @@ export default function UserDetailModal({
           </div>
         </div>
 
-        {/* Actions */}
         <div className="px-6 py-5 flex items-center justify-between gap-3 border-t border-white/10 mt-3">
           <button
             onClick={handleDelete}

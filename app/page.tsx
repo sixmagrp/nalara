@@ -24,8 +24,6 @@ import {
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import { doc, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { motion, AnimatePresence } from "framer-motion";
 import { MODULES as MODULES_DATA } from "@/lib/modules";
 import Image from "next/image";

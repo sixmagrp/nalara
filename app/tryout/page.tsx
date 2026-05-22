@@ -6,8 +6,6 @@ import { Button } from "@/components/ui/Button";
 import { Target, Clock, Award, Lock, PlayCircle, Loader2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 
 const TRYOUT_PACKAGES = [
   {
@@ -40,7 +38,7 @@ const TRYOUT_PACKAGES = [
 ];
 
 export default function TryOutPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, metadata, loading: authLoading, updateProfile } = useAuth();
   const router = useRouter();
   
   const [gems, setGems] = useState(0);
@@ -56,46 +54,32 @@ export default function TryOutPage() {
   }, [user, authLoading, router]);
 
   useEffect(() => {
-    async function fetchUserData() {
-      if (!user) return;
-      try {
-        const docSnap = await getDoc(doc(db, "users", user.uid));
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          setGems(data.gems || 0);
-          setUnlockedPackages(data.inventory?.unlockedTryouts || []);
-          // Let's assume there is a mock score mapping for the demo
-          setScores(data.tryoutScores || { "snbt-2024-1": 650 }); // Demo mock score
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
+    if (!authLoading && metadata) {
+      setGems(metadata.gems || 0);
+      setUnlockedPackages(metadata.inventory?.unlockedTryouts || []);
+      const prefs: any = metadata.preferences || {};
+      setScores(prefs.tryoutScores || { "snbt-2024-1": 650 });
+      setLoading(false);
     }
-    fetchUserData();
-  }, [user]);
+  }, [metadata, authLoading]);
 
   const handleUnlock = async (pkgId: string, price: number) => {
-    if (!user) return;
-    if (gems < price) return; // UI will disable it but double check
+    if (!user || !metadata) return;
+    if (gems < price) return;
 
     setUnlocking(pkgId);
     try {
       const newGems = gems - price;
       const newUnlocked = [...unlockedPackages, pkgId];
-      
-      const userRef = doc(db, "users", user.uid);
-      const docSnap = await getDoc(userRef);
-      const currentInventory = docSnap.exists() ? (docSnap.data().inventory || {}) : {};
-      
-      await setDoc(userRef, {
+      const currentInventory = metadata.inventory || { streakFreezes: 0, unlockedThemes: ["default"] };
+
+      await updateProfile({
         gems: newGems,
         inventory: {
           ...currentInventory,
-          unlockedTryouts: newUnlocked
-        }
-      }, { merge: true });
+          unlockedTryouts: newUnlocked,
+        },
+      });
 
       setGems(newGems);
       setUnlockedPackages(newUnlocked);

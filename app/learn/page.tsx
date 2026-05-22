@@ -4,8 +4,6 @@ import Link from 'next/link';
 import { Sigma, Triangle, TrendingUp, GitMerge, Shapes, Grid3X3, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useEffect, useState } from 'react';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { MODULES, ModuleData } from '@/lib/modules';
 import MathRenderer from '@/components/MathRenderer';
@@ -127,27 +125,15 @@ function ModuleCard({
 }
 
 export default function LearnPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, metadata, loading: authLoading } = useAuth();
   const router = useRouter();
-  const [domainProficiency, setDomainProficiency] = useState<Record<string, number>>({});
+  const domainProficiency = metadata?.domainProficiency || {};
 
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/auth");
     }
   }, [user, authLoading, router]);
-
-  useEffect(() => {
-    if (!user) return;
-
-    const unsubscribe = onSnapshot(doc(db, "users", user.uid), (doc) => {
-      if (doc.exists()) {
-        setDomainProficiency(doc.data().domainProficiency || {});
-      }
-    });
-
-    return () => unsubscribe();
-  }, [user]);
 
   // Use Skeleton Loader instead of returning null for a smooth UX
   if (authLoading || !user) {

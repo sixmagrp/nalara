@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
@@ -34,9 +34,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
-import { doc, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { handleFirestoreError, OperationType } from "@/lib/firestore-utils";
 import { useLanguage } from "@/lib/LanguageContext";
 
 const LEVELS = [
@@ -403,37 +400,23 @@ const MODULES_LIST = [
 ];
 
 export default function DashboardPage() {
-  const { user, loading } = useAuth();
+  const { user, metadata, loading } = useAuth();
   const router = useRouter();
   const { t } = useLanguage();
   const [selectedLevel, setSelectedLevel] = useState<any>(null);
-  const [userProfile, setUserProfile] = useState<any>(null);
-  const [weakTopics, setWeakTopics] = useState<any[]>([]);
-
+  const userProfile = metadata;
   useEffect(() => {
     if (!loading && !user) router.push("/auth");
   }, [user, loading, router]);
 
-  useEffect(() => {
-    if (user) {
-      const userRef = doc(db, "users", user.uid);
-      const unsubscribe = onSnapshot(userRef, (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          setUserProfile(data);
-          const proficiencies = data.domainProficiency || {};
-          const weak = MODULES_LIST
-            .map(topic => ({ topic, proficiency: Math.round((proficiencies[topic] as number) || 0) }))
-            .sort((a, b) => a.proficiency - b.proficiency)
-            .slice(0, 3);
-          setWeakTopics(weak);
-        }
-      }, (error) => {
-        handleFirestoreError(error, OperationType.GET, `users/${user.uid}`);
-      });
-      return () => unsubscribe();
-    }
-  }, [user]);
+  const weakTopics = useMemo(() => {
+    if (!userProfile) return [];
+    const proficiencies: any = userProfile.domainProficiency || {};
+    return MODULES_LIST
+      .map(topic => ({ topic, proficiency: Math.round((proficiencies[topic] as number) || 0) }))
+      .sort((a, b) => a.proficiency - b.proficiency)
+      .slice(0, 3);
+  }, [userProfile]);
 
   if (loading || !user) return null;
 
@@ -455,7 +438,7 @@ export default function DashboardPage() {
   for (let i = 6; i >= 0; i--) {
     const d = new Date(now.getTime() - (i * 86400000) + (7 * 60 * 60 * 1000));
     const dateStr = d.toISOString().split('T')[0];
-    const statsForDay = userProfile?.dailyStats?.[dateStr] || { total: 0 };
+    const statsForDay = userProfile?.preferences?.dailyStats?.[dateStr] || { total: 0 };
     const isMet = (statsForDay.total >= 10) || (i === 0 && isDailyGoalMet);
     past7Days.push({ dateStr, dayName: dayNames[d.getUTCDay()], isToday: i === 0, isMet });
   }
@@ -466,7 +449,7 @@ export default function DashboardPage() {
     const wib = new Date(d.getTime() + (7 * 60 * 60 * 1000));
     wib.setUTCDate(wib.getUTCDate() - (6 - i));
     const key = wib.toISOString().split('T')[0];
-    const stats = (userProfile?.dailyStats || {})[key] || { correct: 0, total: 0 };
+    const stats = (userProfile?.preferences?.dailyStats || {})[key] || { correct: 0, total: 0 };
     const acc = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
     const dayName = dayNames[wib.getUTCDay()];
     return { dayName, acc, key, total: stats.total, isToday: i === 6 };

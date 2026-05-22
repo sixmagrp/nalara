@@ -14,13 +14,11 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function AssistantPage() {
   const [showHint, setShowHint] = useState(false);
-  const { user, loading: authLoading } = useAuth();
+  const { user, metadata, loading: authLoading, updateProfile } = useAuth();
   const router = useRouter();
   
   const [gems, setGems] = useState(0);
@@ -39,22 +37,11 @@ export default function AssistantPage() {
   }, [user, authLoading, router]);
 
   useEffect(() => {
-    async function fetchUserData() {
-      if (!user) return;
-      try {
-        const docSnap = await getDoc(doc(db, "users", user.uid));
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          setGems(data.gems || 0);
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
+    if (!authLoading) {
+      setGems(metadata?.gems || 0);
+      setLoading(false);
     }
-    fetchUserData();
-  }, [user]);
+  }, [metadata, authLoading]);
 
   const handleAsk = async () => {
     if (!prompt.trim() || !user) return;
@@ -67,8 +54,7 @@ export default function AssistantPage() {
     setDeducting(true);
     try {
       const newGems = gems - COST_PER_PROMPT;
-      const userRef = doc(db, "users", user.uid);
-      await setDoc(userRef, { gems: newGems }, { merge: true });
+      await updateProfile({ gems: newGems });
       setGems(newGems);
       setPrompt("");
       setShowHint(false); // reset simulation

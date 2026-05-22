@@ -3,8 +3,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
-import { db } from "@/lib/firebase";
-import { doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft, Check, Sparkles, Trophy, Palette } from "lucide-react";
@@ -15,31 +13,24 @@ import { BADGE_REGISTRY, evaluateUnlockedBadges } from "@/lib/badges";
 import { playSound } from "@/lib/audio";
 
 export default function CardCustomizationPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, metadata, loading: authLoading, updateProfile } = useAuth();
   const router = useRouter();
-  const [userProfile, setUserProfile] = useState<any>(null);
   const [selectedTheme, setSelectedTheme] = useState("default");
   const [selectedBadges, setSelectedBadges] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+
+  const userProfile = metadata;
 
   useEffect(() => {
     if (!authLoading && !user) router.push("/auth");
   }, [user, authLoading, router]);
 
   useEffect(() => {
-    if (user) {
-      const userRef = doc(db, "users", user.uid);
-      const unsubscribe = onSnapshot(userRef, (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          setUserProfile(data);
-          setSelectedTheme(data.cardConfig?.themeId || "default");
-          setSelectedBadges(data.cardConfig?.badgeIds || []);
-        }
-      });
-      return () => unsubscribe();
+    if (metadata) {
+      setSelectedTheme(metadata.cardConfig?.themeId || "default");
+      setSelectedBadges(metadata.cardConfig?.badgeIds || []);
     }
-  }, [user]);
+  }, [metadata]);
 
   const unlockedBadges = evaluateUnlockedBadges(userProfile);
   const unlockedThemes = userProfile?.inventory?.unlockedThemes || ["default"];
@@ -60,10 +51,8 @@ export default function CardCustomizationPage() {
     if (!user) return;
     setIsSaving(true);
     try {
-      const userRef = doc(db, "users", user.uid);
-      await updateDoc(userRef, {
-        "cardConfig.themeId": selectedTheme,
-        "cardConfig.badgeIds": selectedBadges
+      await updateProfile({
+        cardConfig: { themeId: selectedTheme, badgeIds: selectedBadges },
       });
       playSound("levelup");
       router.push("/profile");

@@ -29,8 +29,6 @@ import { useLanguage } from "@/lib/LanguageContext";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
-import { doc, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { motion, AnimatePresence } from "framer-motion";
 import { MODULES as MODULES_DATA } from "@/lib/modules";
 
@@ -79,26 +77,17 @@ function getGlobalPercentile(points: number): string {
 }
 
 export default function MasteryPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, metadata, loading: authLoading } = useAuth();
   const router = useRouter();
   const { t } = useLanguage();
   const [selectedLevel, setSelectedLevel] = useState<any>(null);
-  const [userProfile, setUserProfile] = useState<any>(null);
   const [timeRange, setTimeRange] = useState<'7D' | '14D'>('14D');
+
+  const userProfile = metadata;
 
   useEffect(() => {
     if (!authLoading && !user) router.push("/auth");
   }, [user, authLoading, router]);
-
-  useEffect(() => {
-    if (user) {
-      const userRef = doc(db, 'users', user.uid);
-      const unsubscribe = onSnapshot(userRef, (doc) => {
-        if (doc.exists()) setUserProfile(doc.data());
-      });
-      return () => unsubscribe();
-    }
-  }, [user]);
 
   if (authLoading || !user) {
     return (
@@ -131,7 +120,7 @@ export default function MasteryPage() {
     const wib = new Date(d.getTime() + (7 * 60 * 60 * 1000));
     wib.setUTCDate(wib.getUTCDate() - (rangeDays - 1 - i));
     const key = wib.toISOString().split('T')[0];
-    const stats = (userProfile?.dailyStats || {})[key] || { correct: 0, total: 0 };
+    const stats = (userProfile?.preferences?.dailyStats || {})[key] || { correct: 0, total: 0 };
     const acc = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
     const dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
     return { dayName: dayNames[wib.getUTCDay()], acc, key, total: stats.total };

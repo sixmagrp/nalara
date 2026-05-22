@@ -1,158 +1,72 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
-import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/lib/LanguageContext";
-import { 
-  Mail, 
-  Lock, 
-  User as UserIcon, 
-  Phone, 
-  ChevronLeft, 
-  Loader2, 
-  CheckCircle2, 
-  AlertCircle,
-  ArrowRight
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 
-type AuthMode = "login" | "register" | "forgot-password" | "phone" | "otp";
+type Mode = "signin" | "signup" | "reset";
 
 export default function AuthPage() {
-  const { 
-    signInWithGoogle, 
-    signInWithEmail, 
-    signUpWithEmail, 
-    resetPassword, 
-    setupPhoneAuth 
-  } = useAuth();
   const { t } = useLanguage();
+  const { signInWithEmail, signUpWithEmail, signInWithGoogle, resetPassword } =
+    useAuth();
   const router = useRouter();
-  
-  const [mode, setMode] = useState<AuthMode>("login");
+  const search = useSearchParams();
+  const redirectTo = search.get("redirectTo") || "/dashboard";
+
+  const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [otp, setOtp] = useState("");
-  const [confirmationResult, setConfirmationResult] = useState<any>(null);
-  
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const changeMode = (newMode: AuthMode) => {
-    setMode(newMode);
-    setError("");
-    setSuccess("");
-  };
-
-  const { user } = useAuth();
-
-  useEffect(() => {
-    if (user) {
-      router.push("/practice");
-    }
-  }, [user, router]);
-
-  const handleGoogleSignIn = () => {
-    // Popup blocking fix: call signInWithGoogle synchronously in the event handler
-    // before React processes state transitions and invalidates the user gesture.
-    signInWithGoogle()
-      .then(() => {
-        router.push("/practice");
-      })
-      .catch((err: any) => {
-        setError(err?.message ? `Google Sign-In failed: ${err.message}` : "Failed to sign in with Google.");
-        setLoading(false);
-      });
-  };
-
-  const handleEmailLogin = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+    setInfo(null);
+    setLoading(true);
     try {
-      setError("");
-      setLoading(true);
-      await signInWithEmail(email, password);
-      router.push("/practice");
-    } catch (err: any) {
-      setError(err?.message ? `Invalid email or password. (${err.code})` : "Invalid email or password.");
+      if (mode === "signin") {
+        const { error } = await signInWithEmail(email, password);
+        if (error) setError(error);
+        else router.push(redirectTo);
+      } else if (mode === "signup") {
+        const { error } = await signUpWithEmail(email, password, name);
+        if (error) setError(error);
+        else setInfo("Cek email kamu untuk konfirmasi. Setelah verifikasi, login kembali.");
+      } else {
+        const { error } = await resetPassword(email);
+        if (error) setError(error);
+        else setInfo("Link reset password telah dikirim ke email kamu.");
+      }
+    } finally {
       setLoading(false);
     }
   };
 
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleGoogle = async () => {
+    setError(null);
+    setLoading(true);
     try {
-      setError("");
-      setLoading(true);
-      await signUpWithEmail(email, password, name);
-      router.push("/practice");
-    } catch (err: any) {
-      setError("Registration failed. Email might already be in use.");
+      await signInWithGoogle();
+      // OAuth redirects, no further action here
+    } catch (e: any) {
+      setError(e?.message || "Google sign-in gagal.");
       setLoading(false);
     }
-  };
-
-  const handleResetPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      setError("");
-      setLoading(true);
-      await resetPassword(email);
-      setSuccess("Reset link sent to your email!");
-      setLoading(false);
-    } catch (err: any) {
-      setError("User not found or email invalid.");
-      setLoading(false);
-    }
-  };
-
-  const handlePhoneSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      setError("");
-      setLoading(true);
-      const result = await setupPhoneAuth(phoneNumber, "recaptcha-container");
-      setConfirmationResult(result);
-      setMode("otp");
-      setLoading(false);
-    } catch (err: any) {
-      setError("Invalid phone number or reCAPTCHA failed.");
-      setLoading(false);
-    }
-  };
-
-  const handleOtpVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      setError("");
-      setLoading(true);
-      await confirmationResult.confirm(otp);
-      router.push("/practice");
-    } catch (err: any) {
-      setError("Invalid OTP code.");
-      setLoading(false);
-    }
-  };
-
-  const formVariants = {
-    initial: { opacity: 0, x: 20 },
-    animate: { opacity: 1, x: 0 },
-    exit: { opacity: 0, x: -20 },
   };
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#faf8ff] font-sans">
-      <div id="recaptcha-container"></div>
-      
       <div className="mb-8 text-center">
         <Link href="/">
-          <motion.h1 
+          <motion.h1
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-4xl font-black tracking-tighter text-indigo-600 uppercase mb-2"
@@ -165,275 +79,156 @@ export default function AuthPage() {
         </p>
       </div>
 
-      <Card className="w-full max-w-md p-6 sm:p-8 shadow-2xl shadow-indigo-100/50 border-slate-100 overflow-hidden">
-        <AnimatePresence mode="wait">
-          {mode === "login" && (
-            <motion.div 
-              key="login"
-              variants={formVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="space-y-6"
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.4 }}
+        className="w-full max-w-md bg-white p-8 rounded-2xl border border-slate-100 shadow-2xl shadow-indigo-100/50"
+      >
+        <h2 className="text-2xl font-bold text-slate-900 mb-1">
+          {mode === "signin" && "Welcome back"}
+          {mode === "signup" && "Create your account"}
+          {mode === "reset" && "Reset password"}
+        </h2>
+        <p className="text-slate-500 text-sm mb-6">
+          {mode === "signin" && "Login untuk lanjut belajar."}
+          {mode === "signup" && "Daftar gratis dan mulai perjalananmu."}
+          {mode === "reset" && "Kami akan kirim link ke emailmu."}
+        </p>
+
+        {mode !== "reset" && (
+          <>
+            <button
+              onClick={handleGoogle}
+              disabled={loading}
+              className="w-full border border-slate-200 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-50 transition-colors mb-4 disabled:opacity-50"
             >
-              <div className="text-center mb-2">
-                <h2 className="text-2xl font-bold text-slate-900">{t('auth.welcomeBack')}</h2>
-                <p className="text-sm text-slate-500 mt-1">{t('auth.signInToContinue')}</p>
-              </div>
+              Continue with Google
+            </button>
 
-              <form onSubmit={handleEmailLogin} className="space-y-4">
-                <div className="space-y-2">
-                  <div className="relative group">
-                    <Mail className="absolute left-3 top-3 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-                    <input
-                      type="email"
-                      placeholder="Email Address"
-                      required
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </div>
-                  <div className="relative group">
-                    <Lock className="absolute left-3 top-3 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-                    <input
-                      type="password"
-                      placeholder={t('auth.password')}
-                      required
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                  </div>
-                  <button 
-                    type="button"
-                    onClick={() => changeMode("forgot-password")}
-                    className="text-xs font-bold text-indigo-600 hover:text-indigo-700 ml-1"
-                  >
-                    {t('auth.forgotPassword')}
-                  </button>
-                </div>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex-1 h-px bg-slate-200" />
+              <span className="text-xs text-slate-400 font-bold">OR</span>
+              <div className="flex-1 h-px bg-slate-200" />
+            </div>
+          </>
+        )}
 
-                {error && <div className="flex items-center gap-2 p-3 bg-red-50 text-red-600 text-xs font-bold rounded-lg border border-red-100 animate-shake"><AlertCircle className="w-4 h-4" /> {error}</div>}
-
-                <Button type="submit" disabled={loading} className="w-full py-6 rounded-xl text-md font-bold shadow-lg shadow-indigo-200">
-                  {loading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : t('auth.signIn')}
-                </Button>
-              </form>
-
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-100"></div></div>
-                <div className="relative flex justify-center text-xs uppercase"><span className="bg-white px-3 text-slate-400 font-bold tracking-widest">{t('auth.continueWith')}</span></div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <Button variant="secondary" onClick={handleGoogleSignIn} disabled={loading} className="py-6 rounded-xl border-slate-200 font-bold text-slate-700 bg-white hover:bg-slate-50">
-                   <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path></svg>
-                   Google
-                </Button>
-                <Button variant="secondary" onClick={() => changeMode("phone")} disabled={loading} className="py-6 rounded-xl border-slate-200 font-bold text-slate-700 bg-white hover:bg-slate-50">
-                   <Phone className="w-5 h-5 mr-2 text-indigo-600" />
-                   {t('auth.phoneLogin').split(' ')[0]}
-                </Button>
-              </div>
-
-                {t('auth.noAccount')}{" "}
-                <button onClick={() => changeMode("register")} className="text-indigo-600 font-bold hover:underline">{t('auth.registerNow')}</button>
-            </motion.div>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          {mode === "signup" && (
+            <div>
+              <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                Full Name
+              </label>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                placeholder="Nama lengkap"
+              />
+            </div>
           )}
 
-          {mode === "register" && (
-            <motion.div 
-              key="register"
-              variants={formVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="space-y-6"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <button onClick={() => changeMode("login")} className="p-2 hover:bg-slate-100 rounded-full transition-colors"><ChevronLeft className="w-5 h-5 text-slate-600" /></button>
-                <h2 className="text-2xl font-bold text-slate-900">{t('auth.createAccount')}</h2>
-              </div>
+          <div>
+            <label className="text-xs font-bold text-slate-700 block mb-1.5">
+              Email
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+              placeholder="you@example.com"
+            />
+          </div>
 
-              <form onSubmit={handleRegister} className="space-y-4">
-                <div className="space-y-2">
-                  <div className="relative group">
-                    <UserIcon className="absolute left-3 top-3 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-                    <input
-                      type="text"
-                      placeholder={t('auth.fullName')}
-                      required
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                    />
-                  </div>
-                  <div className="relative group">
-                    <Mail className="absolute left-3 top-3 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-                    <input
-                      type="email"
-                      placeholder="Email Address"
-                      required
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </div>
-                  <div className="relative group">
-                    <Lock className="absolute left-3 top-3 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-                    <input
-                      type="password"
-                      placeholder={t('auth.createPassword')}
-                      required
-                      minLength={6}
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                {error && <div className="flex items-center gap-2 p-3 bg-red-50 text-red-600 text-xs font-bold rounded-lg border border-red-100"><AlertCircle className="w-4 h-4" /> {error}</div>}
-
-                <Button type="submit" disabled={loading} className="w-full py-6 rounded-xl text-md font-bold shadow-lg shadow-indigo-200">
-                  {loading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : t('auth.startJourney')}
-                </Button>
-              </form>
-            </motion.div>
+          {mode !== "reset" && (
+            <div>
+              <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                Password
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                placeholder="••••••••"
+              />
+            </div>
           )}
 
-          {mode === "forgot-password" && (
-            <motion.div 
-              key="forgot"
-              variants={formVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="space-y-6"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <button onClick={() => changeMode("login")} className="p-2 hover:bg-slate-100 rounded-full transition-colors"><ChevronLeft className="w-5 h-5 text-slate-600" /></button>
-                <h2 className="text-2xl font-bold text-slate-900">{t('auth.resetPassword')}</h2>
-              </div>
-
-              <p className="text-sm text-slate-500">{t('auth.enterEmailReset')}</p>
-
-              <form onSubmit={handleResetPassword} className="space-y-4">
-                <div className="relative group">
-                  <Mail className="absolute left-3 top-3 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-                  <input
-                    type="email"
-                    placeholder="Email Address"
-                    required
-                    className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-
-                {error && <div className="flex items-center gap-2 p-3 bg-red-50 text-red-600 text-xs font-bold rounded-lg border border-red-100"><AlertCircle className="w-4 h-4" /> {error}</div>}
-                
-                {success ? (
-                  <div className="flex items-center gap-2 p-4 bg-green-50 text-green-700 text-sm font-bold rounded-xl border border-green-100">
-                    <CheckCircle2 className="w-5 h-5" /> {t('auth.resetLinkSent')}
-                  </div>
-                ) : (
-                  <Button type="submit" disabled={loading} className="w-full py-6 rounded-xl text-md font-bold shadow-lg shadow-indigo-200">
-                    {loading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : t('auth.sendResetLink')}
-                  </Button>
-                )}
-              </form>
-            </motion.div>
+          {error && (
+            <div className="text-xs text-red-600 font-semibold bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+              {error}
+            </div>
+          )}
+          {info && (
+            <div className="text-xs text-emerald-700 font-semibold bg-emerald-50 border border-emerald-100 rounded-lg px-3 py-2">
+              {info}
+            </div>
           )}
 
-          {mode === "phone" && (
-            <motion.div 
-              key="phone"
-              variants={formVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="space-y-6"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <button onClick={() => changeMode("login")} className="p-2 hover:bg-slate-100 rounded-full transition-colors"><ChevronLeft className="w-5 h-5 text-slate-600" /></button>
-                <h2 className="text-2xl font-bold text-slate-900">{t('auth.phoneLogin')}</h2>
-              </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200 text-white font-bold py-3 rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+            {mode === "signin" && "Sign In"}
+            {mode === "signup" && "Create Account"}
+            {mode === "reset" && "Send Reset Link"}
+          </button>
+        </form>
 
-              <p className="text-sm text-slate-500">{t('auth.phoneIntro')}</p>
-
-              <form onSubmit={handlePhoneSubmit} className="space-y-4">
-                <div className="relative group">
-                  <Phone className="absolute left-3 top-3 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-                  <input
-                    type="tel"
-                    placeholder="+62 812-3456-7890"
-                    required
-                    className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium"
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                  />
-                </div>
-
-                {error && <div className="flex items-center gap-2 p-3 bg-red-50 text-red-600 text-xs font-bold rounded-lg border border-red-100"><AlertCircle className="w-4 h-4" /> {error}</div>}
-
-                <Button type="submit" disabled={loading} className="w-full py-6 rounded-xl text-md font-bold shadow-lg shadow-indigo-200">
-                  {loading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : t('auth.sendOtp')}
-                </Button>
-              </form>
-            </motion.div>
+        <div className="mt-6 text-sm text-center text-slate-600 space-x-3">
+          {mode === "signin" && (
+            <>
+              <button
+                onClick={() => { setMode("signup"); setError(null); setInfo(null); }}
+                className="text-indigo-600 font-bold hover:text-indigo-700"
+              >
+                Sign up
+              </button>
+              <span>·</span>
+              <button
+                onClick={() => { setMode("reset"); setError(null); setInfo(null); }}
+                className="text-indigo-600 font-bold hover:text-indigo-700"
+              >
+                Forgot password?
+              </button>
+            </>
           )}
-
-          {mode === "otp" && (
-            <motion.div 
-              key="otp"
-              variants={formVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="space-y-6"
+          {mode === "signup" && (
+            <button
+              onClick={() => { setMode("signin"); setError(null); setInfo(null); }}
+              className="text-indigo-600 font-bold hover:text-indigo-700"
             >
-              <div className="flex items-center gap-2 mb-2">
-                <button onClick={() => changeMode("phone")} className="p-2 hover:bg-slate-100 rounded-full transition-colors"><ChevronLeft className="w-5 h-5 text-slate-600" /></button>
-                <h2 className="text-2xl font-bold text-slate-900">{t('auth.verifyOtp')}</h2>
-              </div>
-
-              <p className="text-sm text-slate-500 text-center">{t('auth.enterOtpSent')} <span className="font-bold text-slate-900">{phoneNumber}</span></p>
-
-              <form onSubmit={handleOtpVerify} className="space-y-4">
-                <div className="flex justify-center">
-                  <input
-                    type="text"
-                    maxLength={6}
-                    placeholder="000 000"
-                    required
-                    className="w-48 text-center text-3xl tracking-[0.5em] py-4 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-black"
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                  />
-                </div>
-
-                {error && <div className="flex items-center gap-2 p-3 bg-red-50 text-red-600 text-xs font-bold rounded-lg border border-red-100"><AlertCircle className="w-4 h-4" /> {error}</div>}
-
-                <Button type="submit" disabled={loading} className="w-full py-6 rounded-xl text-md font-bold shadow-lg shadow-indigo-200 group">
-                  {loading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : (
-                    <span className="flex items-center justify-center gap-2">{t('auth.verifyAndContinue')} <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" /></span>
-                  )}
-                </Button>
-              </form>
-            </motion.div>
+              Already have an account? Sign in
+            </button>
           )}
-        </AnimatePresence>
-      </Card>
-      
-      <motion.p 
+          {mode === "reset" && (
+            <button
+              onClick={() => { setMode("signin"); setError(null); setInfo(null); }}
+              className="text-indigo-600 font-bold hover:text-indigo-700"
+            >
+              Back to sign in
+            </button>
+          )}
+        </div>
+      </motion.div>
+
+      <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
         className="mt-8 text-xs text-slate-400 text-center max-w-xs"
       >
-        {t('auth.termsAndPrivacy')}. Securely managed by Firebase.
+        Securely powered by Supabase.
       </motion.p>
     </div>
   );

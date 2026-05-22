@@ -5,9 +5,6 @@ import { ArrowLeft, User, Pencil, ShieldCheck, Award, BookOpen, Plus, Bell, Gift
 import { useAuth } from '@/components/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
-import { db, auth } from '@/lib/firebase';
-import { updateProfile } from 'firebase/auth';
 import Image from 'next/image';
 
 interface UserProfileData {
@@ -35,9 +32,9 @@ const DEFAULT_PROFILE: UserProfileData = {
 };
 
 export default function EditProfilePage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, metadata, profile, loading: authLoading, updateProfile, refreshProfile } = useAuth();
   const router = useRouter();
-  
+
   const [profileData, setProfileData] = useState<UserProfileData>(DEFAULT_PROFILE);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -49,33 +46,22 @@ export default function EditProfilePage() {
   }, [user, authLoading, router]);
 
   useEffect(() => {
-    async function loadProfile() {
-      if (!user) return;
-      try {
-        const docRef = doc(db, "users", user.uid);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          setProfileData({
-            thinkMode: data.thinkMode ?? DEFAULT_PROFILE.thinkMode,
-            difficultyDefault: data.difficultyDefault ?? DEFAULT_PROFILE.difficultyDefault,
-            interests: data.interests ?? DEFAULT_PROFILE.interests,
-            pushNotifications: data.pushNotifications ?? DEFAULT_PROFILE.pushNotifications,
-            emailDigest: data.emailDigest ?? DEFAULT_PROFILE.emailDigest,
-            showcasedRewards: data.showcasedRewards ?? DEFAULT_PROFILE.showcasedRewards,
-            scholarLevel: data.scholarLevel ?? DEFAULT_PROFILE.scholarLevel,
-            displayName: data.displayName ?? user.displayName ?? "",
-            photoURL: data.photoURL ?? user.photoURL ?? "",
-          });
-        }
-      } catch (error) {
-        console.error("Error loading profile:", error);
-      } finally {
-        setLoading(false);
-      }
+    if (!authLoading && metadata) {
+      const prefs: any = metadata.preferences || {};
+      setProfileData({
+        thinkMode: prefs.thinkMode ?? DEFAULT_PROFILE.thinkMode,
+        difficultyDefault: prefs.difficultyDefault ?? DEFAULT_PROFILE.difficultyDefault,
+        interests: prefs.interests ?? DEFAULT_PROFILE.interests,
+        pushNotifications: prefs.pushNotifications ?? DEFAULT_PROFILE.pushNotifications,
+        emailDigest: prefs.emailDigest ?? DEFAULT_PROFILE.emailDigest,
+        showcasedRewards: prefs.showcasedRewards ?? DEFAULT_PROFILE.showcasedRewards,
+        scholarLevel: prefs.scholarLevel ?? DEFAULT_PROFILE.scholarLevel,
+        displayName: profile?.display_name ?? "",
+        photoURL: profile?.photo_url ?? "",
+      });
+      setLoading(false);
     }
-    loadProfile();
-  }, [user]);
+  }, [metadata, profile, authLoading]);
 
   if (authLoading || !user || loading) {
     return (
@@ -89,22 +75,28 @@ export default function EditProfilePage() {
   const avatarUrl = user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}&backgroundColor=131b2e`;
 
   const handleSave = async () => {
-    if (!auth.currentUser) return;
+    if (!user) return;
     setSaving(true);
     try {
-      // 1. Update Firebase Auth Profile
-      await updateProfile(auth.currentUser, {
-        displayName: profileData.displayName,
-        photoURL: profileData.photoURL
-      });
+      // Split saved fields: display_name + photo_url are top-level profile columns,
+      // the rest go into the `preferences` jsonb bag.
+      const { displayName, photoURL, ...rest } = profileData;
 
-      // 2. Update Firestore
-      const docRef = doc(db, "users", user.uid);
-      await setDoc(docRef, { 
-        ...profileData,
-        uid: user.uid,
-        email: user.email,
-      }, { merge: true });
+      // Use Supabase client directly to update display_name + photo_url
+      const { createClient } = await import("@/lib/supabase/client");
+      const supabase = createClient();
+      await supabase
+        .from("profiles")
+        .update({
+          display_name: displayName,
+          photo_url: photoURL,
+        })
+        .eq("id", user.uid);
+
+      await updateProfile({
+        preferences: { ...(metadata?.preferences || {}), ...rest },
+      });
+      await refreshProfile();
 
       router.push("/profile");
     } catch (error) {

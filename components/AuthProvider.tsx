@@ -1,215 +1,216 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { 
-  User, 
-  onAuthStateChanged, 
-  signInWithPopup, 
-  signInWithRedirect,
-  GoogleAuthProvider, 
-  signOut,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  sendPasswordResetEmail,
-  signInWithPhoneNumber,
-  RecaptchaVerifier,
-  updateProfile,
-  ConfirmationResult
-} from 'firebase/auth';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from '@/lib/firebase';
-import { handleFirestoreError, OperationType } from '@/lib/firestore-utils';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import type { Session } from "@supabase/supabase-js";
+import {
+  AppUser,
+  LegacyMetadata,
+  UserProfile,
+  legacyMetadataToDbPatch,
+  profileToLegacyMetadata,
+} from "@/lib/types";
 
 interface AuthContextType {
-  user: User | null;
+  user: AppUser | null;
+  profile: UserProfile | null;
+  /** Camel-cased view of profile — drop-in replacement for the old Clerk `unsafeMetadata`. */
+  metadata: LegacyMetadata | null;
   loading: boolean;
+
   signInWithGoogle: () => Promise<void>;
-  signInWithEmail: (email: string, password: string) => Promise<void>;
-  signUpWithEmail: (email: string, password: string, name: string) => Promise<void>;
-  resetPassword: (email: string) => Promise<void>;
-  setupPhoneAuth: (phoneNumber: string, containerId: string) => Promise<ConfirmationResult>;
+  signInWithEmail: (email: string, password: string) => Promise<{ error: string | null }>;
+  signUpWithEmail: (
+    email: string,
+    password: string,
+    name: string
+  ) => Promise<{ error: string | null }>;
+  resetPassword: (email: string) => Promise<{ error: string | null }>;
   logout: () => Promise<void>;
+
+  /** Patch profile in DB. Accepts camelCase keys (legacy unsafeMetadata shape). */
+  updateProfile: (patch: Partial<LegacyMetadata>) => Promise<void>;
+  /** Force refresh profile data from DB. */
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
+  profile: null,
+  metadata: null,
   loading: true,
   signInWithGoogle: async () => {},
-  signInWithEmail: async () => {},
-  signUpWithEmail: async () => {},
-  resetPassword: async () => {},
-  setupPhoneAuth: async () => ({} as ConfirmationResult),
+  signInWithEmail: async () => ({ error: null }),
+  signUpWithEmail: async () => ({ error: null }),
+  resetPassword: async () => ({ error: null }),
   logout: async () => {},
+  updateProfile: async () => {},
+  refreshProfile: async () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
 
+function sessionToAppUser(session: Session | null, profile: UserProfile | null): AppUser | null {
+  if (!session?.user) return null;
+  return {
+    uid: session.user.id,
+    email: session.user.email || null,
+    displayName:
+      profile?.display_name ||
+      (session.user.user_metadata?.full_name as string) ||
+      (session.user.user_metadata?.name as string) ||
+      session.user.email?.split("@")[0] ||
+      null,
+    photoURL:
+      profile?.photo_url ||
+      (session.user.user_metadata?.avatar_url as string) ||
+      null,
+  };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  // IMPORTANT: useState lazy init makes the supabase client stable across renders,
+  // so useEffect below doesn't re-fire on every render (which used to cause blank-screen flicker).
+  const [supabase] = useState(() => createClient());
+  const [session, setSession] = useState<Session | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
-      
-      if (currentUser) {
-        // Ensure user profile exists in Firestore
-        try {
-          const userRef = doc(db, 'users', currentUser.uid);
-          const userSnap = await getDoc(userRef);
-          
-          if (!userSnap.exists()) {
-            await setDoc(userRef, {
-              uid: currentUser.uid,
-              email: currentUser.email,
-              displayName: currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
-              photoURL: currentUser.photoURL,
-              createdAt: serverTimestamp(),
-              mastery: 0,
-              learningPathProgress: 0,
-              streakCount: 0,
-              lastActivityDate: serverTimestamp(),
-              dailyQuestionsDone: 0,
-              totalQuestionsDone: 0,
-              accuracy: 0,
-              domainProficiency: {},
-              inventory: { streakFreezes: 0, unlockedThemes: ["default"] }
-            });
-          } else {
-            // Update photo / displayName if changed — use merge to avoid overwriting other fields
-            // Wrapped separately so failure here doesn't break auth flow
-            try {
-              await setDoc(userRef, {
-                photoURL: currentUser.photoURL,
-                displayName: currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
-              }, { merge: true });
-            } catch (updateError) {
-              // Non-critical — profile sync failed but user is still authenticated
-              console.warn('Profile sync update skipped:', updateError);
-            }
-          }
-        } catch (error) {
-          handleFirestoreError(error, OperationType.WRITE, `users/${currentUser.uid}`);
-        }
+  const fetchProfile = useCallback(
+    async (userId: string) => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .single();
+      if (error) {
+        console.error("Failed to fetch profile:", error.message);
+        return null;
       }
-      
+      return data as UserProfile;
+    },
+    [supabase]
+  );
+
+  const refreshProfile = useCallback(async () => {
+    if (!session?.user) return;
+    const p = await fetchProfile(session.user.id);
+    setProfile(p);
+  }, [session, fetchProfile]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    // Initial session fetch (runs once on mount because `supabase` is now stable)
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!mounted) return;
+      setSession(data.session);
+      if (data.session?.user) {
+        const p = await fetchProfile(data.session.user.id);
+        if (mounted) setProfile(p);
+      }
       setLoading(false);
     });
 
-    return () => unsubscribe();
-  }, []);
-
-  const createUserProfile = async (currentUser: User, name?: string) => {
-    try {
-      const userRef = doc(db, 'users', currentUser.uid);
-      const userSnap = await getDoc(userRef);
-      
-      if (!userSnap.exists()) {
-        await setDoc(userRef, {
-          uid: currentUser.uid,
-          email: currentUser.email,
-          displayName: name || currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
-          photoURL: currentUser.photoURL,
-          createdAt: serverTimestamp(),
-          mastery: 0,
-          learningPathProgress: 0,
-          streakCount: 0,
-          lastActivityDate: serverTimestamp(),
-          dailyQuestionsDone: 0,
-          totalQuestionsDone: 0,
-          accuracy: 0,
-          domainProficiency: {},
-          inventory: { streakFreezes: 0, unlockedThemes: ["default"] }
-        });
-      } else if (currentUser.photoURL || name) {
-        // Update profile details if they changed or are provided
-        const updates: any = {};
-        if (currentUser.photoURL) updates.photoURL = currentUser.photoURL;
-        if (name) updates.displayName = name;
-        
-        await setDoc(userRef, updates, { merge: true });
+    // Subscribe to auth changes (sign-in / sign-out / token refresh)
+    const { data: sub } = supabase.auth.onAuthStateChange(async (event, newSession) => {
+      if (!mounted) return;
+      setSession(newSession);
+      // Only refetch profile on actual sign-in/out, NOT on token refresh — refresh
+      // happens every hour and would needlessly cause re-renders / loading flicker.
+      if (event === "SIGNED_IN" || event === "USER_UPDATED") {
+        if (newSession?.user) {
+          const p = await fetchProfile(newSession.user.id);
+          if (mounted) setProfile(p);
+        }
+      } else if (event === "SIGNED_OUT") {
+        if (mounted) setProfile(null);
       }
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `users/${currentUser.uid}`);
-    }
-  };
+    });
+
+    return () => {
+      mounted = false;
+      sub.subscription.unsubscribe();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase]);
 
   const signInWithGoogle = async () => {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-    try {
-      // Use popup. Redirect fails on Safari/iOS due to Intelligent Tracking Prevention (cross-site cookies)
-      await signInWithPopup(auth, provider);
-    } catch (error: any) {
-      // Only re-throw actual auth errors (not Firestore errors)
-      if (error?.code?.startsWith('auth/')) {
-        console.error("Error signing in with Google", error);
-        throw error;
-      }
-      console.warn('Non-auth error during Google sign-in flow:', error);
-    }
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
   };
 
   const signInWithEmail = async (email: string, password: string) => {
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-    } catch (error) {
-      console.error("Error signing in with Email", error);
-      throw error;
-    }
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    return { error: error?.message || null };
   };
 
   const signUpWithEmail = async (email: string, password: string, name: string) => {
-    try {
-      const result = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(result.user, { displayName: name });
-      await createUserProfile(result.user, name);
-    } catch (error) {
-      console.error("Error signing up with Email", error);
-      throw error;
-    }
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name },
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+    return { error: error?.message || null };
   };
 
   const resetPassword = async (email: string) => {
-    try {
-      await sendPasswordResetEmail(auth, email);
-    } catch (error) {
-      console.error("Error resetting password", error);
-      throw error;
-    }
-  };
-
-  const setupPhoneAuth = async (phoneNumber: string, containerId: string) => {
-    try {
-      const recaptchaVerifier = new RecaptchaVerifier(auth, containerId, {
-        size: 'invisible'
-      });
-      return await signInWithPhoneNumber(auth, phoneNumber, recaptchaVerifier);
-    } catch (error) {
-      console.error("Error setup phone auth", error);
-      throw error;
-    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth/reset`,
+    });
+    return { error: error?.message || null };
   };
 
   const logout = async () => {
-    try {
-      await signOut(auth);
-    } catch (error) {
-      console.error("Error signing out", error);
-    }
+    await supabase.auth.signOut();
+    setProfile(null);
   };
 
+  const updateProfile = async (patch: Partial<LegacyMetadata>) => {
+    if (!session?.user) return;
+    const dbPatch = legacyMetadataToDbPatch(patch);
+    if (Object.keys(dbPatch).length === 0) return;
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .update(dbPatch)
+      .eq("id", session.user.id)
+      .select()
+      .single();
+
+    if (error) {
+      console.error("updateProfile failed:", error.message);
+      return;
+    }
+    setProfile(data as UserProfile);
+  };
+
+  const user = sessionToAppUser(session, profile);
+  const metadata = profileToLegacyMetadata(profile);
+
   return (
-    <AuthContext.Provider value={{ 
-      user, 
-      loading, 
-      signInWithGoogle, 
-      signInWithEmail, 
-      signUpWithEmail, 
-      resetPassword,
-      setupPhoneAuth,
-      logout 
-    }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        profile,
+        metadata,
+        loading,
+        signInWithGoogle,
+        signInWithEmail,
+        signUpWithEmail,
+        resetPassword,
+        logout,
+        updateProfile,
+        refreshProfile,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

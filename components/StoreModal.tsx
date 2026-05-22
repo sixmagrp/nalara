@@ -6,8 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Card } from "./ui/Card";
 import { Button } from "./ui/Button";
 import { CARD_THEMES, DIAMOND_PACKS } from "@/lib/store";
-import { doc, updateDoc, increment, arrayUnion } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { useAuth } from "@/components/AuthProvider";
 import { playSound } from "@/lib/audio";
 
 interface StoreModalProps {
@@ -25,14 +24,15 @@ export default function StoreModal({ isOpen, onClose, userProfile, uid }: StoreM
   const gems = userProfile?.gems || 0;
   const unlockedThemes = userProfile?.inventory?.unlockedThemes || ["default"];
 
+  const { user, metadata, updateProfile } = useAuth();
+
   const handleTopUp = async (amount: number) => {
+    if (!user) return;
     setIsProcessing(true);
     try {
-      const userRef = doc(db, "users", uid);
-      await updateDoc(userRef, {
-        gems: increment(amount)
-      });
-      playSound("levelup"); // Use a rewarding sound
+      const currentGems = metadata?.gems || 0;
+      await updateProfile({ gems: currentGems + amount });
+      playSound("levelup");
       setSuccessMsg(`Succesfully added ${amount} Diamonds!`);
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (e) {
@@ -43,13 +43,20 @@ export default function StoreModal({ isOpen, onClose, userProfile, uid }: StoreM
   };
 
   const handleBuyTheme = async (theme: typeof CARD_THEMES[0]) => {
+    if (!user) return;
     if (gems < theme.price) return;
     setIsProcessing(true);
     try {
-      const userRef = doc(db, "users", uid);
-      await updateDoc(userRef, {
-        gems: increment(-theme.price),
-        "inventory.unlockedThemes": arrayUnion(theme.id)
+      const currentGems = metadata?.gems || 0;
+      const currentInventory = metadata?.inventory || { streakFreezes: 0, unlockedThemes: ["default"] };
+      const currentThemes = currentInventory.unlockedThemes || ["default"];
+
+      await updateProfile({
+        gems: currentGems - theme.price,
+        inventory: {
+          ...currentInventory,
+          unlockedThemes: [...currentThemes, theme.id],
+        },
       });
       playSound("levelup");
       setSuccessMsg(`Unlocked ${theme.name}!`);

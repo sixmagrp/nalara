@@ -3,18 +3,13 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { BADGE_REGISTRY, evaluateUnlockedBadges, BadgeTier, BadgeCategory } from "@/lib/badges";
 import { Loader2, ArrowLeft, Trophy, Lock } from "lucide-react";
 import Link from "next/link";
 
 export default function BadgesPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, metadata, loading: authLoading } = useAuth();
   const router = useRouter();
-  
-  const [unlockedIds, setUnlockedIds] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -22,26 +17,7 @@ export default function BadgesPage() {
     }
   }, [user, authLoading, router]);
 
-  useEffect(() => {
-    async function fetchUserData() {
-      if (!user) return;
-      try {
-        const docSnap = await getDoc(doc(db, "users", user.uid));
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          const earned = evaluateUnlockedBadges(data);
-          setUnlockedIds(earned);
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchUserData();
-  }, [user]);
-
-  if (authLoading || !user || loading) {
+  if (authLoading || !user) {
     return (
       <div className="min-h-screen bg-[#faf8ff] flex flex-col items-center justify-center">
         <Loader2 className="w-10 h-10 text-indigo-600 animate-spin mb-4" />
@@ -49,6 +25,8 @@ export default function BadgesPage() {
       </div>
     );
   }
+
+  const unlockedIds = metadata ? evaluateUnlockedBadges(metadata) : [];
 
   // Group badges by category
   const categories: BadgeCategory[] = ['Streak', 'Economy', 'Level', 'Grind', 'Accuracy', 'Mastery', 'Tryout', 'Secret'];

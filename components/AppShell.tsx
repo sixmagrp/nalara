@@ -6,8 +6,6 @@ import GlobalNav from "./GlobalNav";
 import { BrainCircuit, ChevronLeft } from "lucide-react";
 import StoreModal from "./StoreModal";
 import { useAuth } from "./AuthProvider";
-import { db } from "@/lib/firebase";
-import { doc, onSnapshot } from "firebase/firestore";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -35,19 +33,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     localStorage.setItem("nalara-sidebar-collapsed", String(newState));
   };
 
-  const { user } = useAuth();
-  const [userProfile, setUserProfile] = useState<any>(null);
+  const { user, metadata } = useAuth();
+  const userProfile = metadata;
   const [isStoreOpen, setIsStoreOpen] = useState(false);
-
-  useEffect(() => {
-    if (user) {
-      const userRef = doc(db, "users", user.uid);
-      const unsubscribe = onSnapshot(userRef, (snap) => {
-        if (snap.exists()) setUserProfile(snap.data());
-      });
-      return () => unsubscribe();
-    }
-  }, [user]);
 
   if (isPublicRoute) {
     return <>{children}</>;
