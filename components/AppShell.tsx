@@ -121,12 +121,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <GlobalNav isMobile onDiamondClick={() => setIsStoreOpen(true)} />
       </div>
 
-      <StoreModal 
-        isOpen={isStoreOpen} 
-        onClose={() => setIsStoreOpen(false)} 
-        userProfile={userProfile} 
-        uid={user?.uid || ""} 
-      />
+      {isStoreOpen && (
+        <StoreModal 
+          isOpen={isStoreOpen} 
+          onClose={() => setIsStoreOpen(false)} 
+          userProfile={userProfile} 
+          uid={user?.uid || ""} 
+        />
+      )}
     </div>
   );
 }
