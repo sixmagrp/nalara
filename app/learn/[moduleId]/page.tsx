@@ -65,7 +65,7 @@ export default function ModuleDetailPage() {
       const prefs = metadata.preferences || {};
       const dailyStats = prefs.dailyStats || {};
       const dateStr = new Date(Date.now() + 7 * 3600 * 1000).toISOString().split("T")[0];
-      const todayStats = dailyStats[dateStr] || { correct: 0, total: 0 };
+      const todayStats = { ...(dailyStats[dateStr] || { correct: 0, total: 0 }) };
 
       if (!alreadyCompleted) {
         newPoints += 250;
