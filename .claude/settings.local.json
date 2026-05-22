@@ -4,7 +4,9 @@
       "Bash(Get-ChildItem -Path \"D:\\\\nalara\" -Force)",
       "Bash(Select-Object Name, BaseName, Extension)",
       "Bash(Format-Table -AutoSize)",
-      "Bash(npx next *)"
+      "Bash(npx next *)",
+      "Bash(Select-String -Pattern \"error|✓ Compiled|✗\")",
+      "mcp__Claude_in_Chrome__tabs_context_mcp"
     ]
   }
 }

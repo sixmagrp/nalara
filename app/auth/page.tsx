@@ -22,7 +22,10 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const oauthError = search.get("error");
+  const [error, setError] = useState<string | null>(
+    oauthError === "oauth_failed" ? "Google sign-in gagal. Coba lagi." : null
+  );
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 

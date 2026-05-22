@@ -91,15 +91,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const insertData = {
             id: user.id,
             email: user.email,
-            display_name: user.user_metadata?.full_name || user.email?.split('@')[0] || "Scholar",
-            photo_url: user.user_metadata?.avatar_url
+            display_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || "Scholar",
+            photo_url: user.user_metadata?.avatar_url || null
           };
-          const { error: insertError } = await supabase.from('profiles').insert(insertData);
-          if (!insertError) {
-            const { data: newData, error: newError } = await supabase.from('profiles').select('*').eq('id', userId).single();
-            if (!newError) return newData as UserProfile;
-          }
+          // Insert may fail with duplicate key if trigger fired late — that's OK
+          await supabase.from('profiles').insert(insertData);
+          // Always retry the SELECT regardless of insert result
+          const { data: newData, error: newError } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', userId)
+            .single();
+          if (!newError && newData) return newData as UserProfile;
         }
+        console.error("Failed to create/fetch profile for new user");
+        return null;
       }
 
       if (error) {
