@@ -83,7 +83,14 @@ export default function LeaderboardPage() {
     setIsModalOpen(true);
   };
 
-  if (authLoading || !user) return null;
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center">
+        <BrainCircuit className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <p className="text-slate-500 font-medium">Loading Hall of Fame...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10 font-sans pb-20">
@@ -165,14 +172,20 @@ export default function LeaderboardPage() {
                     </div>
 
                     <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-sm relative bg-slate-800">
-                      <Image 
-                        src={leader.avatarUrl} 
-                        alt={leader.name} 
-                        width={48} 
-                        height={48} 
-                        unoptimized 
-                        className="w-full h-full object-cover" 
-                      />
+                      {leader.avatarUrl ? (
+                        <Image
+                          src={leader.avatarUrl}
+                          alt={leader.name}
+                          width={48}
+                          height={48}
+                          unoptimized
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-white font-bold text-lg bg-gradient-to-br from-indigo-500 to-purple-600">
+                          {(leader.name || "S").charAt(0).toUpperCase()}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex-1 min-w-0">

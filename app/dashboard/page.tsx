@@ -435,10 +435,21 @@ export default function DashboardPage() {
   const points = userProfile?.totalPoints || 0;
   const gems = userProfile?.gems || 0;
   const level = userProfile?.currentLevel || 1;
-  const dailyDone = userProfile?.dailyQuestionsDone || 0;
+  // Check if dailyQuestionsDone is from today (WIB timezone)
+  const nowForDaily = new Date();
+  const wibNow = new Date(nowForDaily.getTime() + (7 * 60 * 60 * 1000));
+  const todayKey = wibNow.toISOString().split('T')[0];
+  const lastActivityStr = userProfile?.preferences?.lastActivityDate as string | undefined;
+  const lastActivityWib = lastActivityStr
+    ? new Date(new Date(lastActivityStr).getTime() + (7 * 60 * 60 * 1000))
+    : new Date(0);
+  const lastActivityKey = lastActivityWib.toISOString().split('T')[0];
+  const isActivityToday = todayKey === lastActivityKey;
+
+  const dailyDone = isActivityToday ? (userProfile?.dailyQuestionsDone || 0) : 0;
 
   const isDailyGoalMet = dailyDone >= 10;
-  
+
   // Weekly Streak Calculation
   const past7Days = [];
   const now = new Date();
@@ -447,7 +458,7 @@ export default function DashboardPage() {
     const d = new Date(now.getTime() - (i * 86400000) + (7 * 60 * 60 * 1000));
     const dateStr = d.toISOString().split('T')[0];
     const statsForDay = userProfile?.preferences?.dailyStats?.[dateStr] || { total: 0 };
-    const isMet = (statsForDay.total >= 10) || (i === 0 && isDailyGoalMet);
+    const isMet = statsForDay.total >= 10;
     past7Days.push({ dateStr, dayName: dayNames[d.getUTCDay()], isToday: i === 0, isMet });
   }
 

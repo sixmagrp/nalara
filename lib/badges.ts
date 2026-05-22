@@ -64,7 +64,7 @@ export const BADGE_REGISTRY: BadgeConfig[] = [
 
 export const evaluateUnlockedBadges = (userData: any): string[] => {
   if (!userData) return [];
-  const earned: string[] = userData.earnedSecretBadges || []; 
+  const earned: string[] = [...(userData.earnedSecretBadges || [])];
 
   const s = userData.streakCount || 0;
   if (s >= 3) earned.push("streak_1");

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"D:\\\\nalara\" -Force)",
+      "Bash(Select-Object Name, BaseName, Extension)",
+      "Bash(Format-Table -AutoSize)",
+      "Bash(npx next *)"
+    ]
+  }
+}

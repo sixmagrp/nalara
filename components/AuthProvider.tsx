@@ -125,10 +125,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!mounted) return;
       setSession(data.session);
       if (data.session?.user) {
-        const p = await fetchProfile(data.session.user.id);
-        if (mounted) setProfile(p);
+        try {
+          const p = await fetchProfile(data.session.user.id);
+          if (mounted) setProfile(p);
+        } catch (e) {
+          console.error("Failed to load profile on init:", e);
+        }
       }
-      setLoading(false);
+      if (mounted) setLoading(false);
+    }).catch((e) => {
+      console.error("Failed to get session:", e);
+      if (mounted) setLoading(false);
     });
 
     // Subscribe to auth changes (sign-in / sign-out / token refresh)
@@ -139,8 +146,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // happens every hour and would needlessly cause re-renders / loading flicker.
       if (event === "SIGNED_IN" || event === "USER_UPDATED") {
         if (newSession?.user) {
-          const p = await fetchProfile(newSession.user.id);
-          if (mounted) setProfile(p);
+          try {
+            const p = await fetchProfile(newSession.user.id);
+            if (mounted) setProfile(p);
+          } catch (e) {
+            console.error("Failed to load profile on auth change:", e);
+          }
         }
       } else if (event === "SIGNED_OUT") {
         if (mounted) setProfile(null);

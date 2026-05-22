@@ -10,6 +10,7 @@ const PROTECTED_PREFIXES = [
   "/tryout",
   "/mastery",
   "/badges",
+  "/leaderboard",
   "/assistant",
   "/admin",
 ];
