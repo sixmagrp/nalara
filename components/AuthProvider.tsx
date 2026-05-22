@@ -83,6 +83,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .select("*")
         .eq("id", userId)
         .single();
+      
+      // Auto-create missing profile if trigger failed or user was migrated
+      if (error && error.code === 'PGRST116') {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          const insertData = {
+            id: user.id,
+            email: user.email,
+            display_name: user.user_metadata?.full_name || user.email?.split('@')[0] || "Scholar",
+            photo_url: user.user_metadata?.avatar_url
+          };
+          const { error: insertError } = await supabase.from('profiles').insert(insertData);
+          if (!insertError) {
+            const { data: newData, error: newError } = await supabase.from('profiles').select('*').eq('id', userId).single();
+            if (!newError) return newData as UserProfile;
+          }
+        }
+      }
+
       if (error) {
         console.error("Failed to fetch profile:", error.message);
         return null;
