@@ -56,7 +56,7 @@ export default function TryOutPage() {
   useEffect(() => {
     if (!authLoading && metadata) {
       setGems(metadata.gems || 0);
-      setUnlockedPackages(metadata.inventory?.unlockedTryouts || []);
+      setUnlockedPackages((metadata.inventory as any)?.unlockedTryouts || []);
       const prefs: any = metadata.preferences || {};
       setScores(prefs.tryoutScores || { "snbt-2024-1": 650 });
       setLoading(false);
@@ -71,7 +71,7 @@ export default function TryOutPage() {
     try {
       const newGems = gems - price;
       const newUnlocked = [...unlockedPackages, pkgId];
-      const currentInventory = metadata.inventory || { streakFreezes: 0, unlockedThemes: ["default"] };
+      const currentInventory = (metadata.inventory as any) || { streakFreezes: 0, unlockedThemes: ["default"] };
 
       await updateProfile({
         gems: newGems,

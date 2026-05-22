@@ -67,7 +67,12 @@ export interface LegacyMetadata {
   learningPathProgress: number;
   role: string;
   domainProficiency: Record<string, number>;
-  inventory: { streakFreezes: number; unlockedThemes: string[] };
+  inventory: {
+    streakFreezes: number;
+    unlockedThemes: string[];
+    unlockedTryouts?: string[];
+    [key: string]: any;
+  };
   earnedSecretBadges: string[];
   cardConfig: { themeId: string; badgeIds: string[] };
   isPublicCard: boolean;
