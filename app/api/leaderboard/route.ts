@@ -9,7 +9,6 @@ export async function GET() {
       .select(
         "id, display_name, email, photo_url, total_points, current_level, streak_count, domain_proficiency, card_config, is_public_card"
       )
-      .eq("is_public_card", true)
       .order("total_points", { ascending: false })
       .limit(100);
 

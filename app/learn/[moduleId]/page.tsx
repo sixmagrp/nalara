@@ -59,9 +59,21 @@ export default function ModuleDetailPage() {
 
       let newPoints = metadata.totalPoints || 0;
       let newLevel = metadata.currentLevel || 1;
+      let newGems = metadata.gems || 0;
+      let newDailyDone = metadata.dailyQuestionsDone || 0;
+
+      const prefs = metadata.preferences || {};
+      const dailyStats = prefs.dailyStats || {};
+      const dateStr = new Date(Date.now() + 7 * 3600 * 1000).toISOString().split("T")[0];
+      const todayStats = dailyStats[dateStr] || { correct: 0, total: 0 };
 
       if (!alreadyCompleted) {
         newPoints += 250;
+        newGems += 5;
+        newDailyDone += 1;
+        todayStats.correct += 1;
+        todayStats.total += 1;
+        
         newLevel = calculateLevel(newPoints);
         setPointsGain({ amount: 250, id: Date.now() });
         setTimeout(() => setPointsGain(null), 2000);
@@ -77,10 +89,19 @@ export default function ModuleDetailPage() {
         },
         totalPoints: newPoints,
         currentLevel: newLevel,
+        gems: newGems,
+        dailyQuestionsDone: newDailyDone,
         domainProficiency: {
           ...(metadata.domainProficiency || {}),
           [moduleData.domainKey]: newProficiency,
         },
+        preferences: {
+          ...prefs,
+          dailyStats: {
+            ...dailyStats,
+            [dateStr]: todayStats
+          }
+        }
       });
 
       setSelectedVideo(null);

@@ -14,6 +14,7 @@ import StreakCombo, { MilestonePopup, MILESTONES } from "@/components/StreakComb
 import { evaluateUnlockedBadges, BADGE_REGISTRY } from "@/lib/badges";
 import { useRouter, useSearchParams } from "next/navigation";
 import MathRenderer from "@/components/MathRenderer";
+import Confetti, { useConfetti } from "@/components/Confetti";
 
 const MODULES = [
   "Penalaran Umum",
@@ -78,7 +79,8 @@ function PracticeContent() {
   const [pointsGain, setPointsGain] = useState<{ amount: number; gems: number; id: number } | null>(null);
 
   const [showLevelUpPopup, setShowLevelUpPopup] = useState(false);
-  const [newLevelReached, setNewLevelReached] = useState(1);
+  const [levelUpData, setLevelUpData] = useState({ old: 1, new: 1 });
+  const [confettiTrigger, fireConfetti] = useConfetti();
   const [showStreakToast, setShowStreakToast] = useState(false);
   const [currentStreakValue, setCurrentStreakValue] = useState(0);
   const [justUnlockedBadges, setJustUnlockedBadges] = useState<string[]>([]);
@@ -199,6 +201,7 @@ function PracticeContent() {
           let gemsChange = 0;
           if (isCorrect) {
             playSound('correct');
+            fireConfetti();
             if (selectedDifficulty === "Easy") { pointsChange = Math.round(100 * multiplier); gemsChange = 1; }
             else if (selectedDifficulty === "Medium") { pointsChange = Math.round(250 * multiplier); gemsChange = 2; }
             else if (selectedDifficulty === "Hard") { pointsChange = 500; gemsChange = 5; } // Hard stays high to motivate
@@ -229,6 +232,7 @@ function PracticeContent() {
               setMilestoneStreak(newStreak);
               setShowMilestoneModal(true);
               playSound("levelup");
+              fireConfetti();
               // Bonus gem reward for milestones
               const milestoneBonus = newStreak >= 100 ? 1000 : newStreak >= 50 ? 500 : newStreak >= 30 ? 200 : newStreak >= 15 ? 100 : newStreak >= 10 ? 50 : newStreak >= 7 ? 25 : newStreak >= 5 ? 15 : 10;
               gemsChange += milestoneBonus;
@@ -327,10 +331,11 @@ function PracticeContent() {
             const oldLevel = userData.currentLevel || 1;
             const newLevel = calculateLevel(newPoints);
 
-            if (newLevel > oldLevel) {
-              playSound('levelup');
-              setNewLevelReached(newLevel);
+            if (newLevel > currentLevel) {
+              setLevelUpData({ old: currentLevel, new: newLevel });
               setShowLevelUpPopup(true);
+              playSound("levelup");
+              fireConfetti();
             }
 
             // Update domain proficiency
@@ -421,13 +426,6 @@ function PracticeContent() {
     setShowFeedback(false);
     setDifficultyChangeMsg(null);
     setAnimationKey(prev => prev + 1);
-  };
-
-  const handleLevelUp = () => {
-    if (selectedDifficulty === "Easy") setSelectedDifficulty("Medium");
-    else if (selectedDifficulty === "Medium") setSelectedDifficulty("Hard");
-    setShowMilestoneModal(false);
-    setDifficultyChangeMsg("Level Up Successful! 🚀");
   };
 
   const parseQuestionContent = (text: string) => {
@@ -569,14 +567,14 @@ function PracticeContent() {
       </section>
 
       {/* Question Card */}
-      {/* <AnimatePresence mode="wait"> */}
+      <AnimatePresence mode="wait">
         {currentQuestion ? (
-          <div
+          <motion.div
             key={animationKey}
-            // initial={{ opacity: 0, x: 50 }}
-            // animate={{ opacity: 1, x: 0 }}
-            // exit={{ opacity: 0, x: -50 }}
-            // transition={{ duration: 0.3, ease: "easeInOut" }}
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -50 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
           >
             <Card className="p-5 sm:p-8">
               <div className="flex items-center gap-2 mb-6">
@@ -682,9 +680,9 @@ function PracticeContent() {
             )}
 
             {showFeedback ? (
-              <div 
-                // initial={{ opacity: 0, y: 20 }}
-                // animate={{ opacity: 1, y: 0 }}
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
                 className="mt-8"
               >
                 {difficultyChangeMsg && (
@@ -706,25 +704,25 @@ function PracticeContent() {
                   </div>
                   <Button className="w-full" onClick={handleNextQuestion}>Next Question</Button>
                 </Card>
-              </div>
+              </motion.div>
             ) : (
               userThinkMode && (
-                <div className="bg-indigo-50/50 p-6 rounded-xl flex items-center gap-4 mt-8">
+                <motion.div className="bg-indigo-50/50 p-6 rounded-xl flex items-center gap-4 mt-8">
                   <BrainCircuit className="w-6 h-6 text-indigo-600 shrink-0" />
                   <p className="text-sm font-medium text-indigo-800">
                     Think Mode is active. Instant reveals are disabled to help you
                     master the logic.
                   </p>
-                </div>
+                </motion.div>
               )
             )}
-          </div>
+          </motion.div>
         ) : (
-          <div
+          <motion.div
             key="loading"
-            // initial={{ opacity: 0 }}
-            // animate={{ opacity: 1 }}
-            // exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
           >
             <Card className="p-8 flex flex-col items-center justify-center text-center min-h-[400px]">
               <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4 animate-pulse">
@@ -733,9 +731,11 @@ function PracticeContent() {
               <h3 className="text-xl font-bold text-slate-900 mb-2">Loading Question...</h3>
               <p className="text-slate-500 text-sm">Or no question available for this combination.</p>
             </Card>
-          </div>
+          </motion.div>
         )}
-      {/* </AnimatePresence> */}
+      </AnimatePresence>
+
+      <Confetti trigger={confettiTrigger} />
 
       {/* Floating AI Assistant Button */}
       <button 

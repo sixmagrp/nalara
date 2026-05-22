@@ -47,12 +47,12 @@ const LEVELS = [
 
 const STARS = [...Array(40)].map((_, i) => ({
   id: i,
-  top: `${Math.random() * 100}%`,
-  left: `${Math.random() * 100}%`,
-  width: `${Math.random() * 3}px`,
-  height: `${Math.random() * 3}px`,
-  opacity: Math.random() * 0.7 + 0.3,
-  animationDelay: `${Math.random() * 3 + 2}s`
+  top: `${(i * 17) % 100}%`,
+  left: `${(i * 23) % 100}%`,
+  width: `${(i % 3) + 1}px`,
+  height: `${(i % 3) + 1}px`,
+  opacity: ((i % 7) * 0.1) + 0.3,
+  animationDelay: `${((i % 5) * 0.5) + 2}s`
 }));
 
 const MODULES_LIST = [

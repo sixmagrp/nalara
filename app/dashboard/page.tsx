@@ -28,6 +28,7 @@ import {
   Clock,
   Award,
   Brain,
+  Loader2,
 } from "lucide-react";
 import { MODULES as MODULES_DATA } from "@/lib/modules";
 import { motion, AnimatePresence } from "framer-motion";
@@ -51,12 +52,12 @@ const LEVELS = [
 
 const STARS = Array.from({ length: 40 }).map((_, i) => ({
   id: i,
-  width: (Math.floor(Math.random() * 2) + 1) + "px",
-  height: (Math.floor(Math.random() * 2) + 1) + "px",
-  top: Math.floor(Math.random() * 100) + "%",
-  left: Math.floor(Math.random() * 100) + "%",
-  opacity: (Math.random() * 0.7 + 0.3).toFixed(2),
-  animationDelay: (Math.random() * 5).toFixed(2) + "s",
+  width: ((i % 2) + 1) + "px",
+  height: ((i % 2) + 1) + "px",
+  top: ((i * 17) % 100) + "%",
+  left: ((i * 23) % 100) + "%",
+  opacity: (((i % 5) * 0.1) + 0.3).toFixed(2),
+  animationDelay: ((i % 10) * 0.5).toFixed(2) + "s",
 }));
 
 const VIDEOS = [
@@ -418,7 +419,14 @@ export default function DashboardPage() {
       .slice(0, 3);
   }, [userProfile]);
 
-  if (loading || !user) return null;
+  if (loading || !user) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center">
+        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <p className="text-slate-500 font-medium">Entering Command Center...</p>
+      </div>
+    );
+  }
 
   const displayName = user.displayName || user.email?.split("@")[0] || "Scholar";
   const totalQuestions = userProfile?.totalQuestionsDone || 0;

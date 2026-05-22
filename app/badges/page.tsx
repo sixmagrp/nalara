@@ -26,7 +26,8 @@ export default function BadgesPage() {
     );
   }
 
-  const unlockedIds = metadata ? evaluateUnlockedBadges(metadata) : [];
+  const badgeData = metadata ? { ...metadata, ...(metadata.preferences || {}) } : null;
+  const unlockedIds = badgeData ? evaluateUnlockedBadges(badgeData) : [];
 
   // Group badges by category
   const categories: BadgeCategory[] = ['Streak', 'Economy', 'Level', 'Grind', 'Accuracy', 'Mastery', 'Tryout', 'Secret'];

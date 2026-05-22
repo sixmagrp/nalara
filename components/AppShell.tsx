@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import GlobalNav from "./GlobalNav";
 import { BrainCircuit, ChevronLeft } from "lucide-react";
-import StoreModal from "./StoreModal";
+import dynamic from "next/dynamic";
+const StoreModal = dynamic(() => import("./StoreModal"), { ssr: false });
 import { useAuth } from "./AuthProvider";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
