@@ -155,6 +155,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.log("[AUTH DEBUG] fetchProfile started for userId:", userId);
       const startTime = Date.now();
       try {
+        // Diagnostic raw fetch
+        try {
+          const { data: { session: currentSession } } = await supabase.auth.getSession();
+          console.log("[AUTH DEBUG] Diagnostic raw fetch starting with token length:", currentSession?.access_token?.length);
+          const rawStart = Date.now();
+          const res = await window.fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}&select=*`, {
+            headers: {
+              apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+              Authorization: currentSession ? `Bearer ${currentSession.access_token}` : ""
+            }
+          });
+          console.log("[AUTH DEBUG] Diagnostic raw fetch HTTP status:", res.status, "in", Date.now() - rawStart, "ms");
+          const text = await res.text();
+          console.log("[AUTH DEBUG] Diagnostic raw fetch response preview:", text.substring(0, 100));
+        } catch (fetchErr: any) {
+          console.error("[AUTH DEBUG] Diagnostic raw fetch failed:", fetchErr.message || fetchErr);
+        }
+
         console.log("[AUTH DEBUG] fetchProfile sending select query to profiles...");
         const { data, error } = await supabase
           .from("profiles")
