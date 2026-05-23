@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -8,33 +7,24 @@ export async function GET(request: Request) {
   const next = searchParams.get("next") ?? "/dashboard";
 
   if (code) {
-    const cookieStore = await cookies();
-    const response = NextResponse.redirect(`${origin}${next}`);
-
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet: { name: string; value: string; options?: any }[]) {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              response.cookies.set(name, value, options);
-            });
-          },
-        },
-      }
-    );
-
+    const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
+
     if (!error) {
-      return response;
+      // In production behind a proxy/CDN (Vercel etc.), use x-forwarded-host
+      // so the redirect goes to the actual public URL, not the internal one.
+      const forwardedHost = request.headers.get("x-forwarded-host");
+      const siteUrl = forwardedHost
+        ? `https://${forwardedHost}`
+        : origin;
+      return NextResponse.redirect(`${siteUrl}${next}`);
     }
 
-    console.error("[AUTH CALLBACK] exchangeCodeForSession failed:", error);
+    console.error("[AUTH CALLBACK] exchangeCodeForSession failed:", error.message);
   }
 
-  return NextResponse.redirect(`${origin}/auth?error=oauth_failed`);
+  // Fall-through: no code or exchange failed
+  const errorUrl = new URL("/auth", origin);
+  errorUrl.searchParams.set("error", "oauth_failed");
+  return NextResponse.redirect(errorUrl.toString());
 }

@@ -57,7 +57,7 @@ export default function AuthPage() {
     setError(null);
     setLoading(true);
     try {
-      await signInWithGoogle();
+      await signInWithGoogle(redirectTo !== "/dashboard" ? redirectTo : undefined);
       // OAuth redirects, no further action here
     } catch (e: any) {
       setError(e?.message || "Google sign-in gagal.");

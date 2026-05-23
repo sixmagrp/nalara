@@ -28,7 +28,8 @@
       "Bash(Select-String -Pattern \"\\(practice|streak|badge|profile|gamif\\)\")",
       "Bash(Find \"D:\\\\nalara\" -type f -name \"*.tsx\" -o -name \"*.ts\")",
       "mcp__Claude_Preview__preview_start",
-      "Bash(curl -s http://localhost:3000/practice)"
+      "Bash(curl -s http://localhost:3000/practice)",
+      "Bash(npx tsc *)"
     ]
   }
 }
