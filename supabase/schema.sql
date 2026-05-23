@@ -42,10 +42,17 @@ create table if not exists public.profiles (
 create or replace function public.set_updated_at()
 returns trigger as $$
 begin
+  -- Prevent non-admins from changing their role
+  if old.role is distinct from new.role then
+    if not public.is_admin(auth.uid()) then
+      new.role = old.role;
+    end if;
+  end if;
+
   new.updated_at = now();
   return new;
 end;
-$$ language plpgsql;
+$$ language plpgsql security definer;
 
 drop trigger if exists trg_profiles_updated_at on public.profiles;
 create trigger trg_profiles_updated_at
@@ -137,23 +144,24 @@ create policy "profiles_update_own"
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
+-- 1. Create helper function with SECURITY DEFINER to bypass RLS recursion
+create or replace function public.is_admin(user_id uuid)
+returns boolean as $$
+begin
+  return exists (
+    select 1 from public.profiles
+    where id = user_id and role = 'admin'
+  );
+end;
+$$ language plpgsql security definer;
+
 -- Admins can update any profile (including role changes)
 drop policy if exists "profiles_admin_all" on public.profiles;
 create policy "profiles_admin_all"
   on public.profiles for all
   to authenticated
-  using (
-    exists (
-      select 1 from public.profiles
-      where id = auth.uid() and role = 'admin'
-    )
-  )
-  with check (
-    exists (
-      select 1 from public.profiles
-      where id = auth.uid() and role = 'admin'
-    )
-  );
+  using (public.is_admin(auth.uid()))
+  with check (public.is_admin(auth.uid()));
 
 -- ----- QUESTIONS policies -----
 
@@ -169,18 +177,8 @@ drop policy if exists "questions_admin_all" on public.questions;
 create policy "questions_admin_all"
   on public.questions for all
   to authenticated
-  using (
-    exists (
-      select 1 from public.profiles
-      where id = auth.uid() and role = 'admin'
-    )
-  )
-  with check (
-    exists (
-      select 1 from public.profiles
-      where id = auth.uid() and role = 'admin'
-    )
-  );
+  using (public.is_admin(auth.uid()))
+  with check (public.is_admin(auth.uid()));
 
 -- =====================================================
 -- 5. HELPER VIEW: leaderboard

@@ -147,11 +147,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!mounted) return;
       setSession(data.session);
 
-      // IMPORTANT: Don't block on profile fetch. Set loading=false immediately so UI renders.
-      // Fetch profile in background. This prevents white screen loading.
-      clearTimeout(timeoutId);
-      setLoading(false);
-
       if (data.session?.user) {
         try {
           const p = await fetchProfile(data.session.user.id);
@@ -160,6 +155,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           console.error("[AUTH] Failed to load profile on init:", e);
         }
       }
+
+      if (mounted) setLoading(false);
+      clearTimeout(timeoutId);
     }).catch((e) => {
       if (!mounted) return;
       clearTimeout(timeoutId);
@@ -175,15 +173,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // happens every hour and would needlessly cause re-renders / loading flicker.
       if (event === "SIGNED_IN" || event === "USER_UPDATED") {
         if (newSession?.user) {
+          if (mounted) setLoading(true);
           try {
             const p = await fetchProfile(newSession.user.id);
-            if (mounted) setProfile(p);
+            if (mounted) {
+              setProfile(p);
+              setLoading(false);
+            }
           } catch (e) {
             console.error("Failed to load profile on auth change:", e);
+            if (mounted) setLoading(false);
           }
         }
       } else if (event === "SIGNED_OUT") {
-        if (mounted) setProfile(null);
+        if (mounted) {
+          setProfile(null);
+          setLoading(false);
+        }
       }
     });
 
