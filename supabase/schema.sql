@@ -157,11 +157,18 @@ $$ language plpgsql security definer;
 
 -- Admins can update any profile (including role changes)
 drop policy if exists "profiles_admin_all" on public.profiles;
-create policy "profiles_admin_all"
-  on public.profiles for all
+drop policy if exists "profiles_admin_update" on public.profiles;
+create policy "profiles_admin_update"
+  on public.profiles for update
   to authenticated
   using (public.is_admin(auth.uid()))
   with check (public.is_admin(auth.uid()));
+
+drop policy if exists "profiles_admin_delete" on public.profiles;
+create policy "profiles_admin_delete"
+  on public.profiles for delete
+  to authenticated
+  using (public.is_admin(auth.uid()));
 
 -- ----- QUESTIONS policies -----
 
@@ -174,11 +181,31 @@ create policy "questions_select_active"
 
 -- Admins can read & write all questions (including inactive)
 drop policy if exists "questions_admin_all" on public.questions;
-create policy "questions_admin_all"
-  on public.questions for all
+
+drop policy if exists "questions_admin_select" on public.questions;
+create policy "questions_admin_select"
+  on public.questions for select
+  to authenticated
+  using (public.is_admin(auth.uid()));
+
+drop policy if exists "questions_admin_insert" on public.questions;
+create policy "questions_admin_insert"
+  on public.questions for insert
+  to authenticated
+  with check (public.is_admin(auth.uid()));
+
+drop policy if exists "questions_admin_update" on public.questions;
+create policy "questions_admin_update"
+  on public.questions for update
   to authenticated
   using (public.is_admin(auth.uid()))
   with check (public.is_admin(auth.uid()));
+
+drop policy if exists "questions_admin_delete" on public.questions;
+create policy "questions_admin_delete"
+  on public.questions for delete
+  to authenticated
+  using (public.is_admin(auth.uid()));
 
 -- =====================================================
 -- 5. HELPER VIEW: leaderboard

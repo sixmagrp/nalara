@@ -17,20 +17,47 @@ $$ language plpgsql security definer;
 -- 2. Drop the recursively-defined policy on profiles
 drop policy if exists "profiles_admin_all" on public.profiles;
 
--- 3. Re-create the profiles admin policy using the security definer function
-create policy "profiles_admin_all"
-  on public.profiles for all
+-- 3. Re-create the profiles admin policy as separate UPDATE and DELETE policies (eliminates SELECT recursion)
+drop policy if exists "profiles_admin_update" on public.profiles;
+create policy "profiles_admin_update"
+  on public.profiles for update
   to authenticated
   using (public.is_admin(auth.uid()))
   with check (public.is_admin(auth.uid()));
 
--- 4. Update the questions admin policy to also use the function (improves safety/performance)
+drop policy if exists "profiles_admin_delete" on public.profiles;
+create policy "profiles_admin_delete"
+  on public.profiles for delete
+  to authenticated
+  using (public.is_admin(auth.uid()));
+
+-- 4. Update the questions admin policy to split operations (preventing SELECT recursion)
 drop policy if exists "questions_admin_all" on public.questions;
-create policy "questions_admin_all"
-  on public.questions for all
+
+drop policy if exists "questions_admin_select" on public.questions;
+create policy "questions_admin_select"
+  on public.questions for select
+  to authenticated
+  using (public.is_admin(auth.uid()));
+
+drop policy if exists "questions_admin_insert" on public.questions;
+create policy "questions_admin_insert"
+  on public.questions for insert
+  to authenticated
+  with check (public.is_admin(auth.uid()));
+
+drop policy if exists "questions_admin_update" on public.questions;
+create policy "questions_admin_update"
+  on public.questions for update
   to authenticated
   using (public.is_admin(auth.uid()))
   with check (public.is_admin(auth.uid()));
+
+drop policy if exists "questions_admin_delete" on public.questions;
+create policy "questions_admin_delete"
+  on public.questions for delete
+  to authenticated
+  using (public.is_admin(auth.uid()));
 
 -- 5. Modify set_updated_at trigger function to guard role changes from non-admins
 create or replace function public.set_updated_at()
