@@ -152,48 +152,61 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const fetchProfile = useCallback(
     async (userId: string) => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", userId)
-        .single();
+      console.log("[AUTH DEBUG] fetchProfile started for userId:", userId);
+      const startTime = Date.now();
+      try {
+        console.log("[AUTH DEBUG] fetchProfile sending select query to profiles...");
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", userId)
+          .single();
 
-      // Handle RLS policy errors gracefully
-      if (error && error.message?.includes("policy")) {
-        console.warn("Profile RLS policy issue - user can still access app", error.message);
-        // Return null, don't block app. User context will work with just session data.
-        return null;
-      }
+        console.log("[AUTH DEBUG] fetchProfile query returned in", Date.now() - startTime, "ms. Data:", data ? "Success" : "Empty", "Error:", error?.message || "None");
 
-      // Auto-create missing profile if trigger failed or user was migrated
-      if (error && error.code === 'PGRST116') {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const insertData = {
-            id: user.id,
-            email: user.email,
-            display_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || "Scholar",
-            photo_url: user.user_metadata?.avatar_url || null
-          };
-          // Insert may fail with duplicate key if trigger fired late — that's OK
-          await supabase.from('profiles').insert(insertData);
-          // Always retry the SELECT regardless of insert result
-          const { data: newData, error: newError } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', userId)
-            .single();
-          if (!newError && newData) return newData as UserProfile;
+        // Handle RLS policy errors gracefully
+        if (error && error.message?.includes("policy")) {
+          console.warn("Profile RLS policy issue - user can still access app", error.message);
+          return null;
         }
-        console.error("Failed to create/fetch profile for new user");
-        return null;
-      }
 
-      if (error) {
-        console.error("Failed to fetch profile:", error.message);
+        // Auto-create missing profile if trigger failed or user was migrated
+        if (error && error.code === 'PGRST116') {
+          console.log("[AUTH DEBUG] Profile not found (PGRST116). Attempting to auto-create profile...");
+          const { data: { user } } = await supabase.auth.getUser();
+          if (user) {
+            const insertData = {
+              id: user.id,
+              email: user.email,
+              display_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || "Scholar",
+              photo_url: user.user_metadata?.avatar_url || null
+            };
+            console.log("[AUTH DEBUG] Inserting new profile row:", insertData);
+            const insertRes = await supabase.from('profiles').insert(insertData);
+            console.log("[AUTH DEBUG] Profile insert returned:", insertRes.error ? insertRes.error.message : "Success");
+            
+            console.log("[AUTH DEBUG] Retrying select query to profiles...");
+            const { data: newData, error: newError } = await supabase
+              .from('profiles')
+              .select('*')
+              .eq('id', userId)
+              .single();
+            console.log("[AUTH DEBUG] Retry select query returned:", newData ? "Success" : "Empty", "Error:", newError?.message || "None");
+            if (!newError && newData) return newData as UserProfile;
+          }
+          console.error("Failed to create/fetch profile for new user");
+          return null;
+        }
+
+        if (error) {
+          console.error("Failed to fetch profile:", error.message);
+          return null;
+        }
+        return data as UserProfile;
+      } catch (err: any) {
+        console.error("[AUTH DEBUG] Exception inside fetchProfile:", err.message || err);
         return null;
       }
-      return data as UserProfile;
     },
     [supabase]
   );
@@ -208,33 +221,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let mounted = true;
     let timeoutId: NodeJS.Timeout;
 
-    // Add 8 second timeout to prevent infinite loading (reduced from 10s to speed up perception)
+    console.log("[AUTH DEBUG] useEffect mounted. Setting 8s timeout...");
     timeoutId = setTimeout(() => {
       if (mounted) {
-        console.warn("Auth loading timeout after 8s — setting loading to false");
+        console.warn("[AUTH DEBUG] Auth loading timeout after 8s — setting loading to false");
         setLoading(false);
       }
     }, 8000);
 
-    // Initial session fetch (runs once on mount because `supabase` is now stable)
+    console.log("[AUTH DEBUG] Triggering supabase.auth.getSession()...");
     supabase.auth.getSession().then(async ({ data }) => {
       if (!mounted) return;
       
       const currentSession = data.session;
+      console.log("[AUTH DEBUG] getSession completed. Session found:", !!currentSession, "User email:", currentSession?.user?.email);
       setSession(currentSession);
 
       if (currentSession?.user) {
         try {
-          // Check if profile was already set by listener to avoid duplicate fetch
           if (!profileRef.current || profileRef.current.id !== currentSession.user.id) {
+            console.log("[AUTH DEBUG] Calling fetchProfile from getSession init...");
             const p = await fetchProfile(currentSession.user.id);
-            if (mounted) setProfile(p);
+            if (mounted) {
+              setProfile(p);
+              console.log("[AUTH DEBUG] Profile successfully set from getSession init:", p ? "Valid" : "Null");
+            }
           }
         } catch (e) {
           console.error("[AUTH] Failed to load profile on init:", e);
         }
       } else if (IS_DEV) {
-        // Load mock profile in development if there is no real session
+        console.log("[AUTH DEBUG] No session. Loading mock profile (IS_DEV = true)...");
         const stored = localStorage.getItem("nalara_mock_profile");
         let mockP: UserProfile;
         if (stored) {
@@ -250,7 +267,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setProfile(mockP);
       }
 
-      if (mounted) setLoading(false);
+      if (mounted) {
+        console.log("[AUTH DEBUG] getSession block finished. Setting loading to false and clearing timeout.");
+        setLoading(false);
+      }
       clearTimeout(timeoutId);
     }).catch((e) => {
       if (!mounted) return;
@@ -274,15 +294,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (mounted) setLoading(false);
     });
 
-    // Subscribe to auth changes (sign-in / sign-out / token refresh)
+    console.log("[AUTH DEBUG] Subscribing to onAuthStateChange...");
     const { data: sub } = supabase.auth.onAuthStateChange(async (event, newSession) => {
       if (!mounted) return;
 
+      console.log("[AUTH DEBUG] onAuthStateChange event fired:", event, "New session user:", newSession?.user?.email);
       const prevSession = sessionRef.current;
       const prevProfile = profileRef.current;
 
-      // If the session user ID has not changed and we already have a profile, skip refetching
       if (newSession?.user?.id === prevSession?.user?.id && prevProfile && event !== "USER_UPDATED") {
+        console.log("[AUTH DEBUG] Session ID and Profile ID match. Skipping profile refetch.");
         setSession(newSession);
         return;
       }
@@ -291,15 +312,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (event === "SIGNED_IN" || event === "USER_UPDATED") {
         if (newSession?.user) {
-          // If we already have the profile for this user, do not trigger loading UI
           const hasProfile = prevProfile && prevProfile.id === newSession.user.id;
-          if (!hasProfile && mounted) setLoading(true);
+          console.log("[AUTH DEBUG] SIGNED_IN/USER_UPDATED triggered. Has profile cached:", hasProfile);
+          if (!hasProfile && mounted) {
+            console.log("[AUTH DEBUG] Setting loading to true for profile fetch...");
+            setLoading(true);
+          }
 
           try {
+            console.log("[AUTH DEBUG] Calling fetchProfile from onAuthStateChange...");
             const p = await fetchProfile(newSession.user.id);
             if (mounted) {
               setProfile(p);
               setLoading(false);
+              console.log("[AUTH DEBUG] Profile successfully set from onAuthStateChange:", p ? "Valid" : "Null");
             }
           } catch (e) {
             console.error("Failed to load profile on auth change:", e);
