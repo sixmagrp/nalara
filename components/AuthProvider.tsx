@@ -125,22 +125,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
+    let timeoutId: NodeJS.Timeout;
+
+    // Add 10 second timeout to prevent infinite loading
+    timeoutId = setTimeout(() => {
+      if (mounted) {
+        console.warn("Auth loading timeout after 10s — setting loading to false");
+        setLoading(false);
+      }
+    }, 10000);
 
     // Initial session fetch (runs once on mount because `supabase` is now stable)
+    console.log("[AUTH] Starting session fetch...");
     supabase.auth.getSession().then(async ({ data }) => {
       if (!mounted) return;
+      clearTimeout(timeoutId);
+      console.log("[AUTH] Got session:", data.session?.user?.email);
       setSession(data.session);
       if (data.session?.user) {
         try {
+          console.log("[AUTH] Fetching profile for:", data.session.user.id);
           const p = await fetchProfile(data.session.user.id);
+          console.log("[AUTH] Profile loaded:", p?.email);
           if (mounted) setProfile(p);
         } catch (e) {
-          console.error("Failed to load profile on init:", e);
+          console.error("[AUTH] Failed to load profile on init:", e);
         }
       }
-      if (mounted) setLoading(false);
+      if (mounted) {
+        console.log("[AUTH] Setting loading to false");
+        setLoading(false);
+      }
     }).catch((e) => {
-      console.error("Failed to get session:", e);
+      if (!mounted) return;
+      clearTimeout(timeoutId);
+      console.error("[AUTH] Failed to get session:", e);
       if (mounted) setLoading(false);
     });
 
