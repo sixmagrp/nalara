@@ -497,7 +497,7 @@ function PracticeContent() {
     return { passage: null, question: text };
   };
 
-  if (authLoading || !user || !metadata) {
+  if (authLoading || !user) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
         <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />

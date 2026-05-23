@@ -76,6 +76,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Keep refs of session and profile to prevent stale closures and avoid duplicate fetches
+  const sessionRef = React.useRef<Session | null>(null);
+  const profileRef = React.useRef<UserProfile | null>(null);
+
+  React.useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
+
+  React.useEffect(() => {
+    profileRef.current = profile;
+  }, [profile]);
+
   const fetchProfile = useCallback(
     async (userId: string) => {
       const { data, error } = await supabase
@@ -134,23 +146,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let mounted = true;
     let timeoutId: NodeJS.Timeout;
 
-    // Add 10 second timeout to prevent infinite loading
+    // Add 8 second timeout to prevent infinite loading (reduced from 10s to speed up perception)
     timeoutId = setTimeout(() => {
       if (mounted) {
-        console.warn("Auth loading timeout after 10s — setting loading to false");
+        console.warn("Auth loading timeout after 8s — setting loading to false");
         setLoading(false);
       }
-    }, 10000);
+    }, 8000);
 
     // Initial session fetch (runs once on mount because `supabase` is now stable)
     supabase.auth.getSession().then(async ({ data }) => {
       if (!mounted) return;
-      setSession(data.session);
+      
+      const currentSession = data.session;
+      setSession(currentSession);
 
-      if (data.session?.user) {
+      if (currentSession?.user) {
         try {
-          const p = await fetchProfile(data.session.user.id);
-          if (mounted) setProfile(p);
+          // Check if profile was already set by listener to avoid duplicate fetch
+          if (!profileRef.current || profileRef.current.id !== currentSession.user.id) {
+            const p = await fetchProfile(currentSession.user.id);
+            if (mounted) setProfile(p);
+          }
         } catch (e) {
           console.error("[AUTH] Failed to load profile on init:", e);
         }
@@ -168,12 +185,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Subscribe to auth changes (sign-in / sign-out / token refresh)
     const { data: sub } = supabase.auth.onAuthStateChange(async (event, newSession) => {
       if (!mounted) return;
+
+      const prevSession = sessionRef.current;
+      const prevProfile = profileRef.current;
+
+      // If the session user ID has not changed and we already have a profile, skip refetching
+      if (newSession?.user?.id === prevSession?.user?.id && prevProfile && event !== "USER_UPDATED") {
+        setSession(newSession);
+        return;
+      }
+
       setSession(newSession);
-      // Only refetch profile on actual sign-in/out, NOT on token refresh — refresh
-      // happens every hour and would needlessly cause re-renders / loading flicker.
+
       if (event === "SIGNED_IN" || event === "USER_UPDATED") {
         if (newSession?.user) {
-          if (mounted) setLoading(true);
+          // If we already have the profile for this user, do not trigger loading UI
+          const hasProfile = prevProfile && prevProfile.id === newSession.user.id;
+          if (!hasProfile && mounted) setLoading(true);
+
           try {
             const p = await fetchProfile(newSession.user.id);
             if (mounted) {
