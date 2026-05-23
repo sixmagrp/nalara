@@ -50,7 +50,69 @@ const AuthContext = createContext<AuthContextType>({
 
 export const useAuth = () => useContext(AuthContext);
 
+const IS_DEV = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+const MOCK_USER: AppUser = {
+  uid: "mock-user-id-12345",
+  email: "mockscholar@nalara.edu",
+  displayName: "Mock Scholar",
+  photoURL: "https://api.dicebear.com/7.x/avataaars/svg?seed=MockScholar&backgroundColor=131b2e",
+};
+
+const DEFAULT_MOCK_PROFILE: UserProfile = {
+  id: "mock-user-id-12345",
+  email: "mockscholar@nalara.edu",
+  display_name: "Mock Scholar",
+  photo_url: "https://api.dicebear.com/7.x/avataaars/svg?seed=MockScholar&backgroundColor=131b2e",
+  role: "admin",
+  gems: 1000,
+  streak_count: 5,
+  daily_questions_done: 2,
+  total_questions_done: 50,
+  total_points: 3500,
+  accuracy: 85,
+  current_level: 3,
+  mastery: 45,
+  learning_path_progress: 30,
+  domain_proficiency: {
+    "Penalaran Umum": 60,
+    "Pengetahuan Kuantitatif": 40,
+    "Pemahaman Umum": 20,
+    "PBM": 30,
+    "Lit. Bahasa Indonesia": 80,
+    "Lit. Bahasa Inggris": 50,
+    "Penalaran Matematika": 10,
+    "Matematika SMA": 5,
+  },
+  inventory: {
+    streakFreezes: 2,
+    unlockedThemes: ["default"],
+    unlockedTryouts: ["snbt-2024-1"],
+  },
+  earned_secret_badges: ["alpha_tester"],
+  card_config: {
+    themeId: "default",
+    badgeIds: ["alpha_tester"],
+  },
+  is_public_card: true,
+  completed_lessons: {
+    "penalaran-umum": [1, 2],
+  },
+  preferences: {
+    thinkMode: true,
+    tryoutScores: {
+      "snbt-2024-1": 680,
+    },
+    dailyStats: {},
+  },
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+};
+
 function sessionToAppUser(session: Session | null, profile: UserProfile | null): AppUser | null {
+  if (IS_DEV && !session) {
+    return MOCK_USER;
+  }
   if (!session?.user) return null;
   return {
     uid: session.user.id,
@@ -171,6 +233,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } catch (e) {
           console.error("[AUTH] Failed to load profile on init:", e);
         }
+      } else if (IS_DEV) {
+        // Load mock profile in development if there is no real session
+        const stored = localStorage.getItem("nalara_mock_profile");
+        let mockP: UserProfile;
+        if (stored) {
+          try {
+            mockP = JSON.parse(stored);
+          } catch {
+            mockP = DEFAULT_MOCK_PROFILE;
+          }
+        } else {
+          mockP = DEFAULT_MOCK_PROFILE;
+          localStorage.setItem("nalara_mock_profile", JSON.stringify(DEFAULT_MOCK_PROFILE));
+        }
+        setProfile(mockP);
       }
 
       if (mounted) setLoading(false);
@@ -179,6 +256,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!mounted) return;
       clearTimeout(timeoutId);
       console.error("[AUTH] Failed to get session:", e);
+      if (IS_DEV) {
+        const stored = localStorage.getItem("nalara_mock_profile");
+        let mockP: UserProfile;
+        if (stored) {
+          try {
+            mockP = JSON.parse(stored);
+          } catch {
+            mockP = DEFAULT_MOCK_PROFILE;
+          }
+        } else {
+          mockP = DEFAULT_MOCK_PROFILE;
+          localStorage.setItem("nalara_mock_profile", JSON.stringify(DEFAULT_MOCK_PROFILE));
+        }
+        setProfile(mockP);
+      }
       if (mounted) setLoading(false);
     });
 
@@ -216,7 +308,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       } else if (event === "SIGNED_OUT") {
         if (mounted) {
-          setProfile(null);
+          if (IS_DEV) {
+            const stored = localStorage.getItem("nalara_mock_profile");
+            let mockP: UserProfile;
+            if (stored) {
+              try {
+                mockP = JSON.parse(stored);
+              } catch {
+                mockP = DEFAULT_MOCK_PROFILE;
+              }
+            } else {
+              mockP = DEFAULT_MOCK_PROFILE;
+              localStorage.setItem("nalara_mock_profile", JSON.stringify(DEFAULT_MOCK_PROFILE));
+            }
+            setProfile(mockP);
+          } else {
+            setProfile(null);
+          }
           setLoading(false);
         }
       }
@@ -269,9 +377,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateProfile = async (patch: Partial<LegacyMetadata>) => {
-    if (!session?.user) return;
     const dbPatch = legacyMetadataToDbPatch(patch);
     if (Object.keys(dbPatch).length === 0) return;
+
+    if (!session?.user) {
+      if (IS_DEV && profile) {
+        const updatedProfile = {
+          ...profile,
+          ...dbPatch,
+        } as UserProfile;
+        setProfile(updatedProfile);
+        localStorage.setItem("nalara_mock_profile", JSON.stringify(updatedProfile));
+      }
+      return;
+    }
 
     const { data, error } = await supabase
       .from("profiles")

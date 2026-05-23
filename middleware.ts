@@ -19,6 +19,10 @@ const PROTECTED_PREFIXES = [
 const ADMIN_PREFIXES = ["/admin"];
 
 export async function middleware(request: NextRequest) {
+  if (process.env.NODE_ENV === "development") {
+    return NextResponse.next();
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
