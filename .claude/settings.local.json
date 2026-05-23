@@ -29,7 +29,8 @@
       "Bash(Find \"D:\\\\nalara\" -type f -name \"*.tsx\" -o -name \"*.ts\")",
       "mcp__Claude_Preview__preview_start",
       "Bash(curl -s http://localhost:3000/practice)",
-      "Bash(npx tsc *)"
+      "Bash(npx tsc *)",
+      "Bash(del \"D:\\\\nalara\\\\app\\\\auth\\\\callback\\\\route.ts\")"
     ]
   }
 }
