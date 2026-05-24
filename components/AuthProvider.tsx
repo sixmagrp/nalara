@@ -439,7 +439,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     console.log("[UPDATEPROFILE] Attempting to update with:", dbPatch, "for user:", session.user.id);
-    const { data, error } = await supabase
+    const { data, error, status } = await supabase
       .from("profiles")
       .update(dbPatch)
       .eq("id", session.user.id)
@@ -450,7 +450,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.error("[UPDATEPROFILE ERROR]", {
         message: error.message,
         code: error.code,
-        status: error.status,
+        status: status,
         details: error.details,
         hint: error.hint,
       });
