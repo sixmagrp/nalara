@@ -24,7 +24,6 @@ import {
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { MODULES as MODULES_DATA } from "@/lib/modules";
 import Image from "next/image";
 
@@ -71,11 +70,7 @@ export default function LandingPage() {
 
           <div className="max-w-6xl mx-auto relative z-10">
             <div className="max-w-3xl">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-              >
+              <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
                 <span className="inline-block px-4 py-1.5 bg-indigo-50 text-indigo-600 text-xs font-bold tracking-widest uppercase rounded-full mb-6 border border-indigo-100">
                   The Future of Mathematical Learning
                 </span>
@@ -100,7 +95,7 @@ export default function LandingPage() {
                     </Button>
                   </Link>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>
@@ -127,13 +122,12 @@ export default function LandingPage() {
                   badge: "Coming Soon"
                 }
               ].map((feature, i) => (
-                <motion.div
+                <div
                   key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.2 }}
-                  className="group relative"
+                  className="group relative animate-in fade-in slide-in-from-bottom-4"
+                  style={{
+                    animationDelay: `${i * 100}ms`
+                  }}
                 >
                   {feature.badge && (
                     <span className="absolute -top-3 left-0 px-3 py-1 bg-indigo-100 text-indigo-600 text-[10px] font-black rounded-full uppercase tracking-tighter">
@@ -145,7 +139,7 @@ export default function LandingPage() {
                   </div>
                   <h3 className="text-2xl font-bold text-[#131b2e] mb-4">{feature.title}</h3>
                   <p className="text-[#464554] leading-relaxed text-lg">{feature.desc}</p>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>

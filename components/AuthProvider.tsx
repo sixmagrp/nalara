@@ -83,7 +83,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .select("*")
         .eq("id", userId)
         .single();
-      
+
+      // Handle RLS policy errors gracefully
+      if (error && error.message?.includes("policy")) {
+        console.warn("Profile RLS policy issue - user can still access app", error.message);
+        // Return null, don't block app. User context will work with just session data.
+        return null;
+      }
+
       // Auto-create missing profile if trigger failed or user was migrated
       if (error && error.code === 'PGRST116') {
         const { data: { user } } = await supabase.auth.getUser();
@@ -136,25 +143,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, 10000);
 
     // Initial session fetch (runs once on mount because `supabase` is now stable)
-    console.log("[AUTH] Starting session fetch...");
     supabase.auth.getSession().then(async ({ data }) => {
       if (!mounted) return;
-      clearTimeout(timeoutId);
-      console.log("[AUTH] Got session:", data.session?.user?.email);
       setSession(data.session);
+
+      // IMPORTANT: Don't block on profile fetch. Set loading=false immediately so UI renders.
+      // Fetch profile in background. This prevents white screen loading.
+      clearTimeout(timeoutId);
+      setLoading(false);
+
       if (data.session?.user) {
         try {
-          console.log("[AUTH] Fetching profile for:", data.session.user.id);
           const p = await fetchProfile(data.session.user.id);
-          console.log("[AUTH] Profile loaded:", p?.email);
           if (mounted) setProfile(p);
         } catch (e) {
           console.error("[AUTH] Failed to load profile on init:", e);
         }
-      }
-      if (mounted) {
-        console.log("[AUTH] Setting loading to false");
-        setLoading(false);
       }
     }).catch((e) => {
       if (!mounted) return;
@@ -185,6 +189,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       mounted = false;
+      clearTimeout(timeoutId);
       sub.subscription.unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

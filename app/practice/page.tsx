@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
-import { useState, useEffect, useRef } from "react";
+import { Suspense, useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut, Loader2, Trophy, Flame, BookOpenCheck, FileText } from "lucide-react";
@@ -44,7 +43,7 @@ interface Question {
 }
 
 function PracticeContent() {
-  const { user, metadata, loading: authLoading, updateProfile } = useAuth();
+  const { user, metadata, loading: authLoading, updateProfile, refreshProfile } = useAuth();
   const prefs: any = metadata?.preferences || {};
   const userThinkMode = prefs.thinkMode !== false;
   const router = useRouter();
@@ -187,15 +186,43 @@ function PracticeContent() {
   const handleSubmit = async () => {
     if (selectedAnswer) {
       setShowFeedback(true);
-      
-      if (user && metadata && currentQuestion) {
+      console.log('[PRACTICE] handleSubmit called, selectedAnswer:', selectedAnswer);
+
+      if (!user || !currentQuestion) {
+        console.error('[PRACTICE] Missing user or question');
+        return;
+      }
+
+      // Use metadata if available, otherwise use safe defaults
+      // NO WAITING - this is blocking visual effects!
+      const metadataToUse = metadata || {
+        gems: 0,
+        streakCount: 0,
+        totalQuestionsDone: 0,
+        totalPoints: 0,
+        accuracy: 0,
+        currentLevel: 1,
+        mastery: 0,
+        learningPathProgress: 0,
+        role: 'scholar',
+        domainProficiency: {},
+        inventory: { streakFreezes: 0, unlockedThemes: ["default"] },
+        earnedSecretBadges: [],
+        cardConfig: { themeId: "default", badgeIds: [] },
+        isPublicCard: false,
+        completedLessons: {},
+        preferences: { thinkMode: true }
+      };
+
+      if (user && currentQuestion) {
         try {
           const isCorrect = selectedAnswer === currentQuestion.correct;
 
-          // Points Logic with Diminishing Returns
-          const userData: any = { ...metadata, ...(metadata.preferences || {}) };
+          // Use metadata (real or defaults)
+          const userData: any = { ...metadataToUse, ...(metadataToUse.preferences || {}) };
           const currentLevel = userData.currentLevel || 1;
           const multiplier = getPointsMultiplier(currentLevel);
+          console.log('[PRACTICE] Using userData with level:', currentLevel, 'metadata available:', !!metadata);
 
           let pointsChange = 0;
           let gemsChange = 0;
@@ -390,7 +417,17 @@ function PracticeContent() {
               }, 4000);
             }
 
-            await updateProfile({
+            // Save to profile in background WITHOUT BLOCKING visual effects
+            // This happens asynchronously so user sees instant feedback
+            console.log('[PRACTICE] Saving profile asynchronously with:', {
+              gems: futureStats.gems,
+              streak: futureStats.streakCount,
+              points: futureStats.totalPoints,
+              level: futureStats.currentLevel
+            });
+
+            // Call updateProfile but DON'T WAIT for it (fire and forget with error handling)
+            updateProfile({
               totalQuestionsDone: futureStats.totalQuestionsDone,
               dailyQuestionsDone: futureStats.dailyQuestionsDone,
               streakCount: futureStats.streakCount,
@@ -403,19 +440,22 @@ function PracticeContent() {
               inventory: futureStats.inventory,
               learningPathProgress: Math.min(100, (totalDone / 500) * 100),
               earnedSecretBadges: futureStats.earnedSecretBadges,
-              // Move flexible runtime stats (totalCorrect, lastActivityDate,
-              // lastStreakDate, dailyStats, topicProgress) into preferences bag.
               preferences: {
-                ...(metadata?.preferences || {}),
+                ...(metadataToUse?.preferences || {}),
                 totalCorrect: futureStats.totalCorrect,
                 lastStreakDate: futureStats.lastStreakDate,
                 lastActivityDate: new Date().toISOString(),
                 dailyStats: dailyStats,
                 topicProgress: topicProgress,
               },
+            }).then(() => {
+              console.log('[PRACTICE] ✅ Profile saved successfully in background');
+            }).catch((error) => {
+              console.error('[PRACTICE] ❌ Error saving profile:', error);
             });
         } catch (error) {
-          console.error('Error updating progress:', error);
+          console.error('[PRACTICE] Error updating progress:', error);
+          alert(`Failed to save progress: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
       }
     }

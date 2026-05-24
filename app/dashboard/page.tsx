@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
@@ -14,18 +14,14 @@ import {
   ChevronRight,
   ChevronLeft,
   X,
-  GraduationCap,
   Trophy,
-  Star,
   Zap,
   TrendingUp,
-  GitMerge,
   Flag,
   CheckCircle2,
   Lock,
   BarChart3,
   ArrowUpRight,
-  Clock,
   Award,
   Brain,
   Loader2,
@@ -50,6 +46,12 @@ const LEVELS = [
   { id: 10, name: "The Apex", icon: "👑", prerequisites: "Level 9 Mastery", benefits: "Unlock grand unified theories and ultimate mastery." },
 ];
 
+const VIDEOS = [
+  { id: "vDqOoI-4Z6M", title: "Kupas Tuntas Silogisme TIU", subject: "Penalaran Umum", duration: "12:45", views: "1.2M" },
+  { id: "vDqOoI-4Z6M", title: "Trik Cepat Aljabar UTBK", subject: "P. Kuantitatif", duration: "15:20", views: "850K" },
+  { id: "vDqOoI-4Z6M", title: "Analisis Jurnal Scientific SNBT", subject: "Lit. B. Inggris", duration: "10:15", views: "2.1M" },
+];
+
 const STARS = Array.from({ length: 40 }).map((_, i) => ({
   id: i,
   width: ((i % 2) + 1) + "px",
@@ -59,12 +61,6 @@ const STARS = Array.from({ length: 40 }).map((_, i) => ({
   opacity: (((i % 5) * 0.1) + 0.3).toFixed(2),
   animationDelay: ((i % 10) * 0.5).toFixed(2) + "s",
 }));
-
-const VIDEOS = [
-  { id: "vDqOoI-4Z6M", title: "Kupas Tuntas Silogisme TIU", subject: "Penalaran Umum", duration: "12:45", views: "1.2M" },
-  { id: "vDqOoI-4Z6M", title: "Trik Cepat Aljabar UTBK", subject: "P. Kuantitatif", duration: "15:20", views: "850K" },
-  { id: "vDqOoI-4Z6M", title: "Analisis Jurnal Scientific SNBT", subject: "Lit. B. Inggris", duration: "10:15", views: "2.1M" },
-];
 
 function VideoSection() {
   const { t } = useLanguage();
@@ -79,18 +75,18 @@ function VideoSection() {
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
-  const checkScroll = () => {
+  const checkScroll = useCallback(() => {
     if (!sliderRef.current) return;
     const { scrollLeft, scrollWidth, clientWidth } = sliderRef.current;
     setCanScrollLeft(scrollLeft > 10);
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 10);
-  };
+  }, []);
 
   useEffect(() => {
     checkScroll();
     window.addEventListener('resize', checkScroll);
     return () => window.removeEventListener('resize', checkScroll);
-  }, []);
+  }, [checkScroll]);
 
   const onMouseDown = (e: React.MouseEvent) => {
     isDragging.current = true;
@@ -275,12 +271,12 @@ function QuickActionsSection() {
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
-  const checkScroll = () => {
+  const checkScroll = useCallback(() => {
     if (!sliderRef.current) return;
     const { scrollLeft, scrollWidth, clientWidth } = sliderRef.current;
     setCanScrollLeft(scrollLeft > 10);
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 10);
-  };
+  }, []);
 
   useEffect(() => {
     checkScroll();
@@ -291,7 +287,7 @@ function QuickActionsSection() {
       clearTimeout(timer);
       window.removeEventListener('resize', checkScroll);
     };
-  }, []);
+  }, [checkScroll]);
 
   const onMouseDown = (e: React.MouseEvent) => {
     isDragging.current = true;
@@ -419,6 +415,80 @@ export default function DashboardPage() {
       .slice(0, 3);
   }, [userProfile]);
 
+  // Pre-compute for useMemo (before early return to fix hooks order)
+  const accuracy = userProfile ? Math.round(userProfile.accuracy || 0) : 0;
+  const totalQuestions = userProfile?.totalQuestionsDone || 0;
+  const domainProficiency = userProfile?.domainProficiency || {};
+
+  const displayProficiencies = useMemo(() => [
+    { name: "P. Kuantitatif", key: "Pengetahuan Kuantitatif" },
+    { name: "P. Matematika", key: "Penalaran Matematika" },
+    { name: "Penalaran Umum", key: "Penalaran Umum" },
+    { name: "Matematika SMA", key: "Matematika SMA" },
+  ].map(p => {
+    const score = Math.round(domainProficiency[p.key] || 0);
+    return {
+      name: p.name,
+      score: score === 100 ? "Mastered" : `${score}%`,
+      val: score,
+      color: score === 100 ? "bg-gradient-to-r from-indigo-600 to-purple-600" : "bg-indigo-600",
+      textClass: score === 100 ? "text-indigo-600" : "text-slate-900"
+    };
+  }), [domainProficiency]);
+
+  const improvementOptions = useMemo(() => {
+    const options: any[] = [];
+    if (accuracy < 70 && accuracy > 0) {
+      options.push({
+        title: "Accuracy Boost",
+        desc: "Focus on Easy questions to build confidence and precision.",
+        icon: Target,
+        color: "bg-red-50 text-red-600 border-red-100",
+        href: "/practice"
+      });
+    }
+    if (totalQuestions < 50) {
+      options.push({
+        title: "Volume Training",
+        desc: "Solve more problems to improve your pattern recognition.",
+        icon: Zap,
+        color: "bg-amber-50 text-amber-600 border-amber-100",
+        href: "/practice"
+      });
+    }
+    weakTopics.slice(0, 2).forEach(({ topic, proficiency }) => {
+      options.push({
+        title: `Practice: ${topic}`,
+        desc: `Your proficiency is ${proficiency}%. Practice now to improve.`,
+        icon: Brain,
+        color: "bg-purple-50 text-purple-600 border-purple-100",
+        href: `/practice?topic=${encodeURIComponent(topic)}`
+      });
+    });
+    const weakModules = MODULES_DATA
+      .map(m => ({ ...m, proficiency: Math.round((domainProficiency[m.title] as number) || 0) }))
+      .sort((a, b) => a.proficiency - b.proficiency);
+    weakModules.slice(0, 2).forEach(m => {
+      options.push({
+        title: `Learn: ${m.title}`,
+        desc: `Watch video lessons to strengthen your theoretical foundation.`,
+        icon: BookOpen,
+        color: "bg-blue-50 text-blue-600 border-blue-100",
+        href: `/learn/${m.id}`
+      });
+    });
+    if (options.length === 0) {
+      options.push({
+        title: "Maintain Excellence",
+        desc: "You're doing great! Keep up the daily streak to stay sharp.",
+        icon: Award,
+        color: "bg-green-50 text-green-600 border-green-100",
+        href: "/practice"
+      });
+    }
+    return options;
+  }, [accuracy, totalQuestions, weakTopics, domainProficiency]);
+
   if (loading || !user) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
@@ -429,8 +499,6 @@ export default function DashboardPage() {
   }
 
   const displayName = user.displayName || user.email?.split("@")[0] || "Scholar";
-  const totalQuestions = userProfile?.totalQuestionsDone || 0;
-  const accuracy = Math.round(userProfile?.accuracy || 0);
   const streak = userProfile?.streakCount || 0;
   const points = userProfile?.totalPoints || 0;
   const gems = userProfile?.gems || 0;
@@ -474,84 +542,6 @@ export default function DashboardPage() {
     return { dayName, acc, key, total: stats.total, isToday: i === 6 };
   });
 
-  // Domain Proficiency Logic
-  const domainProficiency = userProfile?.domainProficiency || {};
-  const displayProficiencies = [
-    { name: "P. Kuantitatif", key: "Pengetahuan Kuantitatif" },
-    { name: "P. Matematika", key: "Penalaran Matematika" },
-    { name: "Penalaran Umum", key: "Penalaran Umum" },
-    { name: "Matematika SMA", key: "Matematika SMA" },
-  ].map(p => {
-    const score = Math.round(domainProficiency[p.key] || 0);
-    return {
-      name: p.name,
-      score: score === 100 ? "Mastered" : `${score}%`,
-      val: score,
-      color: score === 100 ? "bg-gradient-to-r from-indigo-600 to-purple-600" : "bg-indigo-600",
-      textClass: score === 100 ? "text-indigo-600" : "text-slate-900"
-    };
-  });
-
-  // Improvement Options Logic (AI-Recommended)
-  const improvementOptions = [];
-  
-  // 1. Accuracy Boost
-  if (accuracy < 70 && accuracy > 0) {
-    improvementOptions.push({
-      title: "Accuracy Boost",
-      desc: "Focus on Easy questions to build confidence and precision.",
-      icon: Target,
-      color: "bg-red-50 text-red-600 border-red-100",
-      href: "/practice"
-    });
-  }
-
-  // 2. Volume Training
-  if (totalQuestions < 50) {
-    improvementOptions.push({
-      title: "Volume Training",
-      desc: "Solve more problems to improve your pattern recognition.",
-      icon: Zap,
-      color: "bg-amber-50 text-amber-600 border-amber-100",
-      href: "/practice"
-    });
-  }
-
-  // 3. Weak Topics - Practice
-  weakTopics.slice(0, 2).forEach(({ topic, proficiency }) => {
-    improvementOptions.push({
-      title: `Practice: ${topic}`,
-      desc: `Your proficiency is ${proficiency}%. Practice now to improve.`,
-      icon: Brain,
-      color: "bg-purple-50 text-purple-600 border-purple-100",
-      href: `/practice?topic=${encodeURIComponent(topic)}`
-    });
-  });
-
-  // 4. Weak Topics - Video
-  const weakModules = MODULES_DATA
-    .map(m => ({ ...m, proficiency: Math.round((domainProficiency[m.title] as number) || 0) }))
-    .sort((a, b) => a.proficiency - b.proficiency);
-
-  weakModules.slice(0, 2).forEach(m => {
-    improvementOptions.push({
-      title: `Learn: ${m.title}`,
-      desc: `Watch video lessons to strengthen your theoretical foundation.`,
-      icon: BookOpen,
-      color: "bg-blue-50 text-blue-600 border-blue-100",
-      href: `/learn/${m.id}`
-    });
-  });
-
-  if (improvementOptions.length === 0) {
-    improvementOptions.push({
-      title: "Maintain Excellence",
-      desc: "You're doing great! Keep up the daily streak to stay sharp.",
-      icon: Award,
-      color: "bg-green-50 text-green-600 border-green-100",
-      href: "/practice"
-    });
-  }
 
   return (
     <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10">

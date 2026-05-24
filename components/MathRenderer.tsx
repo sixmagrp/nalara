@@ -1,6 +1,6 @@
 "use client";
 
-import 'katex/dist/katex.min.css';
+import { useEffect } from 'react';
 import katex from 'katex';
 import Image from 'next/image';
 
@@ -9,7 +9,21 @@ interface MathRendererProps {
   block?: boolean;
 }
 
+// Load KaTeX CSS only once on first render (lazy loaded)
+let katexCssLoaded = false;
+
 export default function MathRenderer({ text, block = false }: MathRendererProps) {
+  useEffect(() => {
+    // Dynamically load KaTeX CSS only when component is used
+    if (!katexCssLoaded) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css';
+      document.head.appendChild(link);
+      katexCssLoaded = true;
+    }
+  }, []);
+
   if (!text) return null;
 
   const renderMath = (math: string, isBlock: boolean) => {

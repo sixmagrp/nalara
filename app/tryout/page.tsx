@@ -54,13 +54,30 @@ export default function TryOutPage() {
   }, [user, authLoading, router]);
 
   useEffect(() => {
-    if (!authLoading && metadata) {
-      setGems(metadata.gems || 0);
-      setUnlockedPackages((metadata.inventory as any)?.unlockedTryouts || []);
-      const prefs: any = metadata.preferences || {};
-      setScores(prefs.tryoutScores || { "snbt-2024-1": 650 });
+    // Timeout: if loading takes > 8s, force it to complete
+    const timeoutId = setTimeout(() => {
       setLoading(false);
+    }, 8000);
+
+    // Always unblock loading when auth completes, even if metadata not available
+    if (!authLoading) {
+      // Use metadata if available, otherwise use defaults
+      if (metadata) {
+        setGems(metadata.gems || 0);
+        setUnlockedPackages((metadata.inventory as any)?.unlockedTryouts || []);
+        const prefs: any = metadata.preferences || {};
+        setScores(prefs.tryoutScores || { "snbt-2024-1": 650 });
+      } else {
+        // Fallback: use default values if metadata not yet loaded
+        setGems(0);
+        setUnlockedPackages([]);
+        setScores({ "snbt-2024-1": 650 });
+      }
+      setLoading(false);
+      clearTimeout(timeoutId);
     }
+
+    return () => clearTimeout(timeoutId);
   }, [metadata, authLoading]);
 
   const handleUnlock = async (pkgId: string, price: number) => {
