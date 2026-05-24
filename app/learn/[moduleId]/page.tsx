@@ -5,8 +5,11 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Lightbulb, CheckCircle2, ArrowRight, Play, X, Check } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
+import { doc, onSnapshot, updateDoc, arrayUnion, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import { MODULES, Lesson } from '@/lib/modules';
 import MathRenderer from '@/components/MathRenderer';
+import { handleFirestoreError, OperationType } from '@/lib/firestore-utils';
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy } from 'lucide-react';
 import Image from 'next/image';
@@ -18,9 +21,9 @@ export default function ModuleDetailPage() {
   const moduleData = MODULES.find(m => m.id === moduleId);
 
   const [selectedVideo, setSelectedVideo] = useState<Lesson | null>(null);
-  const { user, metadata, loading: authLoading, updateProfile } = useAuth();
-  const completedLessons = metadata?.completedLessons?.[moduleId] || [];
-  const proficiency = moduleData ? Math.round((completedLessons.length / moduleData.totalLessons) * 100) : 0;
+  const { user, loading: authLoading } = useAuth();
+  const [completedLessons, setCompletedLessons] = useState<number[]>([]);
+  const [proficiency, setProficiency] = useState(0);
   const [pointsGain, setPointsGain] = useState<{ amount: number; id: number } | null>(null);
 
   const calculateLevel = (points: number) => {
@@ -49,64 +52,72 @@ export default function ModuleDetailPage() {
     }
   }, [moduleData, router]);
 
+  useEffect(() => {
+    if (!user || !moduleData) return;
+
+    const unsubscribe = onSnapshot(doc(db, "users", user.uid), (doc) => {
+      if (doc.exists()) {
+        const data = doc.data();
+        const completed = data.completedLessons?.[moduleId] || [];
+        setCompletedLessons(completed);
+        
+        // Calculate proficiency based on completed lessons
+        const calculatedProficiency = Math.round((completed.length / moduleData.totalLessons) * 100);
+        setProficiency(calculatedProficiency);
+
+        // Optional: Sync proficiency back to domainProficiency if needed
+        // But for now we just display it
+      }
+    });
+
+    return () => unsubscribe();
+  }, [user, moduleData, moduleId]);
+
   const handleCompleteLesson = async (lessonId: number) => {
-    if (!user || !metadata || !moduleData) return;
+    if (!user || !moduleData) return;
 
     try {
-      const alreadyCompleted = (metadata.completedLessons?.[moduleId] || []).includes(lessonId);
-      const currentCompletedModule = metadata.completedLessons?.[moduleId] || [];
-      const newCompletedModule = alreadyCompleted ? currentCompletedModule : [...currentCompletedModule, lessonId];
+      const userRef = doc(db, "users", user.uid);
+      const userSnap = await getDoc(userRef);
+      
+      if (!userSnap.exists()) return;
+      const userData = userSnap.data();
+      const alreadyCompleted = (userData.completedLessons?.[moduleId] || []).includes(lessonId);
 
-      let newPoints = metadata.totalPoints || 0;
-      let newLevel = metadata.currentLevel || 1;
-      let newGems = metadata.gems || 0;
-      let newDailyDone = metadata.dailyQuestionsDone || 0;
+      // Update completedLessons map
+      await updateDoc(userRef, {
+        [`completedLessons.${moduleId}`]: arrayUnion(lessonId)
+      });
 
-      const prefs = metadata.preferences || {};
-      const dailyStats = prefs.dailyStats || {};
-      const dateStr = new Date(Date.now() + 7 * 3600 * 1000).toISOString().split("T")[0];
-      const todayStats = { ...(dailyStats[dateStr] || { correct: 0, total: 0 }) };
-
+      // Award 250 points if not already completed
       if (!alreadyCompleted) {
-        newPoints += 250;
-        newGems += 5;
-        newDailyDone += 1;
-        todayStats.correct += 1;
-        todayStats.total += 1;
-        
-        newLevel = calculateLevel(newPoints);
+        const currentPoints = userData.totalPoints || 0;
+        const newPoints = currentPoints + 250;
+        const newLevel = calculateLevel(newPoints);
+
+        await updateDoc(userRef, {
+          totalPoints: newPoints,
+          currentLevel: newLevel
+        });
+
         setPointsGain({ amount: 250, id: Date.now() });
         setTimeout(() => setPointsGain(null), 2000);
       }
 
-      const newCompletedCount = newCompletedModule.length;
+      // Update domainProficiency for this module's domain
+      const newCompletedCount = completedLessons.includes(lessonId) 
+        ? completedLessons.length 
+        : completedLessons.length + 1;
+      
       const newProficiency = Math.round((newCompletedCount / moduleData.totalLessons) * 100);
-
-      await updateProfile({
-        completedLessons: {
-          ...(metadata.completedLessons || {}),
-          [moduleId]: newCompletedModule,
-        },
-        totalPoints: newPoints,
-        currentLevel: newLevel,
-        gems: newGems,
-        dailyQuestionsDone: newDailyDone,
-        domainProficiency: {
-          ...(metadata.domainProficiency || {}),
-          [moduleData.domainKey]: newProficiency,
-        },
-        preferences: {
-          ...prefs,
-          dailyStats: {
-            ...dailyStats,
-            [dateStr]: todayStats
-          }
-        }
+      
+      await updateDoc(userRef, {
+        [`domainProficiency.${moduleData.domainKey}`]: newProficiency
       });
 
       setSelectedVideo(null);
     } catch (error) {
-      console.error(error);
+      handleFirestoreError(error, OperationType.UPDATE, `users/${user.uid}`);
     }
   };
 
