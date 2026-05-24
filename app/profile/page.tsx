@@ -93,6 +93,11 @@ export default function ProfilePage() {
       inventory: metadata.inventory ?? { streakFreezes: 0, unlockedThemes: ["default"] },
       cardConfig: metadata.cardConfig ?? { themeId: "default", badgeIds: [] },
       isPublicCard: metadata.isPublicCard ?? true,
+      totalQuestionsDone: metadata.totalQuestionsDone ?? 0,
+      accuracy: metadata.accuracy ?? 0,
+      mastery: metadata.mastery ?? 0,
+      earnedSecretBadges: metadata.earnedSecretBadges ?? [],
+      tryoutScores: prefs.tryoutScores ?? {},
     };
   }, [metadata]);
 

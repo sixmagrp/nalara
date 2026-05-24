@@ -110,7 +110,8 @@ export const evaluateUnlockedBadges = (userData: any): string[] => {
   const t = (userData.inventory?.unlockedTryouts || []).length;
   if (t >= 1) earned.push("try_1");
   
-  const tryoutScores = Object.values(userData.tryoutScores || {}) as number[];
+  const rawTryoutScores = userData.tryoutScores || userData.preferences?.tryoutScores || {};
+  const tryoutScores = Object.values(rawTryoutScores) as number[];
   const maxScore = tryoutScores.length > 0 ? Math.max(...tryoutScores) : 0;
   if (maxScore > 600) earned.push("try_2");
   if (maxScore > 800) earned.push("try_3");
