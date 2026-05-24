@@ -18,10 +18,13 @@ export default function ModuleDetailPage() {
   const moduleData = MODULES.find(m => m.id === moduleId);
 
   const [selectedVideo, setSelectedVideo] = useState<Lesson | null>(null);
-  const { user, loading: authLoading } = useAuth();
-  const [completedLessons, setCompletedLessons] = useState<number[]>([]);
-  const [proficiency, setProficiency] = useState(0);
+  const { user, metadata, loading: authLoading, updateProfile } = useAuth();
   const [pointsGain, setPointsGain] = useState<{ amount: number; id: number } | null>(null);
+
+  const completedLessons = metadata?.completedLessons?.[moduleId] || [];
+  const proficiency = moduleData && moduleData.totalLessons > 0
+    ? Math.round((completedLessons.length / moduleData.totalLessons) * 100)
+    : 0;
 
   const calculateLevel = (points: number) => {
     if (points < 1000) return 1;
@@ -49,20 +52,33 @@ export default function ModuleDetailPage() {
     }
   }, [moduleData, router]);
 
-  useEffect(() => {
-    if (!user || !moduleData) return;
-
-    // TODO: Migrate to Supabase - fetch completed lessons from profile
-    // For now, just calculate 0 proficiency
-    setCompletedLessons([]);
-    setProficiency(0);
-  }, [user, moduleData, moduleId]);
-
   const handleCompleteLesson = async (lessonId: number) => {
     if (!user || !moduleData) return;
 
-    // TODO: Migrate to Supabase - update completed_lessons and award points
-    // For now, just show points gain animation
+    const currentCompleted = metadata?.completedLessons || {};
+    const moduleCompleted = currentCompleted[moduleId] || [];
+
+    if (!moduleCompleted.includes(lessonId)) {
+      const updatedModuleCompleted = [...moduleCompleted, lessonId];
+      const newCompletedLessons = {
+        ...currentCompleted,
+        [moduleId]: updatedModuleCompleted
+      };
+
+      const currentGems = metadata?.gems || 0;
+      const currentPoints = metadata?.totalPoints || 0;
+
+      updateProfile({
+        completedLessons: newCompletedLessons,
+        gems: currentGems + 50,
+        totalPoints: currentPoints + 250
+      }).then(() => {
+        console.log('[LEARN] ✅ Profile saved completed lesson successfully');
+      }).catch((error) => {
+        console.error('[LEARN] ❌ Error saving completed lesson:', error);
+      });
+    }
+
     setPointsGain({ amount: 250, id: Date.now() });
     setTimeout(() => setPointsGain(null), 2000);
     setSelectedVideo(null);
