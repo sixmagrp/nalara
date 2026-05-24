@@ -5,11 +5,8 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Lightbulb, CheckCircle2, ArrowRight, Play, X, Check } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
-import { doc, onSnapshot, updateDoc, arrayUnion, getDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import { MODULES, Lesson } from '@/lib/modules';
 import MathRenderer from '@/components/MathRenderer';
-import { handleFirestoreError, OperationType } from '@/lib/firestore-utils';
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy } from 'lucide-react';
 import Image from 'next/image';
@@ -55,70 +52,20 @@ export default function ModuleDetailPage() {
   useEffect(() => {
     if (!user || !moduleData) return;
 
-    const unsubscribe = onSnapshot(doc(db, "users", user.uid), (doc) => {
-      if (doc.exists()) {
-        const data = doc.data();
-        const completed = data.completedLessons?.[moduleId] || [];
-        setCompletedLessons(completed);
-        
-        // Calculate proficiency based on completed lessons
-        const calculatedProficiency = Math.round((completed.length / moduleData.totalLessons) * 100);
-        setProficiency(calculatedProficiency);
-
-        // Optional: Sync proficiency back to domainProficiency if needed
-        // But for now we just display it
-      }
-    });
-
-    return () => unsubscribe();
+    // TODO: Migrate to Supabase - fetch completed lessons from profile
+    // For now, just calculate 0 proficiency
+    setCompletedLessons([]);
+    setProficiency(0);
   }, [user, moduleData, moduleId]);
 
   const handleCompleteLesson = async (lessonId: number) => {
     if (!user || !moduleData) return;
 
-    try {
-      const userRef = doc(db, "users", user.uid);
-      const userSnap = await getDoc(userRef);
-      
-      if (!userSnap.exists()) return;
-      const userData = userSnap.data();
-      const alreadyCompleted = (userData.completedLessons?.[moduleId] || []).includes(lessonId);
-
-      // Update completedLessons map
-      await updateDoc(userRef, {
-        [`completedLessons.${moduleId}`]: arrayUnion(lessonId)
-      });
-
-      // Award 250 points if not already completed
-      if (!alreadyCompleted) {
-        const currentPoints = userData.totalPoints || 0;
-        const newPoints = currentPoints + 250;
-        const newLevel = calculateLevel(newPoints);
-
-        await updateDoc(userRef, {
-          totalPoints: newPoints,
-          currentLevel: newLevel
-        });
-
-        setPointsGain({ amount: 250, id: Date.now() });
-        setTimeout(() => setPointsGain(null), 2000);
-      }
-
-      // Update domainProficiency for this module's domain
-      const newCompletedCount = completedLessons.includes(lessonId) 
-        ? completedLessons.length 
-        : completedLessons.length + 1;
-      
-      const newProficiency = Math.round((newCompletedCount / moduleData.totalLessons) * 100);
-      
-      await updateDoc(userRef, {
-        [`domainProficiency.${moduleData.domainKey}`]: newProficiency
-      });
-
-      setSelectedVideo(null);
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, `users/${user.uid}`);
-    }
+    // TODO: Migrate to Supabase - update completed_lessons and award points
+    // For now, just show points gain animation
+    setPointsGain({ amount: 250, id: Date.now() });
+    setTimeout(() => setPointsGain(null), 2000);
+    setSelectedVideo(null);
   };
 
   if (authLoading || !user) return null;
