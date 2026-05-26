@@ -14,6 +14,8 @@ import { evaluateUnlockedBadges, BADGE_REGISTRY } from "@/lib/badges";
 import { useRouter, useSearchParams } from "next/navigation";
 import MathRenderer from "@/components/MathRenderer";
 import Confetti, { useConfetti } from "@/components/Confetti";
+import { createClient } from "@/lib/supabase/client";
+import { updateDomainProficiency, DIFFICULTY_RANKS, difficultyFromProficiency, type Difficulty } from "@/lib/adaptive";
 
 const MODULES = [
   "Penalaran Umum",
@@ -50,16 +52,62 @@ function PracticeContent() {
   const searchParams = useSearchParams();
   const topicParam = searchParams.get('topic');
 
-  
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
+  const [showBreakdown, setShowBreakdown] = useState(false);
   const [isTopicModalOpen, setIsTopicModalOpen] = useState(false);
   const [isDiffModalOpen, setIsDiffModalOpen] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState(topicParam || "Penalaran Umum");
   const [selectedDifficulty, setSelectedDifficulty] = useState("Medium");
-
+  const [questionStartTime, setQuestionStartTime] = useState<number>(0);
   const [animationKey, setAnimationKey] = useState(0);
   const [allQuestions, setAllQuestions] = useState<Question[]>([]);
+  const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
+  const [streak, setStreak] = useState(0);
+  const [failStreak, setFailStreak] = useState(0);
+  const [difficultyChangeMsg, setDifficultyChangeMsg] = useState<string | null>(null);
+  const [showMilestoneModal, setShowMilestoneModal] = useState(false);
+  const [milestoneStreak, setMilestoneStreak] = useState(0);
+  const [pointsGain, setPointsGain] = useState<{ amount: number; gems: number; id: number } | null>(null);
+  const [showLevelUpPopup, setShowLevelUpPopup] = useState(false);
+  const [levelUpData, setLevelUpData] = useState({ old: 1, new: 1 });
+  const [confettiTrigger, fireConfetti] = useConfetti();
+  const [showStreakToast, setShowStreakToast] = useState(false);
+  const [currentStreakValue, setCurrentStreakValue] = useState(0);
+  const [justUnlockedBadges, setJustUnlockedBadges] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!metadata?.domainProficiency) return;
+    
+    if (lastInitializedTopicRef.current !== selectedTopic) {
+      const proficiency = metadata.domainProficiency[selectedTopic] ?? 0;
+      let targetDiff: Difficulty = "Medium";
+      if (proficiency >= 70) targetDiff = "Hard";
+      else if (proficiency >= 35) targetDiff = "Medium";
+      else targetDiff = "Easy";
+
+      Promise.resolve().then(() => {
+        setSelectedDifficulty(targetDiff);
+      });
+      lastInitializedTopicRef.current = selectedTopic;
+    }
+  }, [selectedTopic, metadata?.domainProficiency]);
+
+  useEffect(() => {
+    // Reset session streak combo when user switches topic
+    Promise.resolve().then(() => {
+      setStreak(0);
+      setFailStreak(0);
+    });
+  }, [selectedTopic]);
+
+  useEffect(() => {
+    if (currentQuestion) {
+      Promise.resolve().then(() => {
+        setQuestionStartTime(Date.now());
+      });
+    }
+  }, [currentQuestion]);
 
   useEffect(() => {
     if (topicParam && MODULES.includes(topicParam)) {
@@ -69,20 +117,6 @@ function PracticeContent() {
       });
     }
   }, [topicParam]);
-  const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
-  const [streak, setStreak] = useState(0);
-  const [failStreak, setFailStreak] = useState(0);
-  const [difficultyChangeMsg, setDifficultyChangeMsg] = useState<string | null>(null);
-  const [showMilestoneModal, setShowMilestoneModal] = useState(false);
-  const [milestoneStreak, setMilestoneStreak] = useState(0);
-  const [pointsGain, setPointsGain] = useState<{ amount: number; gems: number; id: number } | null>(null);
-
-  const [showLevelUpPopup, setShowLevelUpPopup] = useState(false);
-  const [levelUpData, setLevelUpData] = useState({ old: 1, new: 1 });
-  const [confettiTrigger, fireConfetti] = useConfetti();
-  const [showStreakToast, setShowStreakToast] = useState(false);
-  const [currentStreakValue, setCurrentStreakValue] = useState(0);
-  const [justUnlockedBadges, setJustUnlockedBadges] = useState<string[]>([]);
 
   const calculateLevel = (points: number) => {
     if (points < 1000) return 1;
@@ -125,6 +159,7 @@ function PracticeContent() {
   }, []);
 
   const historyRef = useRef<Record<string, string[]>>({});
+  const lastInitializedTopicRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (allQuestions.length === 0) return;
@@ -224,6 +259,12 @@ function PracticeContent() {
           const multiplier = getPointsMultiplier(currentLevel);
           console.log('[PRACTICE] Using userData with level:', currentLevel, 'metadata available:', !!metadata);
 
+          // Check if selected difficulty is below the user's proficiency target level
+          const domainProficiency = userData.domainProficiency || {};
+          const currentProficiency = domainProficiency[currentQuestion.topic] || 0;
+          const targetDiff = difficultyFromProficiency(currentProficiency);
+          const isBelowTarget = DIFFICULTY_RANKS[selectedDifficulty as Difficulty] < DIFFICULTY_RANKS[targetDiff];
+
           let pointsChange = 0;
           let gemsChange = 0;
           if (isCorrect) {
@@ -232,6 +273,10 @@ function PracticeContent() {
             if (selectedDifficulty === "Easy") { pointsChange = Math.round(100 * multiplier); gemsChange = 1; }
             else if (selectedDifficulty === "Medium") { pointsChange = Math.round(250 * multiplier); gemsChange = 2; }
             else if (selectedDifficulty === "Hard") { pointsChange = 500; gemsChange = 5; } // Hard stays high to motivate
+
+            if (isBelowTarget) {
+              gemsChange = 0;
+            }
           } else {
             playSound('wrong');
             if (selectedDifficulty === "Easy") pointsChange = -50;
@@ -337,12 +382,26 @@ function PracticeContent() {
             const totalCorrect = (userData.totalCorrect || 0) + (isCorrect ? 1 : 0);
             const newAccuracy = (totalCorrect / totalDone) * 100;
 
-            // Daily Accuracy Tracking
+            // Daily Accuracy Tracking & Analytics
             const dailyStats = { ...(userData.dailyStats || {}) };
-            const currentDayStats = dailyStats[dateKey] || { correct: 0, total: 0 };
+            const currentDayStats = dailyStats[dateKey] || {
+              correct: 0,
+              total: 0,
+              points: 0,
+              difficulties: { Easy: 0, Medium: 0, Hard: 0 }
+            };
+            
+            const prevDifficulties = currentDayStats.difficulties || { Easy: 0, Medium: 0, Hard: 0 };
+            const chosenDiff = selectedDifficulty as Difficulty;
+
             dailyStats[dateKey] = {
               correct: currentDayStats.correct + (isCorrect ? 1 : 0),
-              total: currentDayStats.total + 1
+              total: currentDayStats.total + 1,
+              points: (currentDayStats.points || 0) + pointsChange,
+              difficulties: {
+                ...prevDifficulties,
+                [chosenDiff]: (prevDifficulties[chosenDiff] || 0) + 1
+              }
             };
 
             // Keep only last 30 days of stats to avoid document size bloat
@@ -365,11 +424,13 @@ function PracticeContent() {
               fireConfetti();
             }
 
-            // Update domain proficiency
-            const domainProficiency = userData.domainProficiency || {};
-            const currentProficiency = domainProficiency[currentQuestion.topic] || 0;
-            // Simple proficiency logic: +1 for correct, -0.5 for incorrect, min 0, max 100
-            const newProficiency = Math.min(100, Math.max(0, currentProficiency + (isCorrect ? 2 : -1)));
+            // Update domain proficiency (reusing variables from block scope)
+            // Weighted proficiency updates based on difficulty
+            const newProficiency = updateDomainProficiency(
+              currentProficiency,
+              isCorrect,
+              selectedDifficulty as "Easy" | "Medium" | "Hard"
+            );
             domainProficiency[currentQuestion.topic] = newProficiency;
 
             // Mastery is average of proficiencies
@@ -452,11 +513,30 @@ function PracticeContent() {
             }).then(() => {
               console.log('[PRACTICE] ✅ Data tersimpan ke Supabase');
             }).catch((err: Error) => {
-              // Sekarang error ini benar-benar terlihat (sebelumnya selalu silent)
               console.error('[PRACTICE] ❌ Gagal simpan ke database:', err.message);
-              // Tampilkan toast error ringan agar user tahu (opsional, tidak blocking)
-              // Jangan alert() karena mengganggu flow belajar
             });
+
+            // Log attempt to public.question_attempts
+            const supabase = createClient();
+            supabase
+              .from("question_attempts")
+              .insert({
+                user_id: user.uid,
+                question_id: `${currentQuestion.topic}_${currentQuestion.question.slice(0, 40)}`,
+                topic: currentQuestion.topic,
+                difficulty: selectedDifficulty,
+                is_correct: isCorrect,
+                time_taken_ms: Date.now() - questionStartTime,
+                mode: "practice",
+              })
+              .then(
+                () => {
+                  console.log('[ATTEMPTS] ✅ Logged attempt');
+                },
+                (err: any) => {
+                  console.error('[ATTEMPTS] Log failed:', err?.message || err);
+                }
+              );
         } catch (error) {
           console.error('[PRACTICE] Error updating progress:', error);
           alert(`Failed to save progress: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -468,6 +548,7 @@ function PracticeContent() {
   const handleNextQuestion = () => {
     setSelectedAnswer(null);
     setShowFeedback(false);
+    setShowBreakdown(false);
     setDifficultyChangeMsg(null);
     setAnimationKey(prev => prev + 1);
   };
@@ -621,13 +702,32 @@ function PracticeContent() {
             transition={{ duration: 0.3, ease: "easeInOut" }}
           >
             <Card className="p-5 sm:p-8">
-              <div className="flex items-center gap-2 mb-6">
-                <div className="h-1.5 w-8 bg-indigo-600 rounded-full"></div>
-                <div className="h-1.5 w-4 bg-slate-200 rounded-full"></div>
-                <div className="h-1.5 w-4 bg-slate-200 rounded-full"></div>
-                <span className="ml-auto text-xs font-bold text-slate-500">
-                  QUESTION 1/1
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <div className="h-1.5 w-8 bg-indigo-600 rounded-full"></div>
+                  <div className="h-1.5 w-4 bg-slate-200 rounded-full"></div>
+                  <div className="h-1.5 w-4 bg-slate-200 rounded-full"></div>
+                  {streak > 0 && (
+                    <div className="ml-2 animate-in zoom-in duration-300">
+                      <StreakCombo streak={streak} compact />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => router.push('/assistant')}
+                    className="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border-none rounded-xl gap-1.5 px-3 py-1.5 transition-all active:scale-95"
+                  >
+                    <BrainCircuit className="w-3.5 h-3.5 text-indigo-600" />
+                    Ask AI
+                  </Button>
+                  <span className="text-xs font-bold text-slate-500">
+                    QUESTION 1/1
+                  </span>
+                </div>
               </div>
 
               {(() => {
@@ -727,27 +827,80 @@ function PracticeContent() {
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-8"
+                className="mt-8 space-y-6"
               >
                 {difficultyChangeMsg && (
                   <div className="mb-4 p-3 bg-indigo-600 text-white text-center rounded-xl font-bold text-sm animate-bounce">
                     {difficultyChangeMsg}
                   </div>
                 )}
-                <Card className="p-6 bg-indigo-50 border-none">
-                  <h4 className="font-bold text-lg text-slate-900 mb-2">
-                    Logical Breakdown
-                  </h4>
-                  <div className="space-y-4 mb-6">
-                    <p className="text-slate-700">
-                      1. <MathRenderer text={currentQuestion.exp1} />
-                    </p>
-                    <p className="text-slate-700">
-                      2. <MathRenderer text={currentQuestion.exp2} />
-                    </p>
-                  </div>
-                  <Button className="w-full" onClick={handleNextQuestion}>Next Question</Button>
-                </Card>
+
+                {/* Banner Status Jawaban */}
+                {(() => {
+                  const isCorrect = selectedAnswer === currentQuestion?.correct;
+                  return (
+                    <div className={`p-5 rounded-2xl flex items-center justify-between border ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}`}>
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl">{isCorrect ? "✅" : "❌"}</span>
+                        <div>
+                          <p className="font-black text-lg leading-tight">
+                            {isCorrect ? "Jawaban Benar!" : "Jawaban Kurang Tepat"}
+                          </p>
+                          {currentQuestion && (
+                            <p className="text-xs font-bold opacity-90 mt-1">
+                              Kunci Jawaban: <span className="font-black text-sm bg-white/60 px-2 py-0.5 rounded border border-current">{currentQuestion.correct}</span>
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Bar Tombol Next & Toggle Pembahasan */}
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button 
+                    className="flex-1 py-4 text-base font-bold shadow-lg shadow-indigo-100" 
+                    onClick={handleNextQuestion}
+                  >
+                    Next Question 🚀
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="py-4 text-base font-bold border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50"
+                    onClick={() => setShowBreakdown(prev => !prev)}
+                  >
+                    {showBreakdown ? "Sembunyikan Pembahasan 📖" : "Lihat Pembahasan 📖"}
+                  </Button>
+                </div>
+
+                {/* Collapsible Logical Breakdown Card */}
+                <AnimatePresence initial={false}>
+                  {showBreakdown && currentQuestion && (
+                    <motion.div
+                      key="logical-breakdown"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: "easeInOut" }}
+                      className="overflow-hidden"
+                    >
+                      <Card className="p-6 bg-indigo-50 border-none mt-2">
+                        <h4 className="font-black text-lg text-slate-900 mb-4">
+                          Logical Breakdown
+                        </h4>
+                        <div className="space-y-4">
+                          <p className="text-slate-700 leading-relaxed font-medium">
+                            1. <MathRenderer text={currentQuestion.exp1} />
+                          </p>
+                          <p className="text-slate-700 leading-relaxed font-medium">
+                            2. <MathRenderer text={currentQuestion.exp2} />
+                          </p>
+                        </div>
+                      </Card>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             ) : (
               userThinkMode && (
@@ -781,18 +934,7 @@ function PracticeContent() {
 
       <Confetti trigger={confettiTrigger} />
 
-      {/* Floating AI Assistant Button */}
-      <button 
-        onClick={() => router.push('/assistant')}
-        className="fixed bottom-24 md:bottom-8 right-6 bg-white shadow-2xl p-4 rounded-full border border-slate-100 flex items-center gap-3 active:scale-95 transition-transform z-40"
-      >
-        <div className="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center">
-          <BrainCircuit className="w-4 h-4 text-white" />
-        </div>
-        <span className="text-sm font-bold text-slate-900 mr-2">
-          Ask AI Assistant
-        </span>
-      </button>
+
 
       {/* Streak Toast Notification */}
       <div className="fixed top-6 left-1/2 -translate-x-1/2 md:top-24 md:left-auto md:right-6 md:translate-x-0 z-[150] pointer-events-none px-4 w-full md:w-auto flex justify-center md:justify-end">
@@ -861,12 +1003,7 @@ function PracticeContent() {
         />
       )}
 
-      {/* Floating combo widget — always visible when streak > 0 */}
-      {streak > 0 && (
-        <div className="fixed bottom-24 lg:bottom-6 right-6 z-[90] w-64 max-w-[80vw]">
-          <StreakCombo streak={streak} />
-        </div>
-      )}
+
 
       {/* Topic Selection Modal */}
       {isTopicModalOpen && (

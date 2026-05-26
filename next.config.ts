@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
+  outputFileTracingRoot: process.cwd(),
   turbopack: {},
   // Allow access to remote image placeholder.
   images: {

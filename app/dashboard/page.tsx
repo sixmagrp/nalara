@@ -550,7 +550,10 @@ export default function DashboardPage() {
       <section className="space-y-8">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div className="flex items-center gap-5">
-            <div className="w-16 h-16 md:w-20 md:h-20 rounded-full border-4 border-white shadow-xl overflow-hidden shrink-0 relative bg-gradient-to-br from-indigo-100 to-purple-100">
+            <Link
+              href="/profile"
+              className="w-16 h-16 md:w-20 md:h-20 rounded-full border-4 border-white shadow-xl overflow-hidden shrink-0 relative bg-gradient-to-br from-indigo-100 to-purple-100 cursor-pointer hover:scale-105 active:scale-95 transition-all block"
+            >
                {user.photoURL ? (
                  <Image 
                    src={user.photoURL} 
@@ -565,7 +568,7 @@ export default function DashboardPage() {
                    {(displayName || "S").charAt(0).toUpperCase()}
                  </div>
                )}
-            </div>
+            </Link>
             <div>
               <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-1">{t('profile.scholarLevel')} {level}</p>
               <h1 className="text-3xl md:text-5xl font-black tracking-tight text-slate-900 leading-tight">
