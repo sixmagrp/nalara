@@ -143,6 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Keep refs of session and profile to prevent stale closures and avoid duplicate fetches
   const sessionRef = React.useRef<Session | null>(null);
   const profileRef = React.useRef<UserProfile | null>(null);
+  const fetchingUserRef = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     sessionRef.current = session;
@@ -210,99 +211,88 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // FIX #1: Hapus timeout 1.5s yang menyebabkan race condition di production.
-    // Timeout itu menyebabkan session nyata dari Supabase di-ignore ketika
-    // cold start > 1.5 detik, sehingga user dianggap tidak login dan semua
-    // updateProfile langsung return tanpa menyentuh database.
-    //
-    // Gantinya: tunggu Supabase selesai (tidak ada batas waktu).
-    // Jika Supabase benar-benar tidak bisa dicapai, onAuthStateChange akan
-    // mengembalikan event SIGNED_OUT dan loading akan di-set false di sana.
-    // ─────────────────────────────────────────────────────────────────────────
+    // Safety timeout: force loading state to false after 6 seconds to prevent permanent loading stuck on Vercel.
+    const safetyTimeout = setTimeout(() => {
+      if (mounted && loading) {
+        console.warn("[AUTH] Safety timeout reached! Forcing loading state to false.");
+        setLoading(false);
+      }
+    }, 6000);
 
-    supabase.auth.getSession().then(async ({ data }) => {
+    console.log("[AUTH] Initializing AuthProvider client...");
+
+    const handleAuthEvent = async (event: string, currentSession: Session | null) => {
       if (!mounted) return;
 
-      const currentSession = data.session;
-      console.log("[AUTH] getSession:", currentSession?.user?.email ?? "no session");
+      console.log(`[AUTH] Event: ${event}, User: ${currentSession?.user?.email ?? "none"}`);
       setSession(currentSession);
 
-      if (currentSession?.user) {
-        const p = await fetchProfile(currentSession.user.id);
-        if (mounted) setProfile(p);
-      } else if (IS_DEV) {
-        // Dev only: gunakan mock profile jika tidak ada session
-        const stored = localStorage.getItem("nalara_mock_profile");
-        let mockP: UserProfile;
-        try { mockP = stored ? JSON.parse(stored) : DEFAULT_MOCK_PROFILE; }
-        catch { mockP = DEFAULT_MOCK_PROFILE; }
-        if (!stored) localStorage.setItem("nalara_mock_profile", JSON.stringify(DEFAULT_MOCK_PROFILE));
-        setProfile(mockP);
-      }
+      const userId = currentSession?.user?.id;
+      if (userId) {
+        const prevProfile = profileRef.current;
+        const isFetching = fetchingUserRef.current === userId;
 
-      if (mounted) setLoading(false);
-    }).catch((e) => {
-      console.error("[AUTH] getSession failed:", e);
-      if (IS_DEV) {
-        const stored = localStorage.getItem("nalara_mock_profile");
-        let mockP: UserProfile;
-        try { mockP = stored ? JSON.parse(stored) : DEFAULT_MOCK_PROFILE; }
-        catch { mockP = DEFAULT_MOCK_PROFILE; }
-        if (!stored) localStorage.setItem("nalara_mock_profile", JSON.stringify(DEFAULT_MOCK_PROFILE));
-        if (mounted) setProfile(mockP);
+        // Fetch profile only if not currently fetching, and profile is missing/changed, or it's a USER_UPDATED event
+        if (event === "USER_UPDATED" || (!isFetching && (!prevProfile || prevProfile.id !== userId))) {
+          console.log(`[AUTH] Fetching profile for ${userId} (event: ${event})...`);
+          fetchingUserRef.current = userId;
+          if (mounted && !profileRef.current) setLoading(true);
+
+          try {
+            const p = await fetchProfile(userId);
+            if (mounted) {
+              setProfile(p);
+              setLoading(false);
+            }
+          } catch (err) {
+            console.error("[AUTH] fetchProfile failed in auth event handler:", err);
+            if (mounted) setLoading(false);
+          } finally {
+            if (fetchingUserRef.current === userId) {
+              fetchingUserRef.current = null;
+            }
+          }
+        } else {
+          // Already fetching or profile already matches current session user
+          if (!isFetching && mounted) {
+            setLoading(false);
+          }
+        }
+      } else {
+        // No session/user
+        if (mounted) {
+          if (IS_DEV) {
+            const stored = localStorage.getItem("nalara_mock_profile");
+            let mockP: UserProfile;
+            try { mockP = stored ? JSON.parse(stored) : DEFAULT_MOCK_PROFILE; }
+            catch { mockP = DEFAULT_MOCK_PROFILE; }
+            if (!stored) localStorage.setItem("nalara_mock_profile", JSON.stringify(DEFAULT_MOCK_PROFILE));
+            setProfile(mockP);
+          } else {
+            setProfile(null);
+          }
+          setLoading(false);
+        }
       }
-      if (mounted) setLoading(false);
+    };
+
+    // 1. Get initial session
+    supabase.auth.getSession().then(({ data: { session: initialSession } }) => {
+      console.log("[AUTH] getSession completed:", initialSession?.user?.email ?? "no session");
+      handleAuthEvent("GET_SESSION", initialSession);
+    }).catch((e) => {
+      console.error("[AUTH] getSession error:", e);
+      handleAuthEvent("GET_SESSION_ERROR", null);
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange(async (event, newSession) => {
-      if (!mounted) return;
-
-      console.log("[AUTH] onAuthStateChange:", event, newSession?.user?.email ?? "no user");
-      const prevSession = sessionRef.current;
-      const prevProfile = profileRef.current;
-
-      // Skip unnecessary refetch jika user sama dan bukan USER_UPDATED
-      if (
-        newSession?.user?.id === prevSession?.user?.id &&
-        prevProfile &&
-        event !== "USER_UPDATED"
-      ) {
-        setSession(newSession);
-        return;
-      }
-
-      setSession(newSession);
-
-      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
-        if (newSession?.user) {
-          if (!prevProfile || prevProfile.id !== newSession.user.id) {
-            if (mounted) setLoading(true);
-          }
-          try {
-            const p = await fetchProfile(newSession.user.id);
-            if (mounted) { setProfile(p); setLoading(false); }
-          } catch (e) {
-            console.error("[AUTH] fetchProfile on auth change failed:", e);
-            if (mounted) setLoading(false);
-          }
-        }
-      } else if (event === "SIGNED_OUT") {
-        if (IS_DEV) {
-          const stored = localStorage.getItem("nalara_mock_profile");
-          let mockP: UserProfile;
-          try { mockP = stored ? JSON.parse(stored) : DEFAULT_MOCK_PROFILE; }
-          catch { mockP = DEFAULT_MOCK_PROFILE; }
-          if (mounted) setProfile(mockP);
-        } else {
-          if (mounted) setProfile(null);
-        }
-        if (mounted) setLoading(false);
-      }
+    // 2. Listen for auth changes
+    const { data: sub } = supabase.auth.onAuthStateChange((event, sessionChanged) => {
+      handleAuthEvent(event, sessionChanged);
     });
 
     return () => {
       mounted = false;
+      clearTimeout(safetyTimeout);
       sub.subscription.unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
