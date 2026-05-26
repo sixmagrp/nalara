@@ -79,6 +79,8 @@ export interface LegacyMetadata {
   completedLessons: Record<string, number[]>;
   /** Misc preferences mirror of `preferences` JSON column. */
   preferences: Record<string, any>;
+  displayName?: string | null;
+  photoURL?: string | null;
 }
 
 export function profileToLegacyMetadata(p: UserProfile | null): LegacyMetadata | null {
@@ -101,6 +103,8 @@ export function profileToLegacyMetadata(p: UserProfile | null): LegacyMetadata |
     isPublicCard: p.is_public_card,
     completedLessons: p.completed_lessons || {},
     preferences: p.preferences || {},
+    displayName: p.display_name,
+    photoURL: p.photo_url,
   };
 }
 
@@ -130,5 +134,7 @@ export function legacyMetadataToDbPatch(
   if (patch.isPublicCard !== undefined) out.is_public_card = patch.isPublicCard;
   if (patch.completedLessons !== undefined) out.completed_lessons = patch.completedLessons;
   if (patch.preferences !== undefined) out.preferences = patch.preferences;
+  if (patch.displayName !== undefined) out.display_name = patch.displayName;
+  if (patch.photoURL !== undefined) out.photo_url = patch.photoURL;
   return out;
 }

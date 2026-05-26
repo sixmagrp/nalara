@@ -78,22 +78,11 @@ export default function EditProfilePage() {
     if (!user) return;
     setSaving(true);
     try {
-      // Split saved fields: display_name + photo_url are top-level profile columns,
-      // the rest go into the `preferences` jsonb bag.
       const { displayName, photoURL, ...rest } = profileData;
 
-      // Use Supabase client directly to update display_name + photo_url
-      const { createClient } = await import("@/lib/supabase/client");
-      const supabase = createClient();
-      await supabase
-        .from("profiles")
-        .update({
-          display_name: displayName,
-          photo_url: photoURL,
-        })
-        .eq("id", user.uid);
-
       await updateProfile({
+        displayName: displayName,
+        photoURL: photoURL,
         preferences: { ...(metadata?.preferences || {}), ...rest },
       });
       await refreshProfile();

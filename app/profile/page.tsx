@@ -114,24 +114,32 @@ export default function ProfilePage() {
   };
 
   const handleToggleThinkMode = async () => {
-    if (!user) return;
+    if (!user) {
+      console.error("[PROFILE] Toggle ThinkMode gagal: user null — session belum terbaca.");
+      return;
+    }
     const newMode = !profileData.thinkMode;
     try {
       await updateProfile({
         preferences: { ...(metadata?.preferences || {}), thinkMode: newMode },
       });
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error("[PROFILE] Gagal simpan ThinkMode:", error.message);
+      alert("Gagal menyimpan. Silakan refresh halaman dan coba lagi.");
     }
   };
 
   const handleTogglePrivacy = async () => {
-    if (!user) return;
+    if (!user) {
+      console.error("[PROFILE] Toggle Privacy gagal: user null — session belum terbaca.");
+      return;
+    }
     const newPrivacy = !profileData.isPublicCard;
     try {
       await updateProfile({ isPublicCard: newPrivacy });
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error("[PROFILE] Gagal simpan Privacy:", error.message);
+      alert("Gagal menyimpan. Silakan refresh halaman dan coba lagi.");
     }
   };
 

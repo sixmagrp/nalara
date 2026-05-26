@@ -426,7 +426,8 @@ function PracticeContent() {
               level: futureStats.currentLevel
             });
 
-            // Call updateProfile but DON'T WAIT for it (fire and forget with error handling)
+            // Simpan ke database di background (tidak blocking UI)
+            // updateProfile sekarang throw error jika gagal, sehingga .catch() benar-benar berjalan
             updateProfile({
               totalQuestionsDone: futureStats.totalQuestionsDone,
               dailyQuestionsDone: futureStats.dailyQuestionsDone,
@@ -449,9 +450,12 @@ function PracticeContent() {
                 topicProgress: topicProgress,
               },
             }).then(() => {
-              console.log('[PRACTICE] ✅ Profile saved successfully in background');
-            }).catch((error) => {
-              console.error('[PRACTICE] ❌ Error saving profile:', error);
+              console.log('[PRACTICE] ✅ Data tersimpan ke Supabase');
+            }).catch((err: Error) => {
+              // Sekarang error ini benar-benar terlihat (sebelumnya selalu silent)
+              console.error('[PRACTICE] ❌ Gagal simpan ke database:', err.message);
+              // Tampilkan toast error ringan agar user tahu (opsional, tidak blocking)
+              // Jangan alert() karena mengganggu flow belajar
             });
         } catch (error) {
           console.error('[PRACTICE] Error updating progress:', error);

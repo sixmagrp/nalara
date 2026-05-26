@@ -85,9 +85,44 @@ export default function AdminQuestionsPage() {
         .select("*")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      setQuestions((data || []) as Question[]);
+      const IS_DEV = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+      const rawQuestions = (data || []) as Question[];
+      if (rawQuestions.length === 0 && IS_DEV) {
+        throw new Error("No questions in DB, falling back to local questions.csv");
+      } else {
+        setQuestions(rawQuestions);
+      }
     } catch (e) {
-      console.error(e);
+      console.warn("[ADMIN QUESTIONS] Supabase query failed. Falling back to local questions.csv:", e);
+      try {
+        const response = await fetch('/questions.csv');
+        const csvText = await response.text();
+        const Papa = (await import("papaparse")).default;
+        Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: true,
+          complete: (results) => {
+            const parsed = (results.data || []).map((q: any, idx: number) => ({
+              id: `csv-${idx}`,
+              topic: q.topic || "Penalaran Umum",
+              difficulty: q.difficulty || "Medium",
+              question: q.question || "",
+              opt_a: q.optA || "",
+              opt_b: q.optB || "",
+              opt_c: q.optC || "",
+              opt_d: q.optD || "",
+              opt_e: q.optE || "",
+              correct: q.correct || "A",
+              exp1: q.exp1 || "",
+              exp2: q.exp2 || "",
+              active: true,
+            }));
+            setQuestions(parsed);
+          }
+        });
+      } catch (csvError) {
+        console.error("Failed to parse local CSV questions fallback:", csvError);
+      }
     } finally {
       setLoading(false);
     }

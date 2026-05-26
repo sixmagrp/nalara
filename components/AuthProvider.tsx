@@ -50,6 +50,8 @@ const AuthContext = createContext<AuthContextType>({
 
 export const useAuth = () => useContext(AuthContext);
 
+// IS_DEV: hanya aktif di localhost. Di production selalu false.
+// Mock profile hanya untuk dev tanpa koneksi Supabase sama sekali.
 const IS_DEV = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
 
 const MOCK_USER: AppUser = {
@@ -151,78 +153,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [profile]);
 
   const fetchProfile = useCallback(
-    async (userId: string) => {
-      console.log("[AUTH DEBUG] fetchProfile started for userId:", userId);
-      const startTime = Date.now();
+    async (userId: string): Promise<UserProfile | null> => {
       try {
-        // Diagnostic raw fetch
-        try {
-          const { data: { session: currentSession } } = await supabase.auth.getSession();
-          console.log("[AUTH DEBUG] Diagnostic raw fetch starting with token length:", currentSession?.access_token?.length);
-          const rawStart = Date.now();
-          const res = await window.fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}&select=*`, {
-            headers: {
-              apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-              Authorization: currentSession ? `Bearer ${currentSession.access_token}` : ""
-            }
-          });
-          console.log("[AUTH DEBUG] Diagnostic raw fetch HTTP status:", res.status, "in", Date.now() - rawStart, "ms");
-          const text = await res.text();
-          console.log("[AUTH DEBUG] Diagnostic raw fetch response preview:", text.substring(0, 100));
-        } catch (fetchErr: any) {
-          console.error("[AUTH DEBUG] Diagnostic raw fetch failed:", fetchErr.message || fetchErr);
-        }
-
-        console.log("[AUTH DEBUG] fetchProfile sending select query to profiles...");
         const { data, error } = await supabase
           .from("profiles")
           .select("*")
           .eq("id", userId)
           .single();
 
-        console.log("[AUTH DEBUG] fetchProfile query returned in", Date.now() - startTime, "ms. Data:", data ? "Success" : "Empty", "Error:", error?.message || "None");
-
-        // Handle RLS policy errors gracefully
-        if (error && error.message?.includes("policy")) {
-          console.warn("Profile RLS policy issue - user can still access app", error.message);
-          return null;
-        }
-
-        // Auto-create missing profile if trigger failed or user was migrated
-        if (error && error.code === 'PGRST116') {
-          console.log("[AUTH DEBUG] Profile not found (PGRST116). Attempting to auto-create profile...");
+        // Profil belum ada (trigger handle_new_user mungkin belum jalan)
+        if (error?.code === "PGRST116") {
+          console.warn("[AUTH] Profile not found, auto-creating...");
           const { data: { user } } = await supabase.auth.getUser();
-          if (user) {
-            const insertData = {
-              id: user.id,
-              email: user.email,
-              display_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || "Scholar",
-              photo_url: user.user_metadata?.avatar_url || null
-            };
-            console.log("[AUTH DEBUG] Inserting new profile row:", insertData);
-            const insertRes = await supabase.from('profiles').insert(insertData);
-            console.log("[AUTH DEBUG] Profile insert returned:", insertRes.error ? insertRes.error.message : "Success");
-            
-            console.log("[AUTH DEBUG] Retrying select query to profiles...");
-            const { data: newData, error: newError } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('id', userId)
-              .single();
-            console.log("[AUTH DEBUG] Retry select query returned:", newData ? "Success" : "Empty", "Error:", newError?.message || "None");
-            if (!newError && newData) return newData as UserProfile;
-          }
-          console.error("Failed to create/fetch profile for new user");
-          return null;
+          if (!user) return null;
+
+          await supabase.from("profiles").insert({
+            id: user.id,
+            email: user.email,
+            display_name:
+              user.user_metadata?.full_name ||
+              user.user_metadata?.name ||
+              user.email?.split("@")[0] ||
+              "Scholar",
+            photo_url: user.user_metadata?.avatar_url || null,
+          });
+
+          // Retry sekali setelah insert
+          const { data: created } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", userId)
+            .single();
+          return created as UserProfile | null;
         }
 
         if (error) {
-          console.error("Failed to fetch profile:", error.message);
+          console.error("[AUTH] fetchProfile error:", error.message, error.code);
           return null;
         }
+
         return data as UserProfile;
       } catch (err: any) {
-        console.error("[AUTH DEBUG] Exception inside fetchProfile:", err.message || err);
+        console.error("[AUTH] fetchProfile exception:", err.message ?? err);
         return null;
       }
     },
@@ -237,146 +209,100 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
-    let timeoutId: NodeJS.Timeout;
 
-    console.log("[AUTH DEBUG] useEffect mounted. Setting 8s timeout...");
-    timeoutId = setTimeout(() => {
-      if (mounted) {
-        console.warn("[AUTH DEBUG] Auth loading timeout after 8s — setting loading to false");
-        setLoading(false);
-      }
-    }, 8000);
+    // ─────────────────────────────────────────────────────────────────────────
+    // FIX #1: Hapus timeout 1.5s yang menyebabkan race condition di production.
+    // Timeout itu menyebabkan session nyata dari Supabase di-ignore ketika
+    // cold start > 1.5 detik, sehingga user dianggap tidak login dan semua
+    // updateProfile langsung return tanpa menyentuh database.
+    //
+    // Gantinya: tunggu Supabase selesai (tidak ada batas waktu).
+    // Jika Supabase benar-benar tidak bisa dicapai, onAuthStateChange akan
+    // mengembalikan event SIGNED_OUT dan loading akan di-set false di sana.
+    // ─────────────────────────────────────────────────────────────────────────
 
-    console.log("[AUTH DEBUG] Triggering supabase.auth.getSession()...");
     supabase.auth.getSession().then(async ({ data }) => {
       if (!mounted) return;
-      
+
       const currentSession = data.session;
-      console.log("[AUTH DEBUG] getSession completed. Session found:", !!currentSession, "User email:", currentSession?.user?.email);
+      console.log("[AUTH] getSession:", currentSession?.user?.email ?? "no session");
       setSession(currentSession);
 
       if (currentSession?.user) {
-        try {
-          if (!profileRef.current || profileRef.current.id !== currentSession.user.id) {
-            console.log("[AUTH DEBUG] Calling fetchProfile from getSession init...");
-            const p = await fetchProfile(currentSession.user.id);
-            if (mounted) {
-              setProfile(p);
-              console.log("[AUTH DEBUG] Profile successfully set from getSession init:", p ? "Valid" : "Null");
-            }
-          }
-        } catch (e) {
-          console.error("[AUTH] Failed to load profile on init:", e);
-        }
+        const p = await fetchProfile(currentSession.user.id);
+        if (mounted) setProfile(p);
       } else if (IS_DEV) {
-        console.log("[AUTH DEBUG] No session. Loading mock profile (IS_DEV = true)...");
+        // Dev only: gunakan mock profile jika tidak ada session
         const stored = localStorage.getItem("nalara_mock_profile");
         let mockP: UserProfile;
-        if (stored) {
-          try {
-            mockP = JSON.parse(stored);
-          } catch {
-            mockP = DEFAULT_MOCK_PROFILE;
-          }
-        } else {
-          mockP = DEFAULT_MOCK_PROFILE;
-          localStorage.setItem("nalara_mock_profile", JSON.stringify(DEFAULT_MOCK_PROFILE));
-        }
+        try { mockP = stored ? JSON.parse(stored) : DEFAULT_MOCK_PROFILE; }
+        catch { mockP = DEFAULT_MOCK_PROFILE; }
+        if (!stored) localStorage.setItem("nalara_mock_profile", JSON.stringify(DEFAULT_MOCK_PROFILE));
         setProfile(mockP);
       }
 
-      if (mounted) {
-        console.log("[AUTH DEBUG] getSession block finished. Setting loading to false and clearing timeout.");
-        setLoading(false);
-      }
-      clearTimeout(timeoutId);
+      if (mounted) setLoading(false);
     }).catch((e) => {
-      if (!mounted) return;
-      clearTimeout(timeoutId);
-      console.error("[AUTH] Failed to get session:", e);
+      console.error("[AUTH] getSession failed:", e);
       if (IS_DEV) {
         const stored = localStorage.getItem("nalara_mock_profile");
         let mockP: UserProfile;
-        if (stored) {
-          try {
-            mockP = JSON.parse(stored);
-          } catch {
-            mockP = DEFAULT_MOCK_PROFILE;
-          }
-        } else {
-          mockP = DEFAULT_MOCK_PROFILE;
-          localStorage.setItem("nalara_mock_profile", JSON.stringify(DEFAULT_MOCK_PROFILE));
-        }
-        setProfile(mockP);
+        try { mockP = stored ? JSON.parse(stored) : DEFAULT_MOCK_PROFILE; }
+        catch { mockP = DEFAULT_MOCK_PROFILE; }
+        if (!stored) localStorage.setItem("nalara_mock_profile", JSON.stringify(DEFAULT_MOCK_PROFILE));
+        if (mounted) setProfile(mockP);
       }
       if (mounted) setLoading(false);
     });
 
-    console.log("[AUTH DEBUG] Subscribing to onAuthStateChange...");
     const { data: sub } = supabase.auth.onAuthStateChange(async (event, newSession) => {
       if (!mounted) return;
 
-      console.log("[AUTH DEBUG] onAuthStateChange event fired:", event, "New session user:", newSession?.user?.email);
+      console.log("[AUTH] onAuthStateChange:", event, newSession?.user?.email ?? "no user");
       const prevSession = sessionRef.current;
       const prevProfile = profileRef.current;
 
-      if (newSession?.user?.id === prevSession?.user?.id && prevProfile && event !== "USER_UPDATED") {
-        console.log("[AUTH DEBUG] Session ID and Profile ID match. Skipping profile refetch.");
+      // Skip unnecessary refetch jika user sama dan bukan USER_UPDATED
+      if (
+        newSession?.user?.id === prevSession?.user?.id &&
+        prevProfile &&
+        event !== "USER_UPDATED"
+      ) {
         setSession(newSession);
         return;
       }
 
       setSession(newSession);
 
-      if (event === "SIGNED_IN" || event === "USER_UPDATED") {
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
         if (newSession?.user) {
-          const hasProfile = prevProfile && prevProfile.id === newSession.user.id;
-          console.log("[AUTH DEBUG] SIGNED_IN/USER_UPDATED triggered. Has profile cached:", hasProfile);
-          if (!hasProfile && mounted) {
-            console.log("[AUTH DEBUG] Setting loading to true for profile fetch...");
-            setLoading(true);
+          if (!prevProfile || prevProfile.id !== newSession.user.id) {
+            if (mounted) setLoading(true);
           }
-
           try {
-            console.log("[AUTH DEBUG] Calling fetchProfile from onAuthStateChange...");
             const p = await fetchProfile(newSession.user.id);
-            if (mounted) {
-              setProfile(p);
-              setLoading(false);
-              console.log("[AUTH DEBUG] Profile successfully set from onAuthStateChange:", p ? "Valid" : "Null");
-            }
+            if (mounted) { setProfile(p); setLoading(false); }
           } catch (e) {
-            console.error("Failed to load profile on auth change:", e);
+            console.error("[AUTH] fetchProfile on auth change failed:", e);
             if (mounted) setLoading(false);
           }
         }
       } else if (event === "SIGNED_OUT") {
-        if (mounted) {
-          if (IS_DEV) {
-            const stored = localStorage.getItem("nalara_mock_profile");
-            let mockP: UserProfile;
-            if (stored) {
-              try {
-                mockP = JSON.parse(stored);
-              } catch {
-                mockP = DEFAULT_MOCK_PROFILE;
-              }
-            } else {
-              mockP = DEFAULT_MOCK_PROFILE;
-              localStorage.setItem("nalara_mock_profile", JSON.stringify(DEFAULT_MOCK_PROFILE));
-            }
-            setProfile(mockP);
-          } else {
-            setProfile(null);
-          }
-          setLoading(false);
+        if (IS_DEV) {
+          const stored = localStorage.getItem("nalara_mock_profile");
+          let mockP: UserProfile;
+          try { mockP = stored ? JSON.parse(stored) : DEFAULT_MOCK_PROFILE; }
+          catch { mockP = DEFAULT_MOCK_PROFILE; }
+          if (mounted) setProfile(mockP);
+        } else {
+          if (mounted) setProfile(null);
         }
+        if (mounted) setLoading(false);
       }
     });
 
     return () => {
       mounted = false;
-      clearTimeout(timeoutId);
       sub.subscription.unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -426,19 +352,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const dbPatch = legacyMetadataToDbPatch(patch);
     if (Object.keys(dbPatch).length === 0) return;
 
-    if (!session?.user) {
-      if (IS_DEV && profile) {
-        const updatedProfile = {
-          ...profile,
-          ...dbPatch,
-        } as UserProfile;
+    // ─────────────────────────────────────────────────────────────────────────
+    // FIX #2: Pisahkan path dev (localStorage) dan production (Supabase).
+    // Sebelumnya, ketika session null (akibat race condition), production juga
+    // masuk ke path ini dan return diam-diam tanpa menyimpan apapun ke DB.
+    // ─────────────────────────────────────────────────────────────────────────
+
+    if (IS_DEV && !session?.user) {
+      // Dev-only: simpan ke localStorage sebagai mock
+      if (profile) {
+        const updatedProfile = { ...profile, ...dbPatch } as UserProfile;
         setProfile(updatedProfile);
         localStorage.setItem("nalara_mock_profile", JSON.stringify(updatedProfile));
       }
       return;
     }
 
-    console.log("[UPDATEPROFILE] Attempting to update with:", dbPatch, "for user:", session.user.id);
+    // Production: harus ada session. Jika tidak ada, throw agar caller tahu.
+    if (!session?.user) {
+      throw new Error("[UPDATEPROFILE] No active session — user must be logged in to save data.");
+    }
+
     const { data, error, status } = await supabase
       .from("profiles")
       .update(dbPatch)
@@ -447,16 +381,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .single();
 
     if (error) {
-      console.error("[UPDATEPROFILE ERROR]", {
-        message: error.message,
-        code: error.code,
-        status: status,
-        details: error.details,
-        hint: error.hint,
-      });
-      return;
+      // FIX #3: Throw error agar caller bisa catch dan handle (sebelumnya silent return).
+      const msg = `[UPDATEPROFILE] Supabase error ${status}: ${error.message} (code: ${error.code})`;
+      console.error(msg, { details: error.details, hint: error.hint, patch: dbPatch });
+      throw new Error(msg);
     }
-    console.log("[UPDATEPROFILE SUCCESS] Updated profile:", data);
+
+    console.log("[UPDATEPROFILE] ✅ Saved:", Object.keys(dbPatch).join(", "));
     setProfile(data as UserProfile);
   };
 
