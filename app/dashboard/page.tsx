@@ -589,10 +589,13 @@ export default function DashboardPage() {
                  <Flame className="w-4 h-4 fill-white" />
                  <span className="font-black text-[10px] sm:text-xs whitespace-nowrap">{streak} {t('common.streak')}</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-white rounded-full px-4 py-2 text-slate-700 shadow-sm">
+              <button
+                onClick={() => window.dispatchEvent(new Event("open-store"))}
+                className="flex items-center gap-1.5 bg-white rounded-full px-4 py-2 text-slate-700 shadow-sm hover:bg-indigo-50 hover:text-indigo-700 transition-colors active:scale-95"
+              >
                  <span className="text-sm leading-none">💎</span>
                  <span className="font-black text-[10px] sm:text-xs whitespace-nowrap">{gems} {t('common.gems')}</span>
-              </div>
+              </button>
           </div>
         </div>
         <QuickActionsSection />

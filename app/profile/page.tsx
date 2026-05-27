@@ -210,13 +210,16 @@ export default function ProfilePage() {
               </div>
               <Award className="w-6 h-6 text-yellow-400" />
             </div>
-            <div className="bg-blue-50 border border-blue-100 text-slate-900 p-3 rounded-2xl flex items-center justify-between shadow-sm">
+            <button
+              onClick={() => window.dispatchEvent(new Event("open-store"))}
+              className="w-full bg-indigo-50 border border-indigo-100 text-slate-900 p-3 rounded-2xl flex items-center justify-between shadow-sm hover:bg-indigo-100 transition-colors active:scale-95 text-left"
+            >
               <div className="flex flex-col items-start">
-                <span className="text-[10px] font-black uppercase tracking-widest opacity-70 text-blue-600">Balance</span>
-                <span className="text-lg font-black tracking-tighter text-blue-700">{profileData.gems.toLocaleString()} Gems</span>
+                <span className="text-[10px] font-black uppercase tracking-widest opacity-70 text-indigo-500">Gems Balance</span>
+                <span className="text-lg font-black tracking-tighter text-indigo-700">{profileData.gems.toLocaleString()}</span>
               </div>
               <span className="text-2xl">💎</span>
-            </div>
+            </button>
           </div>
         </div>
 

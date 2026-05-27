@@ -38,6 +38,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const userProfile = metadata;
   const [isStoreOpen, setIsStoreOpen] = useState(false);
 
+  // Allow any page to open the store by dispatching a custom event
+  useEffect(() => {
+    const handler = () => setIsStoreOpen(true);
+    window.addEventListener("open-store", handler);
+    return () => window.removeEventListener("open-store", handler);
+  }, []);
+
   if (isPublicRoute) {
     return <>{children}</>;
   }
@@ -128,24 +135,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         style={{ backgroundColor: '#131b2e' }}
         className="lg:hidden fixed bottom-0 left-0 right-0 bg-opacity-95 backdrop-blur-xl border-t border-white/10 rounded-t-[2.5rem] shadow-[0_-20px_40px_rgba(0,0,0,0.4)] z-[100] pb-safe"
       >
-        {/* Gems strip — tap to open store */}
-        <button
-          onClick={() => setIsStoreOpen(true)}
-          className="w-full flex items-center justify-between px-6 pt-3.5 pb-1 group"
-        >
-          <div className="flex items-center gap-2">
-            <span className="text-base leading-none">💎</span>
-            <span className="font-black text-white text-sm tabular-nums">
-              {userProfile?.gems?.toLocaleString() ?? 0}
-            </span>
-            <span className="text-indigo-300/50 text-[10px] font-bold uppercase tracking-wider ml-1">
-              Gems
-            </span>
-          </div>
-          <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest group-hover:text-indigo-300 transition-colors">
-            Store →
-          </span>
-        </button>
         <GlobalNav isMobile />
       </div>
 
