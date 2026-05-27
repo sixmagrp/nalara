@@ -13,14 +13,12 @@ import {
 } from "lucide-react";
 import { useAdmin } from "@/hooks/use-admin";
 
-export default function GlobalNav({ 
-  isMobile = false, 
+export default function GlobalNav({
+  isMobile = false,
   isCollapsed = false,
-  onDiamondClick
-}: { 
+}: {
   isMobile?: boolean;
   isCollapsed?: boolean;
-  onDiamondClick?: () => void;
 }) {
   const pathname = usePathname();
   const { isAdmin } = useAdmin();
@@ -83,15 +81,6 @@ export default function GlobalNav({
             </Link>
           );
         })}
-        <button
-          onClick={onDiamondClick}
-          className="flex flex-col items-center gap-0.5 min-w-[56px] min-h-[52px] justify-center touch-tap"
-        >
-          <div className="w-10 h-10 flex items-center justify-center">
-            <span className="text-[22px] leading-none">💎</span>
-          </div>
-          <span className="text-[10px] font-bold leading-none text-indigo-200/40">Store</span>
-        </button>
       </nav>
     );
   }

@@ -358,27 +358,35 @@ function QuickActionsSection() {
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {[
-          { href: "/practice", icon: BrainCircuit, label: t('common.practice'), sub: t('dashboard.jumpIn'), color: "indigo" },
-          { href: "/tryout", icon: Target, label: t('common.tryout'), sub: t('dashboard.irtSystem'), color: "orange" },
-          { href: "/leaderboard", icon: Trophy, label: t('common.leaderboard'), sub: t('dashboard.globalRanking'), color: "amber" },
-          { href: "/duel", icon: Zap, label: "Duel 1v1", sub: "Tantang siswa lain", color: "rose" },
-          { href: "/mastery", icon: BarChart3, label: t('common.mastery'), sub: t('dashboard.trackProgress'), color: "emerald" },
-        ].map(({ href, icon: Icon, label, sub, color }) => (
-          <a
+          { href: "/practice",    icon: BrainCircuit, label: t('common.practice'),    sub: t('dashboard.jumpIn'),       iconBg: "bg-indigo-50",      iconColor: "text-indigo-600", featured: false },
+          { href: "/tryout",      icon: Target,       label: t('common.tryout'),       sub: t('dashboard.irtSystem'),    iconBg: "bg-violet-50",      iconColor: "text-violet-600", featured: false },
+          { href: "/leaderboard", icon: Trophy,       label: t('common.leaderboard'),  sub: t('dashboard.globalRanking'),iconBg: "bg-amber-50",       iconColor: "text-amber-500",  featured: false },
+          { href: "/duel",        icon: Zap,          label: "Duel 1v1",               sub: "Tantang siswa lain",         iconBg: "bg-indigo-500/20",  iconColor: "text-indigo-300", featured: true  },
+          { href: "/mastery",     icon: BarChart3,    label: t('common.mastery'),      sub: t('dashboard.trackProgress'),iconBg: "bg-teal-50",        iconColor: "text-teal-600",   featured: false },
+        ].map(({ href, icon: Icon, label, sub, iconBg, iconColor, featured }, i) => (
+          <motion.a
             key={href}
             href={href}
             onClick={(e) => handleCardClick(e, href)}
-            className="min-w-[140px] flex-1 flex flex-col gap-3 p-4 bg-white rounded-2xl border border-slate-100 hover:border-indigo-200 hover:shadow-md transition-all group"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.07, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -3, transition: { duration: 0.18 } }}
+            className={`min-w-[140px] flex-1 flex flex-col gap-3 p-4 rounded-2xl border transition-shadow cursor-pointer select-none ${
+              featured
+                ? "bg-[#131b2e] border-white/10 hover:shadow-[0_8px_24px_rgba(79,70,229,0.3)]"
+                : "bg-white border-slate-100 hover:border-indigo-200 hover:shadow-raised"
+            }`}
           >
-            <div className={`w-10 h-10 bg-${color}-50 rounded-xl flex items-center justify-center group-hover:bg-${color}-600 transition-colors`}>
-              <Icon className={`w-5 h-5 text-${color}-600 group-hover:text-white transition-colors`} />
+            <div className={`w-10 h-10 ${iconBg} rounded-xl flex items-center justify-center`}>
+              <Icon className={`w-5 h-5 ${iconColor}`} />
             </div>
             <div>
-              <p className="font-bold text-slate-900 text-sm">{label}</p>
-              <p className="text-slate-400 text-xs mt-0.5">{sub}</p>
+              <p className={`font-bold text-sm ${featured ? "text-white" : "text-slate-900"}`}>{label}</p>
+              <p className={`text-xs mt-0.5 ${featured ? "text-indigo-300/60" : "text-slate-400"}`}>{sub}</p>
             </div>
-            <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 transition-colors mt-auto self-end" />
-          </a>
+            <ArrowUpRight className={`w-4 h-4 mt-auto self-end ${featured ? "text-indigo-400" : "text-slate-300"}`} />
+          </motion.a>
         ))}
       </div>
     </div>
