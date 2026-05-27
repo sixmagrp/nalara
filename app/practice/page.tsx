@@ -592,7 +592,7 @@ function PracticeContent() {
   }
 
   return (
-    <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10 relative">
+    <div className="w-full max-w-[1240px] mx-auto px-4 py-6 sm:px-6 sm:py-8 md:px-10 lg:py-14 space-y-6 sm:space-y-10 relative">
       {/* Points Gain Animation */}
       <div className="fixed top-[40%] md:top-1/2 left-1/2 -translate-x-1/2 z-[200] pointer-events-none">
         <AnimatePresence>
@@ -794,7 +794,7 @@ function PracticeContent() {
                       key={option.id}
                       onClick={() => handleSelect(option.id)}
                       disabled={showFeedback}
-                      className={`w-full text-left p-5 transition-all rounded-xl border-2 active:scale-[0.98] group ${stateClass}`}
+                      className={`w-full text-left p-4 sm:p-5 transition-all rounded-xl border-2 active:scale-[0.98] group min-h-[60px] touch-tap ${stateClass}`}
                     >
                       <div className="flex items-center gap-4">
                         <span

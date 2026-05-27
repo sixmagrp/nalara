@@ -544,7 +544,7 @@ export default function DashboardPage() {
 
 
   return (
-    <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10">
+    <div className="w-full max-w-[1240px] mx-auto px-4 py-6 sm:px-6 sm:py-8 md:px-10 lg:py-14 space-y-6 sm:space-y-10">
 
       {/* ── Hero & Quick Actions ── */}
       <section className="space-y-8">

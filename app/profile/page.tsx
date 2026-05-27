@@ -144,7 +144,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10 font-sans">
+    <div className="w-full max-w-[1240px] mx-auto px-4 py-6 sm:px-6 sm:py-8 md:px-10 lg:py-14 space-y-6 sm:space-y-10 font-sans">
         <section>
           <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-2">Scholar Profile</p>
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
@@ -216,11 +216,14 @@ export default function ProfilePage() {
                 <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Allow others to see your card</p>
               </div>
             </div>
-            <button 
+            <button
               onClick={handleTogglePrivacy}
-              className={`w-12 h-6 rounded-full relative transition-colors duration-300 ${profileData.isPublicCard ? 'bg-indigo-600' : 'bg-slate-300'}`}
+              aria-label={profileData.isPublicCard ? "Sembunyikan profil dari publik" : "Tampilkan profil ke publik"}
+              className="p-2 -m-2 rounded-xl touch-tap"
             >
-              <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all duration-300 ${profileData.isPublicCard ? 'left-7' : 'left-1'}`} />
+              <div className={`w-14 h-7 rounded-full relative transition-colors duration-300 ${profileData.isPublicCard ? 'bg-indigo-600' : 'bg-slate-300'}`}>
+                <div className={`absolute top-1 w-5 h-5 bg-white rounded-full shadow-sm transition-all duration-300 ${profileData.isPublicCard ? 'left-8' : 'left-1'}`} />
+              </div>
             </button>
           </div>
 
@@ -346,12 +349,15 @@ export default function ProfilePage() {
                 <p className="text-xs text-slate-500 mt-0.5">{t('profile.thinkModeDesc')}</p>
               </div>
               {/* Toggle Switch */}
-              <div 
+              <button
                 onClick={handleToggleThinkMode}
-                className={`w-12 h-6 rounded-full relative cursor-pointer group-hover:shadow-md transition-all duration-300 ${profileData.thinkMode ? "bg-indigo-600 group-hover:bg-indigo-500" : "bg-slate-300 group-hover:bg-slate-400"}`}
+                aria-label={profileData.thinkMode ? "Nonaktifkan Think Mode" : "Aktifkan Think Mode"}
+                className="p-2 -m-2 rounded-xl touch-tap"
               >
-                <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow-sm transition-transform ${profileData.thinkMode ? "translate-x-7" : "translate-x-1"}`}></div>
-              </div>
+                <div className={`w-14 h-7 rounded-full relative group-hover:shadow-md transition-all duration-300 ${profileData.thinkMode ? "bg-indigo-600 group-hover:bg-indigo-500" : "bg-slate-300 group-hover:bg-slate-400"}`}>
+                  <div className={`absolute top-1 w-5 h-5 bg-white rounded-full shadow-sm transition-all duration-300 ${profileData.thinkMode ? "left-8" : "left-1"}`} />
+                </div>
+              </button>
             </div>
             <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
               <div>

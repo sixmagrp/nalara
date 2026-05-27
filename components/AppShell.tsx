@@ -45,7 +45,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // Prevent hydration flash
   if (!mounted) return (
     <div className="flex bg-[#faf8ff] h-screen w-screen selection:bg-indigo-500/30">
-      <div className="w-[280px] bg-[#131b2e] h-full" />
+      {/* Sidebar skeleton hanya di desktop — mobile tidak pernah punya sidebar */}
+      <div className="hidden lg:block w-[280px] bg-[#131b2e] h-full shrink-0" />
       <div className="flex-1" />
     </div>
   );
@@ -108,8 +109,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             {children}
           </main>
           
-          {/* Mobile Padding Buffer */}
-          <div className="h-24 lg:hidden w-full shrink-0" />
+          {/* Mobile Padding Buffer — ruang untuk bottom nav + safe area iOS */}
+          <div className="h-28 lg:hidden w-full shrink-0" />
         </div>
       </div>
 

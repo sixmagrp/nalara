@@ -35,30 +35,62 @@ export default function GlobalNav({
     ...(isAdmin ? [{ name: "Admin", href: "/admin", icon: ShieldCheck }] : []),
   ];
 
+  // Mobile nav: max 5 item agar tidak crowded (44px minimum tap target)
+  const mobileNavItems = [
+    { name: "Home",     href: "/dashboard", icon: LayoutDashboard, highlight: false },
+    { name: "Practice", href: "/practice",  icon: Swords,          highlight: false },
+    { name: "Duel",     href: "/duel",      icon: Zap,             highlight: true  },
+    { name: "Try Out",  href: "/tryout",    icon: Trophy,          highlight: false },
+    { name: "Profile",  href: "/profile",   icon: User,            highlight: false },
+  ];
+
   if (isMobile) {
     return (
-      <nav className="flex items-center justify-between px-6 py-4">
-        {navItems.map((item) => {
+      <nav className="flex items-center justify-around px-1 pt-2 pb-1">
+        {mobileNavItems.map((item) => {
           const isActive = pathname.startsWith(item.href);
           const Icon = item.icon;
           return (
-            <Link 
-              key={item.name} 
+            <Link
+              key={item.name}
               href={item.href}
-              className={`flex flex-col items-center gap-1 ${isActive ? "text-indigo-400" : "text-indigo-200/50 hover:text-indigo-200"} transition-colors`}
+              className="flex flex-col items-center gap-0.5 min-w-[56px] min-h-[52px] justify-center touch-tap"
             >
-              <div className={`relative ${isActive ? "scale-110" : ""} transition-transform`}>
-                <Icon className={`w-6 h-6 ${isActive ? "drop-shadow-[0_0_8px_rgba(129,140,248,0.8)]" : ""}`} />
-                {isActive && <div className="absolute -bottom-2 lg:-bottom-3 left-1/2 -translate-x-1/2 w-1 h-1 bg-indigo-400 rounded-full" />}
+              <div className={`
+                w-10 h-10 flex items-center justify-center rounded-2xl transition-all duration-200
+                ${item.highlight
+                  ? isActive
+                    ? "bg-indigo-600 shadow-[0_0_20px_rgba(79,70,229,0.55)]"
+                    : "bg-indigo-600/25"
+                  : isActive
+                  ? "bg-white/10"
+                  : ""}
+                ${isActive ? "scale-105" : ""}
+              `}>
+                <Icon className={`w-5 h-5 transition-colors ${
+                  item.highlight
+                    ? "text-indigo-300"
+                    : isActive
+                    ? "text-indigo-400 drop-shadow-[0_0_6px_rgba(129,140,248,0.7)]"
+                    : "text-indigo-200/45"
+                }`} />
               </div>
+              <span className={`text-[10px] font-bold leading-none transition-colors ${
+                isActive ? "text-indigo-400" : "text-indigo-200/40"
+              }`}>
+                {item.name}
+              </span>
             </Link>
           );
         })}
-        <button 
+        <button
           onClick={onDiamondClick}
-          className="flex flex-col items-center gap-1 text-indigo-200/50 hover:text-indigo-200 transition-colors"
+          className="flex flex-col items-center gap-0.5 min-w-[56px] min-h-[52px] justify-center touch-tap"
         >
-          <div className="text-xl">💎</div>
+          <div className="w-10 h-10 flex items-center justify-center">
+            <span className="text-[22px] leading-none">💎</span>
+          </div>
+          <span className="text-[10px] font-bold leading-none text-indigo-200/40">Store</span>
         </button>
       </nav>
     );

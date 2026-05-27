@@ -14,3 +14,18 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* iOS safe area — bottom nav tidak terpotong Home Indicator */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility pb-safe-offset {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+}
+
+/* Touch: hilangkan 300ms tap delay di mobile */
+@utility touch-tap {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
