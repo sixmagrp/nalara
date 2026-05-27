@@ -213,27 +213,22 @@ export async function submitAnswers(
 }
 
 /**
- * Cancels matchmaking by setting session status to cancelled.
+ * Cancels matchmaking by deleting the session (prevents stale cancelled sessions).
  */
 export async function cancelMatchmaking(sessionId: string) {
   const supabase = createClient();
 
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from("duel_sessions")
-    .update({
-      status: "cancelled",
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", sessionId)
-    .select()
-    .single();
+    .delete()
+    .eq("id", sessionId);
 
   if (error) {
-    console.error("[DUEL CANCEL] Error cancelling session:", error);
+    console.error("[DUEL CANCEL] Error deleting session:", error);
     throw error;
   }
 
-  return data;
+  console.log("[DUEL CANCEL] Session deleted successfully:", sessionId);
 }
 
 /**

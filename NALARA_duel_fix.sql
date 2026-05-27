@@ -13,6 +13,12 @@ DROP POLICY IF EXISTS "Users can view their own duel sessions" ON public.duel_se
 DROP POLICY IF EXISTS "Users can update their own duel sessions" ON public.duel_sessions;
 DROP POLICY IF EXISTS "Users can insert waiting sessions" ON public.duel_sessions;
 
+-- Juga drop policy baru jika ada (untuk idempotency)
+DROP POLICY IF EXISTS "duel_sessions_select" ON public.duel_sessions;
+DROP POLICY IF EXISTS "duel_sessions_insert" ON public.duel_sessions;
+DROP POLICY IF EXISTS "duel_sessions_update" ON public.duel_sessions;
+DROP POLICY IF EXISTS "duel_sessions_delete" ON public.duel_sessions;
+
 -- ============================================================
 -- STEP 2 — Re-enable RLS jika belum
 -- ============================================================
@@ -57,6 +63,17 @@ CREATE POLICY "duel_sessions_update"
     auth.uid() = player_2_id
   );
 
+-- DELETE: user bisa delete session miliknya (untuk cancel matchmaking)
+-- Ini mencegah stale cancelled sessions menumpuk di database
+CREATE POLICY "duel_sessions_delete"
+  ON public.duel_sessions
+  FOR DELETE
+  TO authenticated
+  USING (
+    auth.uid() = player_1_id OR
+    auth.uid() = player_2_id
+  );
+
 -- ============================================================
 -- STEP 4 — Revoke semua default access terlebih dahulu
 -- ============================================================
@@ -68,7 +85,7 @@ REVOKE ALL ON public.duel_sessions FROM public, anon, authenticated;
 -- Semua operasi akan tunduk pada RLS policies
 -- ============================================================
 
-GRANT SELECT, INSERT, UPDATE ON public.duel_sessions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.duel_sessions TO authenticated;
 
 -- Untuk anon (jika ada), beri SELECT saja untuk status = 'waiting'
 GRANT SELECT ON public.duel_sessions TO anon;
