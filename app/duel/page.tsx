@@ -123,6 +123,7 @@ export default function DuelHubPage() {
 
       // 3. Else, wait and subscribe to changes
       const unsubscribe = subscribeToDuel(session.id, (updatedSession) => {
+        console.log("[DUEL HUB] Realtime update:", updatedSession.status);
         setCurrentSession(updatedSession);
         if (updatedSession.status === "countdown") {
           // Opponent joined, unsubscribe and route
@@ -132,6 +133,34 @@ export default function DuelHubPage() {
       });
 
       unsubscribeRef.current = unsubscribe;
+
+      // Polling fallback: cek setiap 2 detik jika realtime tidak respon
+      const pollInterval = setInterval(async () => {
+        try {
+          const supabase = createClient();
+          const { data } = await supabase
+            .from("duel_sessions")
+            .select("id, status")
+            .eq("id", session.id)
+            .single();
+
+          if (data?.status === "countdown") {
+            console.log("[DUEL HUB] Polling detected countdown, routing...");
+            clearInterval(pollInterval);
+            if (unsubscribeRef.current) unsubscribeRef.current();
+            router.push(`/duel/${data.id}`);
+          }
+        } catch (err) {
+          console.error("[DUEL HUB] Polling error:", err);
+        }
+      }, 2000);
+
+      // Cleanup polling on unmount
+      const originalUnsubscribe = unsubscribeRef.current;
+      unsubscribeRef.current = () => {
+        clearInterval(pollInterval);
+        if (originalUnsubscribe) originalUnsubscribe();
+      };
     } catch (err) {
       console.error("[DUEL HUB] Matchmaking failed:", err);
       setIsSearching(false);
