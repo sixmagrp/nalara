@@ -58,22 +58,38 @@ export default function DuelRoomPage() {
 
   // Automatically transition countdown to battle (done by player_1)
   const handleCountdownComplete = async () => {
-    if (!session || !user) return;
+    console.log("[DUEL ROOM] Countdown complete! Transitioning to battle...");
+
+    if (!session || !user) {
+      console.log("[DUEL ROOM] Missing session or user", { session: !!session, user: !!user });
+      return;
+    }
+
     const isPlayer1 = session.player_1_id === user.uid;
+    console.log("[DUEL ROOM] isPlayer1:", isPlayer1, "sessionStatus:", session.status, "sessionId:", sessionId);
 
     if (isPlayer1 && session.status === "countdown") {
       try {
+        console.log("[DUEL ROOM] Updating status to battle...");
         const supabase = createClient();
-        await supabase
+        const { data, error } = await supabase
           .from("duel_sessions")
           .update({
             status: "battle",
             updated_at: new Date().toISOString(),
           })
           .eq("id", sessionId);
+
+        if (error) {
+          console.error("[DUEL ROOM] UPDATE failed:", error);
+        } else {
+          console.log("[DUEL ROOM] UPDATE success! Data:", data);
+        }
       } catch (err) {
         console.error("[DUEL ROOM] Failed to transition to battle:", err);
       }
+    } else {
+      console.log("[DUEL ROOM] Skipped UPDATE: not player1 or wrong status");
     }
   };
 
