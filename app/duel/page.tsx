@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { findOrCreateDuel, cancelMatchmaking, subscribeToDuel } from "@/lib/duel";
 import LobbyScreen from "@/components/duel/LobbyScreen";
 import WaitingScreen from "@/components/duel/WaitingScreen";
+import StudentCardModal from "@/components/StudentCardModal";
 import { Swords } from "lucide-react";
 
 export default function DuelHubPage() {
@@ -18,6 +19,7 @@ export default function DuelHubPage() {
   const [currentSession, setCurrentSession] = useState<any>(null);
   
   const [recentDuels, setRecentDuels] = useState<any[]>([]);
+  const [profileModal, setProfileModal] = useState<{ userId: string; profile: any } | null>(null);
   const [stats, setStats] = useState({
     wins: 0,
     losses: 0,
@@ -206,11 +208,25 @@ export default function DuelHubPage() {
   }
 
   return (
-    <LobbyScreen
-      userProfile={user}
-      stats={stats}
-      recentDuels={recentDuels}
-      onStartMatchmaking={handleStartMatchmaking}
-    />
+    <>
+      <LobbyScreen
+        userProfile={user}
+        stats={stats}
+        recentDuels={recentDuels}
+        onStartMatchmaking={handleStartMatchmaking}
+        onViewProfile={(userId, profile) => setProfileModal({ userId, profile })}
+      />
+      <StudentCardModal
+        isOpen={profileModal !== null}
+        onClose={() => setProfileModal(null)}
+        targetUserId={profileModal?.userId}
+        targetUser={{
+          uid: profileModal?.userId,
+          displayName: profileModal?.profile?.displayName,
+          photoURL: profileModal?.profile?.photoURL,
+        }}
+        targetProfile={profileModal?.profile}
+      />
+    </>
   );
 }

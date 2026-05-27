@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Zap, Swords, Award, TrendingUp, ChevronRight, Flame } from "lucide-react";
+import { Zap, Swords, Award, TrendingUp, ChevronRight, Flame, UserCircle } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import Image from "next/image";
 
@@ -15,6 +15,7 @@ interface LobbyScreenProps {
   };
   recentDuels: any[];
   onStartMatchmaking: (subtest: string) => void;
+  onViewProfile?: (userId: string, profile: any) => void;
 }
 
 const SUBTESTS = [
@@ -30,6 +31,7 @@ export default function LobbyScreen({
   stats,
   recentDuels,
   onStartMatchmaking,
+  onViewProfile,
 }: LobbyScreenProps) {
   const [selectedSubtest, setSelectedSubtest] = useState(SUBTESTS[0].id);
 
@@ -144,16 +146,17 @@ export default function LobbyScreen({
               </div>
             ) : (
               recentDuels.map((duel) => {
-                const isPlayer1 = duel.player_1_id === userProfile?.id;
+                const isPlayer1 = duel.player_1_id === userProfile?.id || duel.player_1_id === userProfile?.uid;
                 const myScore = isPlayer1 ? duel.player_1_score : duel.player_2_score;
                 const oppScore = isPlayer1 ? duel.player_2_score : duel.player_1_score;
                 const oppProfile = isPlayer1 ? duel.player_2_profile : duel.player_1_profile;
+                const oppId = isPlayer1 ? duel.player_2_id : duel.player_1_id;
                 const opponentName = oppProfile?.displayName || "Opponent";
                 const opponentAvatar = oppProfile?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${opponentName}`;
-                
-                const isWin = duel.winner_id === userProfile?.id;
+
+                const isWin = duel.winner_id === userProfile?.id || duel.winner_id === userProfile?.uid;
                 const isDraw = duel.status === "finished" && !duel.winner_id;
-                const isLoss = duel.status === "finished" && duel.winner_id && duel.winner_id !== userProfile?.id;
+                const isLoss = duel.status === "finished" && duel.winner_id && !isWin;
 
                 let resultPill = null;
                 if (isWin) {
@@ -165,9 +168,10 @@ export default function LobbyScreen({
                 }
 
                 return (
-                  <div
+                  <button
                     key={duel.id}
-                    className="flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100/80 rounded-2xl transition-all duration-300 border border-slate-100 hover:border-indigo-100"
+                    onClick={() => oppId && onViewProfile?.(oppId, oppProfile)}
+                    className="w-full flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100/80 rounded-2xl transition-all duration-300 border border-slate-100 hover:border-indigo-100 group text-left"
                   >
                     <div className="flex items-center gap-4">
                       <div className="w-10 h-10 rounded-full border border-indigo-200 overflow-hidden relative bg-white">
@@ -181,19 +185,22 @@ export default function LobbyScreen({
                         />
                       </div>
                       <div>
-                        <p className="font-bold text-slate-800 text-sm truncate max-w-[120px] sm:max-w-[200px]">
+                        <p className="font-bold text-slate-800 text-sm truncate max-w-[120px] sm:max-w-[200px] group-hover:text-indigo-600 transition-colors">
                           {opponentName}
                         </p>
                         <p className="text-[10px] font-medium text-slate-400">{duel.subtest}</p>
                       </div>
                     </div>
-                    <div className="text-right flex flex-col items-end gap-1">
-                      <p className="font-bold font-mono text-sm text-slate-700">
-                        {myScore ?? 0} : {oppScore ?? 0}
-                      </p>
-                      {resultPill}
+                    <div className="text-right flex items-center gap-3">
+                      <div className="flex flex-col items-end gap-1">
+                        <p className="font-bold font-mono text-sm text-slate-700">
+                          {myScore ?? 0} : {oppScore ?? 0}
+                        </p>
+                        {resultPill}
+                      </div>
+                      <UserCircle className="w-4 h-4 text-slate-300 group-hover:text-indigo-400 transition-colors shrink-0" />
                     </div>
-                  </div>
+                  </button>
                 );
               })
             )}
