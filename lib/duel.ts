@@ -133,7 +133,15 @@ export async function findOrCreateDuel(
   }
 
   // RPC dengan RETURNS SETOF return array, ambil elemen pertama
-  return Array.isArray(data) ? data[0] : data;
+  const session = Array.isArray(data) ? data[0] : data;
+
+  if (!session) {
+    console.error("[DUEL MATCHMAKING] RPC returned empty data:", data);
+    throw new Error("Failed to create or find duel session");
+  }
+
+  console.log("[DUEL MATCHMAKING] Session created/found:", session.id, "status:", session.status);
+  return session;
 }
 
 /**
