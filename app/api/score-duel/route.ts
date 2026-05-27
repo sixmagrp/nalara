@@ -41,10 +41,16 @@ export async function POST(req: Request) {
     const p1Done = p1Answers.length >= totalQuestions;
     const p2Done = p2Answers.length >= totalQuestions || !p2Id; // Player 2 is done if they don't exist (solo test) or answered
 
-    // Timeout check: if the game started more than 5 minutes ago, we can score it even if one player didn't finish.
+    // Timeout check:
+    //   Arena    → score after 5 min if one player didn't finish
+    //   Challenge → score after 24 h (async, 1-day window)
     const startedAt = session.started_at ? new Date(session.started_at).getTime() : 0;
     const now = Date.now();
-    const isTimedOut = startedAt > 0 && now - startedAt > 5 * 60 * 1000; // 5 minutes
+    const timeoutMs =
+      session.duel_type === "challenge"
+        ? 24 * 60 * 60 * 1000  // 24 hours
+        : 5 * 60 * 1000;       // 5 minutes
+    const isTimedOut = startedAt > 0 && now - startedAt > timeoutMs;
 
     if (!p1Done && !p2Done && !isTimedOut) {
       return NextResponse.json({

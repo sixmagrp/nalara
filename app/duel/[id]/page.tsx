@@ -28,7 +28,7 @@ export default function DuelRoomPage() {
         const supabase = createClient();
         const { data, error } = await supabase
           .from("duel_sessions")
-          .select("id, player_1_id, player_2_id, player_1_profile, player_2_profile, subtest, status, questions, player_1_answers, player_2_answers, player_1_progress, player_2_progress, player_1_score, player_2_score, winner_id, rewards_xp, rewards_gems, created_at, updated_at, started_at")
+          .select("id, player_1_id, player_2_id, player_1_profile, player_2_profile, subtest, status, duel_type, questions, player_1_answers, player_2_answers, player_1_progress, player_2_progress, player_1_score, player_2_score, winner_id, rewards_xp, rewards_gems, created_at, updated_at, started_at, expires_at")
           .eq("id", sessionId)
           .single();
 
@@ -93,19 +93,30 @@ export default function DuelRoomPage() {
     }
   };
 
-  // Automatically trigger scoring when BOTH players finish
+  // Automatically trigger scoring when:
+  //   Arena     — both players finish
+  //   Challenge — both finish OR 24h deadline has passed (at least one answered)
   useEffect(() => {
     if (!session || !user || session.status !== "battle") return;
 
     const totalQuestions = session.questions?.length || 10;
     const p1Done = (session.player_1_answers || []).length >= totalQuestions;
     const p2Done = (session.player_2_answers || []).length >= totalQuestions;
+    const isChallenge = session.duel_type === "challenge";
+    const deadlineExpired =
+      isChallenge &&
+      session.expires_at &&
+      new Date(session.expires_at) < new Date();
 
-    if (p1Done && p2Done) {
+    const shouldScore =
+      (p1Done && p2Done) ||
+      (isChallenge && deadlineExpired && (p1Done || p2Done));
+
+    if (shouldScore) {
       const triggerScoring = async () => {
         try {
           const result = await scoreDuel(sessionId);
-          setSession(result.session);
+          if (result.session) setSession(result.session);
         } catch (err) {
           console.error("[DUEL ROOM] Scoring API trigger failed:", err);
         }
@@ -163,8 +174,11 @@ export default function DuelRoomPage() {
     return null;
   }
 
+  // ── Challenge sessions: skip countdown, go straight to battle ──────────────
+  const isChallenge = session.duel_type === "challenge";
+
   // Render screens based on session state
-  if (session.status === "countdown") {
+  if (session.status === "countdown" && !isChallenge) {
     return (
       <CountdownScreen
         subtest={session.subtest}
@@ -175,12 +189,51 @@ export default function DuelRoomPage() {
     );
   }
 
-  if (session.status === "battle") {
+  if (session.status === "battle" || (session.status === "countdown" && isChallenge)) {
     const myProgress = isPlayer1 ? session.player_1_progress : session.player_2_progress;
     const totalQuestions = session.questions?.length || 10;
 
     if (myProgress >= totalQuestions) {
-      const oppName = (isPlayer1 ? session.player_2_profile?.displayName : session.player_1_profile?.displayName) || "Lawan";
+      const oppName =
+        (isPlayer1
+          ? session.player_2_profile?.displayName
+          : session.player_1_profile?.displayName) || "Lawan";
+
+      // ── Challenge: async waiting — can close tab and come back ──────────
+      if (isChallenge) {
+        const deadline = session.expires_at ? new Date(session.expires_at) : null;
+        const deadlineStr = deadline
+          ? deadline.toLocaleString("id-ID", {
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          : null;
+
+        return (
+          <div className="flex flex-col items-center justify-center min-h-[80vh] text-center gap-6 px-6 font-sans">
+            <div className="w-20 h-20 rounded-full bg-green-50 border-4 border-green-200 flex items-center justify-center">
+              <span className="text-4xl">✅</span>
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-black text-slate-800">Jawaban Tersimpan!</h2>
+              <p className="text-slate-500 text-sm max-w-sm font-medium">
+                {oppName} punya waktu hingga{" "}
+                {deadlineStr ? (
+                  <span className="font-bold text-indigo-600">{deadlineStr}</span>
+                ) : (
+                  "24 jam"
+                )}{" "}
+                untuk menjawab. Hasilnya otomatis muncul setelah itu.
+              </p>
+            </div>
+            <p className="text-xs text-slate-400">Kamu boleh menutup halaman ini dan kembali nanti.</p>
+          </div>
+        );
+      }
+
+      // ── Arena: real-time wait ─────────────────────────────────────────────
       return (
         <div className="flex flex-col items-center justify-center min-h-[80vh] text-center gap-6 px-6 font-sans">
           <div className="relative">

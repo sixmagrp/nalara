@@ -2,11 +2,12 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
-import { Swords, Clock, CheckCircle2, XCircle, BellRing, Users } from "lucide-react";
+import { Swords, Clock, CheckCircle2, XCircle, BellRing, Users, Send, ChevronRight } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import {
   getIncomingChallenges,
+  getSentChallenges,
   getFollowingForChallenge,
   sendChallenge,
   acceptChallenge,
@@ -30,6 +31,7 @@ export default function ChallengeTab() {
   const router = useRouter();
 
   const [incoming, setIncoming] = useState<DuelChallenge[]>([]);
+  const [sent, setSent] = useState<DuelChallenge[]>([]);
   const [following, setFollowing] = useState<FollowingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,14 +48,15 @@ export default function ChallengeTab() {
     setLoading(true);
     setError(null);
     try {
-      const [inc, fol] = await Promise.all([
+      const [inc, sentList, fol] = await Promise.all([
         getIncomingChallenges(user.uid),
+        getSentChallenges(user.uid),
         getFollowingForChallenge(user.uid),
       ]);
       setIncoming(inc);
+      setSent(sentList);
       setFollowing(fol);
     } catch (e: any) {
-      // Table might not exist yet — show friendly message
       if (e?.code === "42P01" || e?.message?.includes("relation") || e?.message?.includes("does not exist")) {
         setError("migration");
       } else {
@@ -116,7 +119,15 @@ export default function ChallengeTab() {
         </div>
         <h3 className="font-black text-slate-900">Migration Belum Dijalankan</h3>
         <p className="text-slate-500 text-sm">
-          Jalankan <code className="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono">004_social_layer.sql</code> di Supabase SQL Editor untuk mengaktifkan fitur Challenge.
+          Jalankan{" "}
+          <code className="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono">
+            004_social_layer.sql
+          </code>{" "}
+          dan{" "}
+          <code className="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono">
+            005_challenge_duel.sql
+          </code>{" "}
+          di Supabase SQL Editor untuk mengaktifkan fitur Challenge.
         </p>
       </div>
     );
@@ -125,7 +136,7 @@ export default function ChallengeTab() {
   return (
     <div className="space-y-8 pb-8">
 
-      {/* ── Incoming challenges ─────────────────────────────── */}
+      {/* ── Incoming challenges ─────────────────────────────────────────── */}
       <section>
         <div className="flex items-center gap-2 mb-4">
           <BellRing className="w-4 h-4 text-indigo-600" />
@@ -191,7 +202,71 @@ export default function ChallengeTab() {
         )}
       </section>
 
-      {/* ── Following list — send challenge ─────────────────── */}
+      {/* ── Sent challenges (pending + accepted) ────────────────────────── */}
+      <section>
+        <div className="flex items-center gap-2 mb-4">
+          <Send className="w-4 h-4 text-indigo-600" />
+          <h3 className="font-black text-slate-900 text-sm uppercase tracking-widest">
+            Tantangan Dikirim
+          </h3>
+        </div>
+
+        {sent.length === 0 ? (
+          <div className="bg-slate-50 rounded-2xl p-6 text-center text-slate-400 border border-slate-100">
+            <p className="text-sm font-medium">Belum ada tantangan yang kamu kirim.</p>
+          </div>
+        ) : (
+          <ul className="space-y-2">
+            {sent.map((c) => {
+              const name = c.challenged?.display_name || "Scholar";
+              const avatar =
+                (c.challenged as any)?.photo_url ||
+                `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}&backgroundColor=1e293b`;
+              const isAccepted = c.status === "accepted" && c.duel_id;
+
+              return (
+                <li
+                  key={c.id}
+                  className={`flex items-center gap-3 p-3 rounded-2xl border transition-colors ${
+                    isAccepted
+                      ? "bg-green-50 border-green-200 hover:border-green-300"
+                      : "bg-white border-slate-100"
+                  }`}
+                >
+                  <div className="w-11 h-11 rounded-full bg-slate-900 overflow-hidden border-2 border-white shadow-sm shrink-0">
+                    <Image src={avatar} alt={name} width={44} height={44} unoptimized
+                      className="w-full h-full object-cover opacity-80" referrerPolicy="no-referrer" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-slate-900 text-sm truncate">{name}</p>
+                    {isAccepted ? (
+                      <p className="text-[11px] text-green-600 font-bold mt-0.5">
+                        ✅ Tantangan diterima — pertandingan aktif
+                      </p>
+                    ) : (
+                      <p className="text-[11px] text-slate-400 font-medium flex items-center gap-1 mt-0.5">
+                        <Clock className="w-3 h-3" />
+                        Menunggu · {timeLeft(c.expires_at)}
+                      </p>
+                    )}
+                  </div>
+                  {isAccepted && (
+                    <button
+                      onClick={() => router.push(`/duel/${c.duel_id}`)}
+                      className="px-3 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold flex items-center gap-1 transition-colors shrink-0"
+                    >
+                      Main
+                      <ChevronRight className="w-3 h-3" />
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      {/* ── Following list — send new challenge ─────────────────────────── */}
       <section>
         <div className="flex items-center gap-2 mb-4">
           <Users className="w-4 h-4 text-indigo-600" />
