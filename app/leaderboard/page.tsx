@@ -141,7 +141,7 @@ export default function LeaderboardPage() {
           <BrainCircuit className="w-8 h-8 text-indigo-300 animate-spin" />
         </div>
       ) : (
-        <div className="bg-white rounded-[2.5rem] p-4 sm:p-6 shadow-[0_20px_40px_rgba(19,27,46,0.06)] border border-slate-100">
+        <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-raised border border-slate-100">
           <div className="flex items-center justify-between px-4 mb-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
             <span>Scholar Path</span>
             <span>{selectedCategory.id === "all" ? "Total Intensity" : "Mastery Level"}</span>

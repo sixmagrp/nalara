@@ -9,7 +9,7 @@ import LobbyScreen from "@/components/duel/LobbyScreen";
 import WaitingScreen from "@/components/duel/WaitingScreen";
 import ChallengeTab from "@/components/duel/ChallengeTab";
 import StudentCardModal from "@/components/StudentCardModal";
-import { Swords } from "lucide-react";
+import { Swords, Zap } from "lucide-react";
 
 export default function DuelHubPage() {
   const router = useRouter();
@@ -212,27 +212,29 @@ export default function DuelHubPage() {
   return (
     <>
       {/* Tab switcher */}
-      <div className="w-full max-w-4xl mx-auto px-4 pt-6">
-        <div className="inline-flex bg-slate-100 rounded-2xl p-1 gap-1">
+      <div className="w-full max-w-4xl mx-auto px-4 pt-6 pb-1">
+        <div className="inline-flex bg-slate-100 rounded-2xl p-1 gap-0.5">
           <button
             onClick={() => setActiveTab("arena")}
-            className={`px-6 py-2.5 rounded-xl text-sm font-black transition-all duration-200 ${
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black transition-all duration-200 ${
               activeTab === "arena"
                 ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-500 hover:text-slate-700"
+                : "text-slate-400 hover:text-slate-600"
             }`}
           >
-            ⚔️ Arena
+            <Swords className="w-4 h-4" />
+            Arena
           </button>
           <button
             onClick={() => setActiveTab("tantang")}
-            className={`px-6 py-2.5 rounded-xl text-sm font-black transition-all duration-200 ${
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black transition-all duration-200 ${
               activeTab === "tantang"
                 ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-500 hover:text-slate-700"
+                : "text-slate-400 hover:text-slate-600"
             }`}
           >
-            🎯 Tantang
+            <Zap className="w-4 h-4" />
+            Tantang
           </button>
         </div>
       </div>

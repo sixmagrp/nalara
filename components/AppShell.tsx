@@ -44,8 +44,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   // Prevent hydration flash
   if (!mounted) return (
-    <div className="flex bg-[#faf8ff] h-screen w-screen selection:bg-indigo-500/30">
-      {/* Sidebar skeleton hanya di desktop — mobile tidak pernah punya sidebar */}
+    <div className="flex bg-[#faf8ff] h-screen w-screen">
       <div className="hidden lg:block w-[280px] bg-[#131b2e] h-full shrink-0" />
       <div className="flex-1" />
     </div>
@@ -85,20 +84,30 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         
         <div className={`p-4 border-t border-white/5 ${isCollapsed ? "flex justify-center" : ""}`}>
-          <div 
+          <button
             onClick={() => setIsStoreOpen(true)}
-            className={`bg-white/5 border border-white/10 rounded-2xl p-4 text-center group cursor-pointer hover:bg-white/10 transition-all duration-500 ${isCollapsed ? "w-12 h-12 p-0 flex items-center justify-center border-none shadow-none bg-transparent" : ""}`}>
+            className={`group cursor-pointer transition-all duration-300 w-full ${
+              isCollapsed
+                ? "flex items-center justify-center w-11 h-11 rounded-2xl hover:bg-white/10"
+                : "flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/5 border border-white/8 hover:bg-white/10"
+            }`}
+          >
             {isCollapsed ? (
-              <span className="text-xl">💎</span>
+              <span className="text-xl leading-none">💎</span>
             ) : (
               <>
-                <div className="w-8 h-8 rounded-full bg-indigo-600/20 flex items-center justify-center mx-auto mb-2 text-xl group-hover:scale-110 transition-transform">💎</div>
-                <p className="text-[10px] font-bold text-indigo-300 uppercase tracking-widest mb-1">Axiom V2.4</p>
-                <p className="text-xs font-black text-white">{userProfile?.gems?.toLocaleString() || 0} GEMS</p>
-                <div className="h-1 w-12 bg-indigo-600/30 mx-auto rounded-full mt-2" />
+                <span className="text-xl leading-none shrink-0">💎</span>
+                <div className="text-left min-w-0">
+                  <p className="text-[10px] font-bold text-indigo-300/70 uppercase tracking-widest leading-none mb-0.5">
+                    Gems
+                  </p>
+                  <p className="text-sm font-black text-white truncate">
+                    {userProfile?.gems?.toLocaleString() || 0}
+                  </p>
+                </div>
               </>
             )}
-          </div>
+          </button>
         </div>
       </aside>
 

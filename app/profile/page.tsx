@@ -164,7 +164,7 @@ export default function ProfilePage() {
           </p>
         </section>
         {/* Profile Card */}
-        <div className="bg-gradient-to-b from-indigo-100/60 to-white rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-8 flex flex-col items-center text-center shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-white">
+        <div className="bg-gradient-to-b from-indigo-100/60 to-white rounded-3xl sm:rounded-3xl p-5 sm:p-8 flex flex-col items-center text-center shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-white">
           <div className="relative mb-4">
             <div className="w-24 h-24 rounded-full bg-slate-900 overflow-hidden border-4 border-white shadow-md relative">
               <Image 
@@ -264,10 +264,10 @@ export default function ProfilePage() {
         </section>
 
         {/* Shop / Inventory Section */}
-        <Card className="p-5 sm:p-6 border-none shadow-[0_8px_30px_rgb(0,0,0,0.03)] bg-gradient-to-br from-indigo-50/50 to-white overflow-hidden relative rounded-[2rem]">
+        <Card className="p-5 sm:p-6 border-none shadow-card bg-gradient-to-br from-indigo-50/50 to-white overflow-hidden relative rounded-3xl">
           <div className="absolute -top-10 -right-10 w-32 h-32 bg-blue-100 rounded-full blur-2xl opacity-50 pointer-events-none" />
-          <h3 className="text-indigo-700 font-bold flex items-center gap-2 mb-6 text-lg relative z-10">
-            <span className="text-xl">🏪</span> Store & Inventory
+          <h3 className="text-slate-800 font-black flex items-center gap-2 mb-5 text-base tracking-tight relative z-10">
+            <span className="text-lg">🏪</span> Store &amp; Inventory
           </h3>
           <div className="grid grid-cols-1 gap-4 relative z-10">
             <div className="bg-white rounded-2xl p-4 flex items-center justify-between shadow-sm border border-slate-100">
@@ -306,8 +306,8 @@ export default function ProfilePage() {
         </Card>
 
         {/* Account Section */}
-        <Card className="p-6 rounded-[2rem] border-none shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
-          <h3 className="text-indigo-700 font-bold flex items-center gap-2 mb-6 text-lg">
+        <Card className="p-6 rounded-3xl border-none shadow-card">
+          <h3 className="text-slate-800 font-black flex items-center gap-2 mb-5 text-base tracking-tight">
             <User className="w-5 h-5" /> Account
           </h3>
           <div className="space-y-2">
@@ -342,8 +342,8 @@ export default function ProfilePage() {
         </Card>
 
         {/* Learning Preferences Section */}
-        <Card className="p-6 rounded-[2rem] border-none shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
-          <h3 className="text-indigo-700 font-bold flex items-center gap-2 mb-6 text-lg">
+        <Card className="p-6 rounded-3xl border-none shadow-card">
+          <h3 className="text-slate-800 font-black flex items-center gap-2 mb-5 text-base tracking-tight">
             <Settings className="w-5 h-5" /> {t('profile.learningPreferences')}
           </h3>
           <div className="space-y-2">
@@ -398,8 +398,8 @@ export default function ProfilePage() {
         </Card>
 
         {/* Rewards Section */}
-        <Card className="p-6 rounded-[2rem] border-none shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
-          <h3 className="text-indigo-700 font-bold flex items-center gap-2 mb-6 text-lg">
+        <Card className="p-6 rounded-3xl border-none shadow-card">
+          <h3 className="text-slate-800 font-black flex items-center gap-2 mb-5 text-base tracking-tight">
             <Award className="w-5 h-5" /> Rewards
           </h3>
           <div className="grid grid-cols-2 gap-4 mb-6">
@@ -423,8 +423,8 @@ export default function ProfilePage() {
         </Card>
 
         {/* Notifications Section */}
-        <Card className="p-6 rounded-[2rem] border-none shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
-          <h3 className="text-indigo-700 font-bold flex items-center gap-2 mb-6 text-lg">
+        <Card className="p-6 rounded-3xl border-none shadow-card">
+          <h3 className="text-slate-800 font-black flex items-center gap-2 mb-5 text-base tracking-tight">
             <Bell className="w-5 h-5 fill-indigo-700" /> Notifications
           </h3>
           <div className="space-y-6 mb-6">

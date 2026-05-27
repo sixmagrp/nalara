@@ -7,6 +7,7 @@
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
+/* ─── Scrollbar ───────────────────────────────────────── */
 @utility no-scrollbar {
   &::-webkit-scrollbar {
     display: none;
@@ -15,17 +16,37 @@
   scrollbar-width: none;
 }
 
-/* iOS safe area — bottom nav tidak terpotong Home Indicator */
+/* ─── iOS safe area ───────────────────────────────────── */
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-
 @utility pb-safe-offset {
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
 }
 
-/* Touch: hilangkan 300ms tap delay di mobile */
+/* ─── Touch ───────────────────────────────────────────── */
 @utility touch-tap {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* ─── Elevation system ─────────────────────────────────
+   shadow-card    → kartu biasa
+   shadow-raised  → kartu yang mengambang sedikit
+   shadow-float   → modal, popover
+──────────────────────────────────────────────────────── */
+@utility shadow-card {
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.05),
+    0 4px 12px rgba(15, 23, 42, 0.05);
+}
+@utility shadow-raised {
+  box-shadow:
+    0 4px 16px rgba(15, 23, 42, 0.08),
+    0 1px 4px rgba(15, 23, 42, 0.04);
+}
+@utility shadow-float {
+  box-shadow:
+    0 8px 32px rgba(15, 23, 42, 0.10),
+    0 2px 8px rgba(15, 23, 42, 0.06);
 }

@@ -102,20 +102,20 @@ export default function GlobalNav({
         const isActive = pathname.startsWith(item.href);
         const Icon = item.icon;
         return (
-          <Link 
-            key={item.name} 
+          <Link
+            key={item.name}
             href={item.href}
             title={isCollapsed ? item.name : ""}
-            className={`flex items-center rounded-2xl transition-all duration-300 font-bold ${
-              isCollapsed ? "justify-center px-0 py-4" : "gap-4 px-4 py-3.5"
+            className={`flex items-center rounded-xl transition-all duration-200 font-semibold ${
+              isCollapsed ? "justify-center px-0 py-3.5" : "gap-3.5 px-4 py-3"
             } ${
-              isActive 
-                ? "bg-indigo-600 shadow-[0_0_20px_rgba(79,70,229,0.4)] text-white" 
-                : "text-indigo-200/50 hover:bg-white/10 hover:text-indigo-100"
+              isActive
+                ? "bg-indigo-600 shadow-[0_0_18px_rgba(79,70,229,0.40)] text-white"
+                : "text-slate-400 hover:bg-white/8 hover:text-slate-200"
             }`}
           >
-            <Icon className={`w-5 h-5 ${isActive ? "" : "opacity-70"} shrink-0`} />
-            {!isCollapsed && <span className="truncate">{item.name}</span>}
+            <Icon className="w-[18px] h-[18px] shrink-0" />
+            {!isCollapsed && <span className="truncate text-sm">{item.name}</span>}
           </Link>
         );
       })}
