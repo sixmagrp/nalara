@@ -24,6 +24,7 @@ import Image from 'next/image';
 import StudentCard from '@/components/StudentCard';
 import { useLanguage } from '@/lib/LanguageContext';
 import { getFollowCounts, type FollowCounts } from '@/lib/social';
+import FollowListModal from '@/components/FollowListModal';
 
 interface UserProfileData {
   thinkMode: boolean;
@@ -69,6 +70,7 @@ export default function ProfilePage() {
   
   const [showGallery, setShowGallery] = useState(false);
   const [followCounts, setFollowCounts] = useState<FollowCounts>({ followers: 0, following: 0 });
+  const [followListModal, setFollowListModal] = useState<{ mode: "followers" | "following" } | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -182,12 +184,23 @@ export default function ProfilePage() {
           
           <h2 className="text-3xl font-black text-slate-900 mb-1">{displayName}</h2>
           <p className="text-slate-600 text-sm">{user.email}</p>
-          <p className="text-slate-500 text-sm mt-1 mb-4 font-medium">
-            <span className="text-slate-900 font-bold">{followCounts.followers.toLocaleString()}</span>
-            {" Followers  ·  "}
-            <span className="text-slate-900 font-bold">{followCounts.following.toLocaleString()}</span>
-            {" Following"}
-          </p>
+          <div className="flex items-center gap-1 mt-1 mb-4 text-sm font-medium text-slate-500">
+            <button
+              onClick={() => setFollowListModal({ mode: "followers" })}
+              className="hover:text-indigo-600 transition-colors px-2 py-1 rounded-xl hover:bg-indigo-50"
+            >
+              <span className="text-slate-900 font-bold">{followCounts.followers.toLocaleString()}</span>
+              {" Followers"}
+            </button>
+            <span className="text-slate-300">·</span>
+            <button
+              onClick={() => setFollowListModal({ mode: "following" })}
+              className="hover:text-indigo-600 transition-colors px-2 py-1 rounded-xl hover:bg-indigo-50"
+            >
+              <span className="text-slate-900 font-bold">{followCounts.following.toLocaleString()}</span>
+              {" Following"}
+            </button>
+          </div>
           
           <div className="flex flex-col gap-2 w-full max-w-[240px]">
             <div className="bg-indigo-600 text-white p-3 rounded-2xl flex items-center justify-between shadow-lg">
@@ -473,6 +486,20 @@ export default function ProfilePage() {
         <p className="text-center text-[10px] text-slate-400 font-bold tracking-[0.2em] mt-8 uppercase">
           Nalara Axiom V2.4.0
         </p>
+
+        {followListModal && user && (
+          <FollowListModal
+            isOpen={true}
+            onClose={() => setFollowListModal(null)}
+            profileId={user.uid}
+            mode={followListModal.mode}
+            initialCount={
+              followListModal.mode === "followers"
+                ? followCounts.followers
+                : followCounts.following
+            }
+          />
+        )}
     </div>
   );
 }

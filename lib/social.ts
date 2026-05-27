@@ -92,3 +92,58 @@ export async function checkFollowRelation(
   if (error) throw error;
   return data !== null;
 }
+
+// ─── Lists ────────────────────────────────────────────────────────────────────
+
+export interface FollowListItem {
+  id: string;
+  display_name: string | null;
+  photo_url: string | null;
+  current_level: number;
+  total_points: number;
+  is_public_card: boolean;
+}
+
+/** Profiles of users who follow `profileId`. */
+export async function getFollowersList(profileId: string): Promise<FollowListItem[]> {
+  const supabase = createClient();
+
+  const { data: follows, error: fErr } = await supabase
+    .from("user_follows")
+    .select("follower_id")
+    .eq("following_id", profileId);
+
+  if (fErr) throw fErr;
+  if (!follows || follows.length === 0) return [];
+
+  const ids = follows.map((r) => r.follower_id);
+  const { data: profiles, error: pErr } = await supabase
+    .from("profiles")
+    .select("id, display_name, photo_url, current_level, total_points, is_public_card")
+    .in("id", ids);
+
+  if (pErr) throw pErr;
+  return (profiles ?? []) as FollowListItem[];
+}
+
+/** Profiles of users that `profileId` follows. */
+export async function getFollowingList(profileId: string): Promise<FollowListItem[]> {
+  const supabase = createClient();
+
+  const { data: follows, error: fErr } = await supabase
+    .from("user_follows")
+    .select("following_id")
+    .eq("follower_id", profileId);
+
+  if (fErr) throw fErr;
+  if (!follows || follows.length === 0) return [];
+
+  const ids = follows.map((r) => r.following_id);
+  const { data: profiles, error: pErr } = await supabase
+    .from("profiles")
+    .select("id, display_name, photo_url, current_level, total_points, is_public_card")
+    .in("id", ids);
+
+  if (pErr) throw pErr;
+  return (profiles ?? []) as FollowListItem[];
+}

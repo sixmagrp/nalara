@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { findOrCreateDuel, cancelMatchmaking, subscribeToDuel } from "@/lib/duel";
 import LobbyScreen from "@/components/duel/LobbyScreen";
 import WaitingScreen from "@/components/duel/WaitingScreen";
+import ChallengeTab from "@/components/duel/ChallengeTab";
 import StudentCardModal from "@/components/StudentCardModal";
 import { Swords } from "lucide-react";
 
@@ -18,6 +19,7 @@ export default function DuelHubPage() {
   const [selectedSubtest, setSelectedSubtest] = useState("");
   const [currentSession, setCurrentSession] = useState<any>(null);
   
+  const [activeTab, setActiveTab] = useState<"arena" | "tantang">("arena");
   const [recentDuels, setRecentDuels] = useState<any[]>([]);
   const [profileModal, setProfileModal] = useState<{ userId: string; profile: any } | null>(null);
   const [stats, setStats] = useState({
@@ -209,13 +211,46 @@ export default function DuelHubPage() {
 
   return (
     <>
-      <LobbyScreen
-        userProfile={user}
-        stats={stats}
-        recentDuels={recentDuels}
-        onStartMatchmaking={handleStartMatchmaking}
-        onViewProfile={(userId, profile) => setProfileModal({ userId, profile })}
-      />
+      {/* Tab switcher */}
+      <div className="w-full max-w-4xl mx-auto px-4 pt-6">
+        <div className="inline-flex bg-slate-100 rounded-2xl p-1 gap-1">
+          <button
+            onClick={() => setActiveTab("arena")}
+            className={`px-6 py-2.5 rounded-xl text-sm font-black transition-all duration-200 ${
+              activeTab === "arena"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-500 hover:text-slate-700"
+            }`}
+          >
+            ⚔️ Arena
+          </button>
+          <button
+            onClick={() => setActiveTab("tantang")}
+            className={`px-6 py-2.5 rounded-xl text-sm font-black transition-all duration-200 ${
+              activeTab === "tantang"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-500 hover:text-slate-700"
+            }`}
+          >
+            🎯 Tantang
+          </button>
+        </div>
+      </div>
+
+      {activeTab === "arena" ? (
+        <LobbyScreen
+          userProfile={user}
+          stats={stats}
+          recentDuels={recentDuels}
+          onStartMatchmaking={handleStartMatchmaking}
+          onViewProfile={(userId, profile) => setProfileModal({ userId, profile })}
+        />
+      ) : (
+        <div className="w-full max-w-4xl mx-auto px-4 py-6">
+          <ChallengeTab />
+        </div>
+      )}
+
       <StudentCardModal
         isOpen={profileModal !== null}
         onClose={() => setProfileModal(null)}
