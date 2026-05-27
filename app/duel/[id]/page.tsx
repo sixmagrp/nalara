@@ -45,7 +45,10 @@ export default function DuelRoomPage() {
     fetchSession();
 
     const unsubscribe = subscribeToDuel(sessionId, (updatedSession) => {
-      setSession(updatedSession);
+      setSession((prev: any) => {
+        if (!prev) return updatedSession;
+        return { ...prev, ...updatedSession };
+      });
     });
 
     return () => {
