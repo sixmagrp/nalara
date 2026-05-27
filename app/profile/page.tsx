@@ -23,6 +23,7 @@ import { evaluateUnlockedBadges } from '@/lib/badges';
 import Image from 'next/image';
 import StudentCard from '@/components/StudentCard';
 import { useLanguage } from '@/lib/LanguageContext';
+import { getFollowCounts, type FollowCounts } from '@/lib/social';
 
 interface UserProfileData {
   thinkMode: boolean;
@@ -67,12 +68,18 @@ export default function ProfilePage() {
   const { lang, setLang, t } = useLanguage();
   
   const [showGallery, setShowGallery] = useState(false);
+  const [followCounts, setFollowCounts] = useState<FollowCounts>({ followers: 0, following: 0 });
 
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/auth");
     }
   }, [user, authLoading, router]);
+
+  useEffect(() => {
+    if (!user) return;
+    getFollowCounts(user.uid).then(setFollowCounts).catch(() => {});
+  }, [user]);
 
   const profileData = useMemo(() => {
     if (!metadata) return DEFAULT_PROFILE;
@@ -174,7 +181,13 @@ export default function ProfilePage() {
           </div>
           
           <h2 className="text-3xl font-black text-slate-900 mb-1">{displayName}</h2>
-          <p className="text-slate-600 text-sm mb-4">{user.email}</p>
+          <p className="text-slate-600 text-sm">{user.email}</p>
+          <p className="text-slate-500 text-sm mt-1 mb-4 font-medium">
+            <span className="text-slate-900 font-bold">{followCounts.followers.toLocaleString()}</span>
+            {" Followers  ·  "}
+            <span className="text-slate-900 font-bold">{followCounts.following.toLocaleString()}</span>
+            {" Following"}
+          </p>
           
           <div className="flex flex-col gap-2 w-full max-w-[240px]">
             <div className="bg-indigo-600 text-white p-3 rounded-2xl flex items-center justify-between shadow-lg">
