@@ -54,7 +54,7 @@ export default function CountdownScreen({
   const p2Level = player2?.level || 1;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-between py-12 px-6 overflow-hidden bg-[#131b2e] text-white font-sans">
+    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-between py-12 px-6 overflow-hidden bg-[#131b2e] text-white font-sans">
       {/* Background Mesh Gradient */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(42,20,180,0.15)_0%,transparent_50%),radial-gradient(circle_at_80%_70%,rgba(105,36,0,0.1)_0%,transparent_50%)]" />
