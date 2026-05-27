@@ -23,6 +23,8 @@ export interface DuelChallenge {
     photo_url: string | null;
     current_level: number;
   };
+  /** Status of the linked duel session — "battle" | "finished" | etc. */
+  duel_status?: string;
 }
 
 // ─── Internal: create a dedicated challenge duel session ─────────────────────
@@ -203,6 +205,8 @@ export async function getIncomingChallenges(
 /**
  * Sent challenges (pending + accepted).
  * Accepted ones carry a duel_id — the challenger uses this to navigate to the battle room.
+ * Also enriches accepted challenges with the live duel session status (duel_status field)
+ * so the UI can distinguish "game still active" vs "game already finished".
  */
 export async function getSentChallenges(
   userId: string
@@ -220,6 +224,7 @@ export async function getSentChallenges(
   if (error) throw error;
   if (!data || data.length === 0) return [];
 
+  // Batch-fetch challenged user profiles
   const challengedIds = [...new Set(data.map((c) => c.challenged_id))];
   const { data: profiles } = await supabase
     .from("profiles")
@@ -228,10 +233,35 @@ export async function getSentChallenges(
 
   const profileMap = Object.fromEntries((profiles ?? []).map((p) => [p.id, p]));
 
-  return data.map((c) => ({ ...c, challenged: profileMap[c.challenged_id] }));
+  // Batch-fetch duel session statuses for accepted challenges
+  // This lets us show "Selesai" vs "Aktif" without needing a DB migration.
+  const acceptedDuelIds = data
+    .filter((c) => c.status === "accepted" && c.duel_id)
+    .map((c) => c.duel_id as string);
+
+  let duelStatusMap: Record<string, string> = {};
+  if (acceptedDuelIds.length > 0) {
+    const { data: sessions } = await supabase
+      .from("duel_sessions")
+      .select("id, status")
+      .in("id", acceptedDuelIds);
+    duelStatusMap = Object.fromEntries(
+      (sessions ?? []).map((s) => [s.id, s.status])
+    );
+  }
+
+  return data.map((c) => ({
+    ...c,
+    challenged: profileMap[c.challenged_id],
+    duel_status: c.duel_id ? duelStatusMap[c.duel_id] : undefined,
+  }));
 }
 
-/** IDs of users already pending a challenge — prevents duplicate sends. */
+/**
+ * IDs of users for whom the current user already has an in-flight challenge
+ * (pending = waiting for response, accepted = duel session created).
+ * Used to grey-out the "Tantang" button in the following list.
+ */
 export async function getSentPendingIds(userId: string): Promise<Set<string>> {
   const supabase = createClient();
 
@@ -239,7 +269,7 @@ export async function getSentPendingIds(userId: string): Promise<Set<string>> {
     .from("duel_challenges")
     .select("challenged_id")
     .eq("challenger_id", userId)
-    .eq("status", "pending")
+    .in("status", ["pending", "accepted"])
     .gt("expires_at", new Date().toISOString());
 
   return new Set((data ?? []).map((r) => r.challenged_id));

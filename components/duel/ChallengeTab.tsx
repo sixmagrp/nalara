@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
-import { Swords, Clock, CheckCircle2, XCircle, BellRing, Users, Send, ChevronRight } from "lucide-react";
+import { Swords, Clock, CheckCircle2, XCircle, BellRing, Users, Send, ChevronRight, Trophy } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import {
@@ -223,13 +223,16 @@ export default function ChallengeTab() {
                 (c.challenged as any)?.photo_url ||
                 `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}&backgroundColor=1e293b`;
               const isAccepted = c.status === "accepted" && c.duel_id;
+              const isDuelFinished = c.duel_status === "finished";
 
               return (
                 <li
                   key={c.id}
                   className={`flex items-center gap-3 p-3 rounded-2xl border transition-colors ${
-                    isAccepted
+                    isAccepted && !isDuelFinished
                       ? "bg-green-50 border-green-200 hover:border-green-300"
+                      : isAccepted && isDuelFinished
+                      ? "bg-slate-50 border-slate-200"
                       : "bg-white border-slate-100"
                   }`}
                 >
@@ -239,7 +242,12 @@ export default function ChallengeTab() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-slate-900 text-sm truncate">{name}</p>
-                    {isAccepted ? (
+                    {isAccepted && isDuelFinished ? (
+                      <p className="text-[11px] text-slate-500 font-bold mt-0.5 flex items-center gap-1">
+                        <Trophy className="w-3 h-3 text-amber-500" />
+                        Pertandingan selesai
+                      </p>
+                    ) : isAccepted ? (
                       <p className="text-[11px] text-green-600 font-bold mt-0.5">
                         ✅ Tantangan diterima — pertandingan aktif
                       </p>
@@ -253,10 +261,23 @@ export default function ChallengeTab() {
                   {isAccepted && (
                     <button
                       onClick={() => router.push(`/duel/${c.duel_id}`)}
-                      className="px-3 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold flex items-center gap-1 transition-colors shrink-0"
+                      className={`px-3 py-2 rounded-xl text-white text-xs font-bold flex items-center gap-1 transition-colors shrink-0 ${
+                        isDuelFinished
+                          ? "bg-indigo-600 hover:bg-indigo-700"
+                          : "bg-green-600 hover:bg-green-700"
+                      }`}
                     >
-                      Main
-                      <ChevronRight className="w-3 h-3" />
+                      {isDuelFinished ? (
+                        <>
+                          Lihat Hasil
+                          <ChevronRight className="w-3 h-3" />
+                        </>
+                      ) : (
+                        <>
+                          Main
+                          <ChevronRight className="w-3 h-3" />
+                        </>
+                      )}
                     </button>
                   )}
                 </li>
