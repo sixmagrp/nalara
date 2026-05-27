@@ -38,29 +38,34 @@ export default function FollowListModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    setLoading(true);
 
-    const fetchList = mode === "followers"
-      ? getFollowersList(profileId)
-      : getFollowingList(profileId);
+    async function load() {
+      setLoading(true);
+      try {
+        const profiles = await (mode === "followers"
+          ? getFollowersList(profileId)
+          : getFollowingList(profileId));
 
-    fetchList
-      .then(async (profiles) => {
         if (!user || profiles.length === 0) {
           setItems(profiles.map((p) => ({ ...p, isFollowing: false })));
           return;
         }
-        // batch check follow status for current user
-        const statusChecks = profiles.map((p) =>
-          p.id === user.uid
-            ? Promise.resolve(false)
-            : getFollowStatus(p.id).catch(() => false)
+        const statuses = await Promise.all(
+          profiles.map((p) =>
+            p.id === user.uid
+              ? Promise.resolve(false)
+              : getFollowStatus(p.id).catch(() => false)
+          )
         );
-        const statuses = await Promise.all(statusChecks);
-        setItems(profiles.map((p, i) => ({ ...p, isFollowing: statuses[i] })));
-      })
-      .catch(() => setItems([]))
-      .finally(() => setLoading(false));
+        setItems(profiles.map((p, i) => ({ ...p, isFollowing: statuses[i] as boolean })));
+      } catch {
+        setItems([]);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    load();
   }, [isOpen, profileId, mode, user]);
 
   const title = mode === "followers" ? "Followers" : "Following";
