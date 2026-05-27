@@ -28,7 +28,7 @@ export default function DuelRoomPage() {
         const supabase = createClient();
         const { data, error } = await supabase
           .from("duel_sessions")
-          .select("*")
+          .select("id, player_1_id, player_2_id, player_1_profile, player_2_profile, subtest, status, questions, player_1_answers, player_2_answers, player_1_progress, player_2_progress, player_1_score, player_2_score, winner_id, rewards_xp, rewards_gems, created_at, updated_at, started_at")
           .eq("id", sessionId)
           .single();
 
