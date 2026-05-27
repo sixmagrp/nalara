@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-primary-fixed": "#100069",
+                        "primary-container": "#4338ca",
+                        "surface-tint": "#5148d7",
+                        "on-primary": "#ffffff",
+                        "on-surface-variant": "#464554",
+                        "surface-container-highest": "#dae2fd",
+                        "surface-bright": "#faf8ff",
+                        "surface-container-high": "#e2e7ff",
+                        "on-tertiary-fixed-variant": "#7d2d00",
+                        "tertiary-container": "#8f3400",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#d0e1fb",
+                        "tertiary-fixed": "#ffdbcd",
+                        "error-container": "#ffdad6",
+                        "outline-variant": "#c7c4d7",
+                        "on-tertiary-container": "#ffb393",
+                        "on-secondary-fixed": "#0b1c30",
+                        "secondary-fixed": "#d3e4fe",
+                        "on-secondary-container": "#54647a",
+                        "outline": "#777586",
+                        "inverse-surface": "#283044",
+                        "tertiary": "#692400",
+                        "on-surface": "#131b2e",
+                        "on-primary-container": "#c1beff",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "surface-container": "#eaedff",
+                        "secondary": "#505f76",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "inverse-primary": "#c3c0ff",
+                        "surface-container-low": "#f2f3ff",
+                        "surface": "#faf8ff",
+                        "primary": "#2a14b4",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed-variant": "#372abf",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "on-error": "#ffffff",
+                        "primary-fixed": "#e3dfff",
+                        "on-tertiary-fixed": "#360f00",
+                        "on-error-container": "#93000a",
+                        "inverse-on-surface": "#eef0ff",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed-dim": "#ffb597",
+                        "background": "#faf8ff",
+                        "surface-dim": "#d2d9f4",
+                        "on-background": "#131b2e",
+                        "surface-variant": "#dae2fd"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        "headline": ["Inter"],
+                        "display": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        @keyframes entrance-slide {
+            0% { transform: translateY(-30px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes pulse-energy {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(67, 56, 202, 0.8)); }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 30px rgba(193, 190, 255, 0.9)); }
+        }
+        @keyframes lightning-flicker {
+            0%, 100% { opacity: 0.1; }
+            5%, 25%, 55%, 85% { opacity: 0.4; }
+            10%, 30%, 60%, 90% { opacity: 0.8; }
+        }
+        @keyframes countdown-drop {
+            0% { transform: scale(3) translateY(-100px); opacity: 0; filter: blur(10px); }
+            40% { transform: scale(0.9) translateY(10px); opacity: 1; filter: blur(0px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+        @keyframes progress-fill {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .animate-entrance { animation: entrance-slide 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+        .animate-vs-pulse { animation: pulse-energy 2s infinite ease-in-out; }
+        .animate-lightning { animation: lightning-flicker 4s infinite linear; }
+        .animate-countdown { animation: countdown-drop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .animate-progress { animation: progress-fill 3.5s linear forwards; }
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .text-emerald-glow {
+            color: #10b981;
+            text-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+        .bg-duel-mesh {
+            background-color: #131b2e;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(42, 20, 180, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(105, 36, 0, 0.1) 0%, transparent 50%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-duel-mesh min-h-screen overflow-hidden font-body text-white selection:bg-primary-container selection:text-white">
+<!-- Lightning Overlay -->
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="absolute inset-0 animate-lightning bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-[#131b2e] via-transparent to-[#131b2e]/50"></div>
+</div>
+<!-- Main Content Canvas -->
+<div class="relative z-10 flex flex-col items-center justify-between h-screen py-12 px-6">
+<!-- Top Section -->
+<div class="text-center space-y-2 animate-entrance">
+<h1 class="text-[2.5rem] md:text-[3.5rem] font-black tracking-tighter text-emerald-glow leading-tight">
+                Lawan Ditemukan! ✓
+            </h1>
+<p class="text-outline-variant font-medium tracking-wide uppercase text-sm md:text-base">
+                Penalaran Umum · 10 Soal · 30 detik/soal
+            </p>
+</div>
+<!-- Center: Matchup Arena -->
+<div class="w-full max-w-6xl flex flex-col md:flex-row items-center justify-center gap-8 md:gap-0">
+<!-- Left Card: User -->
+<div class="group relative w-full md:w-[45%] aspect-[4/5] md:aspect-[3/4] max-w-sm rounded-xl overflow-hidden bg-gradient-to-br from-primary-container to-primary transition-all duration-500 hover:scale-[1.02] shadow-2xl">
+<div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
+<div class="relative h-full flex flex-col items-center justify-center p-8 space-y-6">
+<div class="relative">
+<div class="absolute -inset-4 rounded-full border-2 border-primary-fixed-dim/30 animate-pulse"></div>
+<img alt="Julian Vance" class="w-32 h-32 md:w-48 md:h-48 rounded-full border-4 border-on-primary object-cover shadow-xl" data-alt="A professional close-up portrait of a young man named Julian Vance with a confident expression. He is set against a minimalist architectural background with cool blue lighting. The style is cinematic and high-end, mirroring a premium educational platform's aesthetic with soft shadows and sharp focus on the face." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWB4cWdcUWowIzy3milAfVVtCsfPj-PZ47LcEHzh0mEmldYgwHYk048-Wij41pt8iSnZLrCx2Er2WJKS6P12MK7ZYSeyeu_zNUv944txWDoDgT6VdmAGrDwDCs02775WtUaWPnHJypRN4fwD4Nmtbf6VRAqv6CpVbkO2kIQtjrD4KbO6CLrzxiZ7uPr9bfcJiq1hRH1LLKnkEOdAzGacrANyq37Frs7Rni1tBCO6kckCVnmcR51TuUeXilMPLgHSDzLU07N2nMttKe"/>
+<div class="absolute -bottom-2 right-0 bg-white text-primary font-black px-4 py-1 rounded-full text-sm shadow-lg">
+                            Lv. 3
+                        </div>
+</div>
+<div class="text-center">
+<span class="inline-block bg-on-primary-fixed/20 text-on-primary-container text-xs font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-widest">Kamu</span>
+<h2 class="text-3xl font-bold tracking-tight">Julian Vance</h2>
+<div class="mt-4 flex flex-col items-center">
+<span class="text-on-primary-container/80 text-sm font-medium">Win Rate</span>
+<span class="text-4xl font-black text-white">72%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- VS Badge -->
+<div class="z-20 relative -my-8 md:my-0 md:-mx-12">
+<div class="animate-vs-pulse flex items-center justify-center w-24 h-24 md:w-32 md:h-32 bg-inverse-surface rounded-full shadow-[0_0_50px_rgba(42,20,180,0.6)] border-4 border-primary">
+<div class="flex flex-col items-center">
+<span class="material-symbols-outlined text-primary-fixed-dim text-2xl md:text-3xl" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="text-3xl md:text-5xl font-black italic tracking-tighter">VS</span>
+</div>
+</div>
+<!-- Clashing Energy Lines -->
+<div class="hidden md:block absolute top-1/2 left-full w-32 h-[2px] bg-gradient-to-r from-primary to-transparent"></div>
+<div class="hidden md:block absolute top-1/2 right-full w-32 h-[2px] bg-gradient-to-l from-tertiary-container to-transparent"></div>
+</div>
+<!-- Right Card: Opponent -->
+<div class="group relative w-full md:w-[45%] aspect-[4/5] md:aspect-[3/4] max-w-sm rounded-xl overflow-hidden bg-gradient-to-br from-tertiary-container to-tertiary transition-all duration-500 hover:scale-[1.02] shadow-2xl">
+<div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
+<div class="relative h-full flex flex-col items-center justify-center p-8 space-y-6">
+<div class="relative">
+<div class="absolute -inset-4 rounded-full border-2 border-tertiary-fixed-dim/30 animate-pulse"></div>
+<img alt="Ahmad Rivaldi" class="w-32 h-32 md:w-48 md:h-48 rounded-full border-4 border-on-tertiary object-cover shadow-xl" data-alt="A portrait of a young man named Ahmad Rivaldi with a thoughtful and competitive gaze. The lighting is warm and dramatic with orange and deep red highlights. The background is a blurred high-end studio setting, maintaining the professional and intellectual sanctuary aesthetic of the brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVhnnj-Wb7GfVK011ewL9NOtbyCPu9ESeXpl89cK6bXnVP02LouXoMPFQOBmD09Q5nGqkZZ8KwevqRWbPOw681T1mbS5lqQrSE_0IzesUE19d_DCeEyIEBYNb_eZLzuJJJPpmIVIo-LJHjB-bnwn55nwLB2NEt6o-RZTGClq0mOg44Vwe_QE75LmkgOqSA1QjaXCSE1d8YUd8vzfpiVTCSH1th3Vfq9cCcf8H1spp7lT7EM2v_XiFg5pc9vZRzdswfJt5qMq4VnfJz"/>
+<div class="absolute -bottom-2 left-0 bg-white text-tertiary font-black px-4 py-1 rounded-full text-sm shadow-lg">
+                            Lv. 4
+                        </div>
+</div>
+<div class="text-center">
+<span class="inline-block bg-on-tertiary-fixed/20 text-on-tertiary-container text-xs font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-widest">Lawan</span>
+<h2 class="text-3xl font-bold tracking-tight">Ahmad Rivaldi</h2>
+<div class="mt-4 flex flex-col items-center">
+<span class="text-on-tertiary-container/80 text-sm font-medium">Win Rate</span>
+<span class="text-4xl font-black text-white">68%</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom: Countdown Section -->
+<div class="w-full max-w-lg flex flex-col items-center space-y-6">
+<div class="flex flex-col items-center space-y-2">
+<p class="text-surface-variant font-medium tracking-widest uppercase text-sm">
+                    Pertandingan dimulai dalam...
+                </p>
+<div class="h-32 flex items-center justify-center" id="countdown-wrapper">
+<span class="text-8xl md:text-[10rem] font-black italic tracking-tighter animate-countdown" id="countdown-number">3</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Progress Bar Anchor -->
+<div class="fixed bottom-0 left-0 w-full h-2 bg-on-surface-variant/20 overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary via-emerald-400 to-tertiary-container animate-progress"></div>
+</div>
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const countdownEl = document.getElementById('countdown-number');
+            let count = 3;
+
+            const interval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    // Reset animation
+                    countdownEl.classList.remove('animate-countdown');
+                    void countdownEl.offsetWidth; // Trigger reflow
+                    countdownEl.textContent = count;
+                    countdownEl.classList.add('animate-countdown');
+                } else if (count === 0) {
+                    countdownEl.classList.remove('animate-countdown');
+                    void countdownEl.offsetWidth;
+                    countdownEl.textContent = "GO!";
+                    countdownEl.classList.add('animate-countdown');
+                } else {
+                    clearInterval(interval);
+                    // This is where you'd redirect to the duel screen
+                    console.log('Match Starting...');
+                }
+            }, 1000);
+
+            // Add some subtle mouse parallax to the cards
+            document.addEventListener('mousemove', (e) => {
+                const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+                const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+                
+                const cards = document.querySelectorAll('.group');
+                cards.forEach((card, index) => {
+                    const factor = index === 0 ? 1 : -1;
+                    card.style.transform = `translate(${moveX * factor}px, ${moveY * factor}px) rotateX(${moveY * 2}deg) rotateY(${moveX * 2}deg)`;
+                });
+            });
+        });
+    </script>
+</body></html>

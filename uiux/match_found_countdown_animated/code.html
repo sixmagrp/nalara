@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-primary-fixed": "#100069",
+                        "primary-container": "#4338ca",
+                        "surface-tint": "#5148d7",
+                        "on-primary": "#ffffff",
+                        "on-surface-variant": "#464554",
+                        "surface-container-highest": "#dae2fd",
+                        "surface-bright": "#faf8ff",
+                        "surface-container-high": "#e2e7ff",
+                        "on-tertiary-fixed-variant": "#7d2d00",
+                        "tertiary-container": "#8f3400",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#d0e1fb",
+                        "tertiary-fixed": "#ffdbcd",
+                        "error-container": "#ffdad6",
+                        "outline-variant": "#c7c4d7",
+                        "on-tertiary-container": "#ffb393",
+                        "on-secondary-fixed": "#0b1c30",
+                        "secondary-fixed": "#d3e4fe",
+                        "on-secondary-container": "#54647a",
+                        "outline": "#777586",
+                        "inverse-surface": "#283044",
+                        "tertiary": "#692400",
+                        "on-surface": "#131b2e",
+                        "on-primary-container": "#c1beff",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "surface-container": "#eaedff",
+                        "secondary": "#505f76",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "inverse-primary": "#c3c0ff",
+                        "surface-container-low": "#f2f3ff",
+                        "surface": "#faf8ff",
+                        "primary": "#2a14b4",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed-variant": "#372abf",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "on-error": "#ffffff",
+                        "primary-fixed": "#e3dfff",
+                        "on-tertiary-fixed": "#360f00",
+                        "on-error-container": "#93000a",
+                        "inverse-on-surface": "#eef0ff",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed-dim": "#ffb597",
+                        "background": "#faf8ff",
+                        "surface-dim": "#d2d9f4",
+                        "on-background": "#131b2e",
+                        "surface-variant": "#dae2fd"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        "headline": ["Inter"],
+                        "display": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        @keyframes entrance-pop {
+            0% { transform: scale(0.5); opacity: 0; filter: blur(10px); }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; filter: blur(0px); }
+        }
+        @keyframes vs-pulse-energy {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(67, 56, 202, 0.4), 0 0 40px rgba(67, 56, 202, 0.2); }
+            50% { transform: scale(1.1); box-shadow: 0 0 50px rgba(193, 190, 255, 0.8), 0 0 80px rgba(193, 190, 255, 0.4); }
+        }
+        @keyframes lightning-flicker {
+            0%, 10%, 20%, 30%, 40%, 50%, 60%, 70%, 80%, 90%, 100% { opacity: 0.05; }
+            5%, 25%, 55%, 85% { opacity: 0.15; }
+            15%, 35%, 65%, 95% { opacity: 0.3; }
+        }
+        @keyframes countdown-drop {
+            0% { transform: scale(4) translateY(-50px); opacity: 0; filter: blur(15px); }
+            45% { transform: scale(0.8) translateY(10px); opacity: 1; filter: blur(0px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+        @keyframes drift-stars {
+            from { transform: translateY(0); }
+            to { transform: translateY(-500px); }
+        }
+        @keyframes progress-fill {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        .animate-pop-in { animation: entrance-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .animate-vs-glow { animation: vs-pulse-energy 1.5s infinite ease-in-out; }
+        .animate-lightning-layer { animation: lightning-flicker 3s infinite; }
+        .animate-countdown-hit { animation: countdown-drop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .animate-stars { animation: drift-stars 60s linear infinite; }
+        .animate-progress-sync { animation: progress-fill 3s linear forwards; }
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .text-emerald-glow {
+            color: #10b981;
+            text-shadow: 0 0 15px rgba(16, 185, 129, 0.6), 0 0 30px rgba(16, 185, 129, 0.3);
+        }
+        .bg-duel-mesh {
+            background-color: #0b1120;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(42, 20, 180, 0.1) 0%, transparent 70%),
+                radial-gradient(circle at 0% 0%, rgba(105, 36, 0, 0.05) 0%, transparent 40%);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .animate-pop-in, .animate-vs-glow, .animate-lightning-layer, .animate-countdown-hit, .animate-stars, .animate-progress-sync {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+            .animate-progress-sync {
+                width: 100% !important;
+            }
+        }
+    </style>
+<style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="bg-duel-mesh min-h-screen overflow-hidden font-body text-white selection:bg-primary-container selection:text-white">
+<!-- Cosmic Starfield Layer -->
+<div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+<div class="absolute inset-0 animate-stars opacity-30 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] bg-repeat"></div>
+<div class="absolute inset-0 animate-lightning-layer bg-gradient-to-t from-primary/10 via-transparent to-tertiary/10"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-[#131b2e]/80 via-transparent to-[#131b2e]"></div>
+</div>
+<!-- Main UI Canvas -->
+<div class="relative z-10 flex flex-col items-center justify-between h-screen py-10 px-6">
+<!-- Top Header -->
+<div class="text-center space-y-1">
+<h1 class="text-4xl md:text-6xl font-black tracking-tighter text-emerald-glow animate-pop-in">
+            Lawan Ditemukan!
+        </h1>
+<div class="flex items-center justify-center gap-2 text-outline-variant font-semibold uppercase text-xs md:text-sm tracking-widest mt-2 opacity-0 animate-pop-in" style="animation-delay: 0.2s; animation-fill-mode: forwards;">
+<span class="material-symbols-outlined text-sm">auto_awesome</span>
+            Penalaran Umum · 10 Soal · 30 Detik/Soal
+        </div>
+</div>
+<!-- Center Arena -->
+<div class="w-full max-w-5xl flex flex-col md:flex-row items-center justify-center gap-6 md:gap-0">
+<!-- Player 1: User -->
+<div class="group relative w-full md:w-[42%] aspect-[4/5] md:aspect-[3/4] max-w-xs rounded-2xl overflow-hidden bg-gradient-to-br from-primary-container to-primary shadow-2xl transition-transform duration-500 hover:scale-[1.03]">
+<div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
+<div class="relative h-full flex flex-col items-center justify-center p-6 space-y-4">
+<div class="relative">
+<div class="absolute -inset-3 rounded-full border border-on-primary/30 animate-pulse"></div>
+<img alt="Julian Vance" class="w-28 h-28 md:w-40 md:h-40 rounded-full border-4 border-on-primary object-cover shadow-2xl" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWB4cWdcUWowIzy3milAfVVtCsfPj-PZ47LcEHzh0mEmldYgwHYk048-Wij41pt8iSnZLrCx2Er2WJKS6P12MK7ZYSeyeu_zNUv944txWDoDgT6VdmAGrDwDCs02775WtUaWPnHJypRN4fwD4Nmtbf6VRAqv6CpVbkO2kIQtjrD4KbO6CLrzxiZ7uPr9bfcJiq1hRH1LLKnkEOdAzGacrANyq37Frs7Rni1tBCO6kckCVnmcR51TuUeXilMPLgHSDzLU07N2nMttKe"/>
+<div class="absolute -bottom-1 right-0 bg-white text-primary font-black px-3 py-0.5 rounded-full text-xs shadow-lg">Lv. 3</div>
+</div>
+<div class="text-center">
+<span class="inline-block bg-on-primary-fixed/20 text-on-primary-container text-[10px] font-black px-3 py-1 rounded-full mb-1 uppercase tracking-widest border border-on-primary/10">Kamu</span>
+<h2 class="text-2xl font-bold tracking-tight">Julian Vance</h2>
+<div class="mt-2">
+<p class="text-on-primary-container/70 text-[10px] uppercase font-bold tracking-widest">Win Rate</p>
+<p class="text-3xl font-black">72%</p>
+</div>
+</div>
+</div>
+</div>
+<!-- VS Clash Point -->
+<div class="z-20 relative -my-10 md:my-0 md:-mx-10">
+<div class="animate-vs-glow flex items-center justify-center w-24 h-24 md:w-32 md:h-32 bg-inverse-surface rounded-full border-4 border-primary">
+<div class="flex flex-col items-center">
+<span class="material-symbols-outlined text-primary-fixed-dim text-xl md:text-2xl" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="text-4xl md:text-5xl font-black italic tracking-tighter">VS</span>
+</div>
+</div>
+<!-- Energy Arcs -->
+<div class="hidden md:block absolute top-1/2 left-full w-24 h-1 bg-gradient-to-r from-primary/80 to-transparent blur-sm"></div>
+<div class="hidden md:block absolute top-1/2 right-full w-24 h-1 bg-gradient-to-l from-tertiary-container/80 to-transparent blur-sm"></div>
+</div>
+<!-- Player 2: Opponent -->
+<div class="group relative w-full md:w-[42%] aspect-[4/5] md:aspect-[3/4] max-w-xs rounded-2xl overflow-hidden bg-gradient-to-br from-tertiary-container to-tertiary shadow-2xl transition-transform duration-500 hover:scale-[1.03]">
+<div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
+<div class="relative h-full flex flex-col items-center justify-center p-6 space-y-4">
+<div class="relative">
+<div class="absolute -inset-3 rounded-full border border-on-tertiary/30 animate-pulse"></div>
+<img alt="Ahmad Rivaldi" class="w-28 h-28 md:w-40 md:h-40 rounded-full border-4 border-on-tertiary object-cover shadow-2xl" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVhnnj-Wb7GfVK011ewL9NOtbyCPu9ESeXpl89cK6bXnVP02LouXoMPFQOBmD09Q5nGqkZZ8KwevqRWbPOw681T1mbS5lqQrSE_0IzesUE19d_DCeEyIEBYNb_eZLzuJJJPpmIVIo-LJHjB-bnwn55nwLB2NEt6o-RZTGClq0mOg44Vwe_QE75LmkgOqSA1QjaXCSE1d8YUd8vzfpiVTCSH1th3Vfq9cCcf8H1spp7lT7EM2v_XiFg5pc9vZRzdswfJt5qMq4VnfJz"/>
+<div class="absolute -bottom-1 left-0 bg-white text-tertiary font-black px-3 py-0.5 rounded-full text-xs shadow-lg">Lv. 4</div>
+</div>
+<div class="text-center">
+<span class="inline-block bg-on-tertiary-fixed/20 text-on-tertiary-container text-[10px] font-black px-3 py-1 rounded-full mb-1 uppercase tracking-widest border border-on-tertiary/10">Lawan</span>
+<h2 class="text-2xl font-bold tracking-tight">Ahmad Rivaldi</h2>
+<div class="mt-2">
+<p class="text-on-tertiary-container/70 text-[10px] uppercase font-bold tracking-widest">Win Rate</p>
+<p class="text-3xl font-black">68%</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom: Countdown Display -->
+<div class="w-full max-w-sm flex flex-col items-center space-y-4 pb-4">
+<p class="text-surface-variant font-bold tracking-[0.2em] uppercase text-[10px] md:text-xs">
+            Pertandingan Dimulai Dalam
+        </p>
+<div class="h-24 flex items-center justify-center overflow-hidden" id="countdown-wrapper">
+<span class="text-7xl md:text-9xl font-black italic tracking-tighter animate-countdown-hit" id="countdown-number">3</span>
+</div>
+</div>
+</div>
+<!-- Bottom Synchronized Progress Bar -->
+<div class="fixed bottom-0 left-0 w-full h-1.5 bg-white/5 overflow-hidden z-50">
+<div class="h-full bg-gradient-to-r from-primary via-emerald-400 to-tertiary animate-progress-sync" id="sync-progress"></div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const countdownEl = document.getElementById('countdown-number');
+        const progressBar = document.getElementById('sync-progress');
+        let count = 3;
+
+        // Function to update countdown with animation
+        const updateCountdown = () => {
+            count--;
+            
+            if (count > 0) {
+                // Restart animation by re-adding class
+                countdownEl.classList.remove('animate-countdown-hit');
+                void countdownEl.offsetWidth; // Force reflow
+                countdownEl.textContent = count;
+                countdownEl.classList.add('animate-countdown-hit');
+            } else if (count === 0) {
+                countdownEl.classList.remove('animate-countdown-hit');
+                void countdownEl.offsetWidth;
+                countdownEl.textContent = "GO!";
+                countdownEl.classList.add('animate-countdown-hit');
+                countdownEl.classList.add('text-emerald-glow');
+            } else {
+                clearInterval(countdownTimer);
+                // Trigger transition to actual gameplay
+                console.log('Battle Start sequence complete.');
+            }
+        };
+
+        const countdownTimer = setInterval(updateCountdown, 1000);
+
+        // Simple Card Parallax Logic for tactile feel
+        const handleParallax = (e) => {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            
+            const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+            const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+            
+            const cards = document.querySelectorAll('.group');
+            cards.forEach((card, i) => {
+                const intensity = i === 0 ? 1 : -1;
+                card.style.transform = `perspective(1000px) rotateY(${moveX * 2 * intensity}deg) rotateX(${-moveY * 2 * intensity}deg) translateZ(10px)`;
+            });
+        };
+
+        document.addEventListener('mousemove', handleParallax);
+    });
+</script>
+</body></html>

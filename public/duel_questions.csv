@@ -1,0 +1,26 @@
+topic,difficulty,question,optA,optB,optC,optD,optE,correct
+Penalaran Umum,Easy,"Semua siswa Nalara rajin berlatih. Sebagian siswa Nalara memenangkan kompetisi. Kesimpulan yang tepat adalah...",Sebagian pemenang kompetisi rajin berlatih,Semua pemenang kompetisi rajin berlatih,Tidak ada pemenang kompetisi yang rajin berlatih,Semua siswa Nalara memenangkan kompetisi,Sebagian yang rajin berlatih tidak memenangkan kompetisi,A
+Penalaran Umum,Easy,"Deret angka: 3, 6, 12, 24, 48, ... Suku berikutnya adalah...",96,72,84,60,54,A
+Penalaran Umum,Medium,"Jika Andi belajar, maka ia lulus ujian. Jika Andi lulus ujian, maka ibunya bahagia. Hari ini, ibu Andi tidak bahagia. Kesimpulan yang tepat adalah...",Andi belajar tetapi tidak lulus,Andi lulus ujian tetapi ibunya tidak bahagia,Andi tidak belajar,Andi sedang tidak di rumah,Ibunya bahagia jika Andi tidak belajar,C
+Penalaran Umum,Medium,"Deret huruf: A, C, F, J, O, ... Huruf berikutnya adalah...",U,T,S,V,W,A
+Penalaran Umum,Hard,"Ada lima orang duduk berdampingan: P, Q, R, S, dan T. R selalu duduk di tengah. P tidak mau bersebelahan dengan Q. S duduk di sebelah kanan R. Di mana P duduk?",Paling kiri,Di sebelah kanan S,Paling kanan,Di antara R dan S,Tidak dapat ditentukan,A
+Penalaran Umum,Easy,"Jika es mencair, suhu air naik. Hari ini es mencair. Kesimpulan yang tepat adalah...",Suhu air turun,Suhu air naik,Suhu air tidak berubah,Air membeku kembali,Es tidak mencair seluruhnya,B
+Penalaran Umum,Easy,"Deret angka: 5, 8, 11, 14, 17, ... Suku berikutnya adalah...",20,21,19,22,23,A
+Penalaran Umum,Medium,"Semua dosen adalah ilmuwan. Beberapa ilmuwan suka menulis artikel ilmiah. Kesimpulan yang benar adalah...",Beberapa dosen suka menulis artikel ilmiah,Semua ilmuwan adalah dosen,Tidak ada dosen yang suka menulis artikel ilmiah,Beberapa penulis artikel ilmiah adalah dosen,Tidak dapat disimpulkan secara pasti,E
+Penalaran Umum,Medium,"Deret angka: 2, 3, 5, 8, 13, 21, ... Suku berikutnya adalah...",34,32,30,29,28,A
+Penalaran Umum,Hard,"Dalam sebuah ruangan ada 4 orang: A, B, C, dan D. Salah satu dari mereka adalah pencuri. A berkata: 'Pencurinya adalah B.' B berkata: 'C adalah pencurinya.' C berkata: 'B bohong.' D berkata: 'Saya bukan pencurinya.' Jika hanya satu orang yang jujur, siapakah pencurinya?",D,A,B,C,Tidak dapat ditentukan,A
+Pengetahuan Kuantitatif,Easy,"Jika $3x - 7 = 11$, maka nilai dari $x$ adalah...",6,5,4,7,8,A
+Pengetahuan Kuantitatif,Easy,"Berapakah 25% dari 240?",60,50,40,70,80,A
+Pengetahuan Kuantitatif,Medium,"Jika $f(x) = 2x^2 - 3x + 5$, berapakah nilai $f(-2)$?",19,15,9,21,11,A
+Pengetahuan Kuantitatif,Medium,"Berapa banyak jumlah diagonal yang dimiliki oleh sebuah segi-6 beraturan?",9,6,12,15,8,A
+Pengetahuan Kuantitatif,Hard,"Sebuah lingkaran memiliki luas $16\pi$. Berapakah keliling lingkaran tersebut?",$8\pi$,$4\pi$,$16\pi$,$12\pi$,$6\pi$,A
+Pengetahuan Kuantitatif,Easy,"Nilai dari $\sqrt{144} - \sqrt{81} + \sqrt{25}$ adalah...",8,6,7,9,10,A
+Pengetahuan Kuantitatif,Easy,"Jika $a + b = 12$ dan $a - b = 4$, maka nilai dari $a \times b$ adalah...",32,48,24,36,40,A
+Pengetahuan Kuantitatif,Medium,"Nilai rata-rata dari 5 bilangan adalah 18. Jika satu bilangan dibuang, rata-ratanya menjadi 16. Bilangan yang dibuang adalah...",26,24,22,20,18,A
+Pengetahuan Kuantitatif,Medium,"Jika $2^a = 8$ dan $3^b = 81$, maka nilai dari $a + b$ adalah...",7,5,6,8,9,A
+Pengetahuan Kuantitatif,Hard,"Tiga buah pompa air bekerja bersama dapat mengisi sebuah kolam dalam waktu 4 jam. Jika hanya pompa A dan B yang bekerja, kolam terisi penuh dalam 6 jam. Berapa jam kolam akan terisi penuh jika hanya pompa C yang bekerja?",12,8,10,14,16,A
+Penalaran Matematika,Easy,"Andi membeli 3 buku dan 2 pensil seharga Rp15.000. Jika harga 1 pensil adalah Rp1.500, berapakah harga 1 buku?",Rp4.000,Rp3.000,Rp3.500,Rp4.500,Rp5.000,A
+Penalaran Matematika,Easy,"Sebuah mobil melaju dengan kecepatan rata-rata 80 km/jam. Berapa menit waktu yang dibutuhkan mobil tersebut untuk menempuh jarak 40 km?",30,20,40,45,50,A
+Penalaran Matematika,Medium,"Sebuah toko memberikan diskon ganda 20% + 10% untuk sebuah baju seharga Rp200.000. Berapakah harga akhir baju tersebut?",Rp144.000,Rp140.000,Rp150.000,Rp136.000,Rp160.000,A
+Penalaran Matematika,Medium,"Rasio jumlah tabungan Andi dan Budi adalah 3 : 5. Jika selisih tabungan mereka adalah Rp200.000, berapakah total tabungan mereka berdua?",Rp800.000,Rp600.000,Rp1.000.000,Rp500.000,Rp750.000,A
+Penalaran Matematika,Hard,"Suatu pekerjaan dapat diselesaikan oleh 12 orang dalam waktu 15 hari. Jika pekerjaan tersebut harus selesai dalam waktu 10 hari, berapa banyak pekerja tambahan yang dibutuhkan?",6,4,5,8,10,A

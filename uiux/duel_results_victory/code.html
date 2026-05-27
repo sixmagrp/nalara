@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Duel Results | NALARA</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#e2e7ff",
+                        "secondary-fixed": "#d3e4fe",
+                        "on-primary-container": "#c1beff",
+                        "surface-container": "#eaedff",
+                        "surface": "#faf8ff",
+                        "on-surface-variant": "#464554",
+                        "background": "#faf8ff",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "surface-variant": "#dae2fd",
+                        "tertiary-fixed": "#ffdbcd",
+                        "on-tertiary-container": "#ffb393",
+                        "on-primary-fixed-variant": "#372abf",
+                        "inverse-primary": "#c3c0ff",
+                        "primary-container": "#4338ca",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-fixed": "#360f00",
+                        "surface-tint": "#5148d7",
+                        "on-tertiary-fixed-variant": "#7d2d00",
+                        "secondary": "#505f76",
+                        "on-secondary-container": "#54647a",
+                        "primary-fixed": "#e3dfff",
+                        "inverse-surface": "#283044",
+                        "on-tertiary": "#ffffff",
+                        "on-background": "#131b2e",
+                        "surface-dim": "#d2d9f4",
+                        "surface-bright": "#faf8ff",
+                        "primary": "#2a14b4",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#f2f3ff",
+                        "surface-container-highest": "#dae2fd",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "outline-variant": "#c7c4d7",
+                        "outline": "#777586",
+                        "on-secondary-fixed": "#0b1c30",
+                        "inverse-on-surface": "#eef0ff",
+                        "tertiary-container": "#8f3400",
+                        "on-surface": "#131b2e",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#d0e1fb",
+                        "tertiary": "#692400",
+                        "on-primary-fixed": "#100069",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed-dim": "#ffb597"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "display": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: #faf8ff; }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f2d74e;
+            top: -10px;
+            z-index: 999;
+            pointer-events: none;
+        }
+        .glass-effect {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.8);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #2a14b4, #4338ca);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-background min-h-screen">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 backdrop-blur-xl bg-surface/80 dark:bg-surface-container/80">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-5xl mx-auto">
+<div class="flex items-center gap-4">
+<button class="active:scale-95 transition-transform duration-150 p-2 rounded-full hover:bg-surface-container-high">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed">arrow_back</span>
+</button>
+<h1 class="font-headline text-headline-sm font-bold tracking-tight text-primary dark:text-primary-fixed">Duel Results</h1>
+</div>
+<button class="active:scale-95 transition-transform duration-150 p-2 rounded-full hover:bg-surface-container-high">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed">more_vert</span>
+</button>
+</div>
+</header>
+<main class="max-w-[800px] mx-auto px-4 pb-32">
+<!-- Hero Section: Result Banner -->
+<section class="mt-8 relative overflow-hidden rounded-xl bg-gradient-to-br from-primary via-primary-container to-emerald-500 p-12 text-center text-white shadow-2xl">
+<div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0); background-size: 24px 24px;"></div>
+<div class="relative z-10 animate-bounce mb-4 inline-block">
+<span class="material-symbols-outlined text-7xl" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+</div>
+<h2 class="relative z-10 text-4xl md:text-5xl font-black mb-6 tracking-tight">Kamu Menang! 🏆</h2>
+<!-- Score Display -->
+<div class="relative z-10 flex justify-center items-center gap-8 py-4 px-8 bg-white/10 backdrop-blur-md rounded-xl inline-flex mx-auto border border-white/20">
+<div class="flex flex-col items-center">
+<span class="text-xs uppercase font-bold tracking-widest opacity-80 mb-1">Anda</span>
+<span class="text-6xl font-black leading-none">8</span>
+</div>
+<div class="text-4xl font-light opacity-50">:</div>
+<div class="flex flex-col items-center">
+<span class="text-xs uppercase font-bold tracking-widest opacity-80 mb-1">Lawan</span>
+<span class="text-6xl font-black leading-none opacity-60">6</span>
+</div>
+</div>
+<!-- Rewards Pill Chips -->
+<div class="relative z-10 mt-8 flex flex-wrap justify-center gap-3">
+<div class="flex items-center gap-2 bg-[#FFD700] text-[#362a00] px-6 py-2.5 rounded-full font-bold shadow-lg shadow-black/10">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+                    150 XP
+                </div>
+<div class="flex items-center gap-2 bg-[#10b981] text-white px-6 py-2.5 rounded-full font-bold shadow-lg shadow-black/10">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">diamond</span>
+                    10 Gems
+                </div>
+</div>
+</section>
+<!-- Stats Row -->
+<section class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-[0_20px_40px_rgba(19,27,46,0.04)]">
+<div class="flex items-center justify-between mb-4">
+<p class="text-on-surface-variant font-medium text-sm">Akurasi</p>
+<span class="material-symbols-outlined text-primary">target</span>
+</div>
+<h3 class="text-3xl font-black text-on-surface mb-2">80%</h3>
+<div class="h-2 w-full bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 80%"></div>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-[0_20px_40px_rgba(19,27,46,0.04)]">
+<div class="flex items-center justify-between mb-4">
+<p class="text-on-surface-variant font-medium text-sm">Waktu rata-rata</p>
+<span class="material-symbols-outlined text-primary">timer</span>
+</div>
+<h3 class="text-3xl font-black text-on-surface">18 <span class="text-base font-medium">detik</span></h3>
+<p class="text-xs text-on-surface-variant mt-2">Cepat dan Tepat!</p>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-[0_20px_40px_rgba(19,27,46,0.04)]">
+<div class="flex items-center justify-between mb-4">
+<p class="text-on-surface-variant font-medium text-sm">Soal benar</p>
+<span class="material-symbols-outlined text-primary">checklist</span>
+</div>
+<h3 class="text-3xl font-black text-on-surface">8/10</h3>
+<div class="flex gap-1 mt-3">
+<div class="h-1.5 flex-1 bg-primary rounded-full"></div>
+<div class="h-1.5 flex-1 bg-primary rounded-full"></div>
+<div class="h-1.5 flex-1 bg-primary rounded-full"></div>
+<div class="h-1.5 flex-1 bg-primary rounded-full"></div>
+<div class="h-1.5 flex-1 bg-primary rounded-full"></div>
+<div class="h-1.5 flex-1 bg-primary rounded-full"></div>
+<div class="h-1.5 flex-1 bg-primary rounded-full"></div>
+<div class="h-1.5 flex-1 bg-primary rounded-full"></div>
+<div class="h-1.5 flex-1 bg-surface-container-high rounded-full"></div>
+<div class="h-1.5 flex-1 bg-surface-container-high rounded-full"></div>
+</div>
+</div>
+</section>
+<!-- Answer Review Section -->
+<section class="mt-12">
+<h2 class="text-2xl font-black mb-6 tracking-tight text-on-surface">Review Jawaban</h2>
+<div class="space-y-4">
+<!-- Both Correct -->
+<div class="group bg-emerald-50/50 hover:bg-emerald-50 rounded-xl transition-all duration-300 overflow-hidden">
+<div class="p-5 flex items-center justify-between cursor-pointer" onclick="toggleDetails(1)">
+<div class="flex items-center gap-4 flex-1">
+<span class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-sm">1</span>
+<p class="text-on-surface font-medium truncate max-w-[200px] md:max-w-md">Berapakah hasil dari 15% dari 200?</p>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex flex-col items-center">
+<span class="text-[10px] uppercase tracking-tighter font-bold text-emerald-700">Anda</span>
+<div class="flex items-center text-emerald-600 font-black">A <span class="material-symbols-outlined text-sm ml-1">check_circle</span></div>
+</div>
+<div class="flex flex-col items-center">
+<span class="text-[10px] uppercase tracking-tighter font-bold text-emerald-700">Lawan</span>
+<div class="flex items-center text-emerald-600 font-black">A <span class="material-symbols-outlined text-sm ml-1">check_circle</span></div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform" id="arrow-1">expand_more</span>
+</div>
+</div>
+<div class="hidden px-5 pb-5 border-t border-emerald-100/50 pt-4" id="details-1">
+<div class="bg-white rounded-xl p-4 text-sm leading-relaxed text-on-surface-variant shadow-sm">
+<p class="font-bold text-primary mb-2">Pembahasan:</p>
+                            15% dari 200 = (15/100) * 200 = 15 * 2 = 30. Jawaban yang benar adalah A.
+                        </div>
+</div>
+</div>
+<!-- Split Case (You Win) -->
+<div class="group bg-surface-container-low rounded-xl transition-all duration-300 overflow-hidden border-l-8 border-primary">
+<div class="p-5 flex items-center justify-between cursor-pointer" onclick="toggleDetails(2)">
+<div class="flex items-center gap-4 flex-1">
+<span class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm">2</span>
+<p class="text-on-surface font-medium truncate max-w-[200px] md:max-w-md">Akar kuadrat dari 144 adalah...</p>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex flex-col items-center">
+<span class="text-[10px] uppercase tracking-tighter font-bold text-primary">Anda</span>
+<div class="flex items-center text-primary font-black">C <span class="material-symbols-outlined text-sm ml-1">check_circle</span></div>
+</div>
+<div class="flex flex-col items-center">
+<span class="text-[10px] uppercase tracking-tighter font-bold text-error">Lawan</span>
+<div class="flex items-center text-error font-black">B <span class="material-symbols-outlined text-sm ml-1">cancel</span></div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" id="arrow-2">expand_more</span>
+</div>
+</div>
+<div class="hidden px-5 pb-5 border-t border-primary/10 pt-4" id="details-2">
+<div class="bg-white rounded-xl p-4 text-sm leading-relaxed text-on-surface-variant">
+<p class="font-bold text-primary mb-2">Pembahasan:</p>
+                            Akar kuadrat dari 144 adalah 12, karena 12 * 12 = 144. Pilihan C adalah yang tepat.
+                        </div>
+</div>
+</div>
+<!-- Split Case (Opponent Correct) -->
+<div class="group bg-surface-container-low rounded-xl transition-all duration-300 overflow-hidden border-l-8 border-error">
+<div class="p-5 flex items-center justify-between cursor-pointer" onclick="toggleDetails(3)">
+<div class="flex items-center gap-4 flex-1">
+<span class="w-8 h-8 rounded-full bg-on-surface-variant text-white flex items-center justify-center font-bold text-sm">3</span>
+<p class="text-on-surface font-medium truncate max-w-[200px] md:max-w-md">Selesaikan persamaan: 2x + 4 = 10</p>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex flex-col items-center">
+<span class="text-[10px] uppercase tracking-tighter font-bold text-error">Anda</span>
+<div class="flex items-center text-error font-black">A <span class="material-symbols-outlined text-sm ml-1">cancel</span></div>
+</div>
+<div class="flex flex-col items-center">
+<span class="text-[10px] uppercase tracking-tighter font-bold text-primary">Lawan</span>
+<div class="flex items-center text-primary font-black">D <span class="material-symbols-outlined text-sm ml-1">check_circle</span></div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" id="arrow-3">expand_more</span>
+</div>
+</div>
+<div class="hidden px-5 pb-5 pt-4" id="details-3">
+<div class="bg-white rounded-xl p-4 text-sm">x = (10-4)/2 = 3.</div>
+</div>
+</div>
+<!-- Both Wrong -->
+<div class="group bg-red-50/50 hover:bg-red-50 rounded-xl transition-all duration-300 overflow-hidden">
+<div class="p-5 flex items-center justify-between cursor-pointer" onclick="toggleDetails(4)">
+<div class="flex items-center gap-4 flex-1">
+<span class="w-8 h-8 rounded-full bg-error text-white flex items-center justify-center font-bold text-sm">4</span>
+<p class="text-on-surface font-medium truncate max-w-[200px] md:max-w-md">Siapakah penemu kalkulus?</p>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex flex-col items-center">
+<span class="text-[10px] uppercase tracking-tighter font-bold text-error-container text-red-800">Anda</span>
+<div class="flex items-center text-error font-black">B <span class="material-symbols-outlined text-sm ml-1">cancel</span></div>
+</div>
+<div class="flex flex-col items-center">
+<span class="text-[10px] uppercase tracking-tighter font-bold text-error-container text-red-800">Lawan</span>
+<div class="flex items-center text-error font-black">C <span class="material-symbols-outlined text-sm ml-1">cancel</span></div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" id="arrow-4">expand_more</span>
+</div>
+</div>
+<div class="hidden px-5 pb-5 border-t border-red-100 pt-4" id="details-4">
+<div class="bg-white rounded-xl p-4 text-sm">Isaac Newton dan Gottfried Leibniz dikreditkan secara independen.</div>
+</div>
+</div>
+<!-- Repeat for more items (Simulated) -->
+<div class="text-center py-4">
+<button class="text-primary font-bold hover:underline">Tampilkan 6 Soal Lainnya</button>
+</div>
+</div>
+</section>
+<!-- CTAs -->
+<section class="mt-16 flex flex-col items-center gap-6">
+<div class="flex flex-col md:flex-row gap-4 w-full justify-center">
+<button class="flex items-center justify-center gap-3 bg-gradient-to-r from-primary to-primary-container text-white px-10 py-5 rounded-full font-black text-lg shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all">
+                    Tantang Lagi ⚡
+                </button>
+<button class="flex items-center justify-center gap-3 border-2 border-outline-variant text-on-surface px-10 py-5 rounded-full font-bold text-lg hover:bg-surface-container-low active:scale-95 transition-all">
+                    Cari Lawan Baru
+                </button>
+</div>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors flex items-center gap-2" href="#">
+<span class="material-symbols-outlined text-sm">home</span>
+                Kembali ke Duel Hub
+            </a>
+</section>
+</main>
+<!-- Bottom Navigation Bar (Visible on Mobile) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 pb-6 backdrop-blur-2xl bg-surface-container-lowest/80 dark:bg-surface-container-highest/80 shadow-[0_-20px_40px_rgba(19,27,46,0.04)]">
+<div class="flex flex-col items-center justify-center text-on-surface-variant opacity-70 hover:opacity-100">
+<span class="material-symbols-outlined">school</span>
+<span class="font-label text-label-sm font-medium">Learn</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1.5 transition-all duration-300">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">swords</span>
+<span class="font-label text-label-sm font-medium">Compete</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant opacity-70 hover:opacity-100">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label text-label-sm font-medium">Review</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant opacity-70 hover:opacity-100">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label text-label-sm font-medium">Profile</span>
+</div>
+</nav>
+<script>
+        function toggleDetails(id) {
+            const detail = document.getElementById(`details-${id}`);
+            const arrow = document.getElementById(`arrow-${id}`);
+            if (detail.classList.contains('hidden')) {
+                detail.classList.remove('hidden');
+                arrow.style.transform = 'rotate(180deg)';
+            } else {
+                detail.classList.add('hidden');
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Confetti Effect
+        function createConfetti() {
+            const colors = ['#5148d7', '#4338ca', '#10b981', '#f2d74e', '#ffffff'];
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                confetti.style.opacity = Math.random();
+                
+                document.body.appendChild(confetti);
+                
+                const animation = confetti.animate([
+                    { top: '-10px', transform: `rotate(0deg) translateX(0)` },
+                    { top: '100vh', transform: `rotate(${Math.random() * 720}deg) translateX(${Math.random() * 100 - 50}px)` }
+                ], {
+                    duration: Math.random() * 3000 + 2000,
+                    easing: 'cubic-bezier(0, .9, .57, 1)',
+                    delay: Math.random() * 500
+                });
+
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+
+        window.onload = createConfetti;
+    </script>
+</body></html>

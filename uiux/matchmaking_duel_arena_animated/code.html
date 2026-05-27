@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NALARA | Duel Matchmaking</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-surface": "#131b2e",
+                        "surface-tint": "#5148d7",
+                        "primary-container": "#4338ca",
+                        "on-tertiary": "#ffffff",
+                        "inverse-surface": "#283044",
+                        "on-tertiary-container": "#ffb393",
+                        "on-secondary": "#ffffff",
+                        "on-surface-variant": "#464554",
+                        "on-primary-fixed": "#100069",
+                        "outline": "#777586",
+                        "surface": "#faf8ff",
+                        "on-primary-fixed-variant": "#372abf",
+                        "secondary-container": "#d0e1fb",
+                        "secondary-fixed": "#d3e4fe",
+                        "on-tertiary-fixed": "#360f00",
+                        "on-tertiary-fixed-variant": "#7d2d00",
+                        "inverse-primary": "#c3c0ff",
+                        "tertiary-fixed-dim": "#ffb597",
+                        "outline-variant": "#c7c4d7",
+                        "primary-fixed": "#e3dfff",
+                        "error": "#ba1a1a",
+                        "background": "#faf8ff",
+                        "on-primary-container": "#c1beff",
+                        "secondary": "#505f76",
+                        "surface-container-low": "#f2f3ff",
+                        "on-background": "#131b2e",
+                        "on-error": "#ffffff",
+                        "surface-bright": "#faf8ff",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "surface-variant": "#dae2fd",
+                        "surface-container-high": "#e2e7ff",
+                        "error-container": "#ffdad6",
+                        "surface-container": "#eaedff",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "on-secondary-fixed": "#0b1c30",
+                        "tertiary": "#692400",
+                        "inverse-on-surface": "#eef0ff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-container": "#54647a",
+                        "primary": "#2a14b4",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "surface-container-highest": "#dae2fd",
+                        "on-primary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "tertiary-container": "#8f3400",
+                        "surface-dim": "#d2d9f4",
+                        "tertiary-fixed": "#ffdbcd"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        "headline": ["Inter", "sans-serif"],
+                        "display": ["Inter", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(81, 72, 215, 0.4); transform: scale(1); }
+            50% { box-shadow: 0 0 40px rgba(81, 72, 215, 0.8); transform: scale(1.05); }
+        }
+        @keyframes vs-tension {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.4)); opacity: 1; }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 35px rgba(195, 192, 255, 0.8)); opacity: 0.9; }
+        }
+        @keyframes scan-line-advanced {
+            0% { left: -20%; opacity: 0; }
+            30% { opacity: 0.6; }
+            70% { opacity: 0.6; }
+            100% { left: 100%; opacity: 0; }
+        }
+        @keyframes star-drift {
+            from { transform: translateY(0); }
+            to { transform: translateY(-100px); }
+        }
+        @keyframes blink-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        @keyframes ping-slow {
+            75%, 100% { transform: scale(2); opacity: 0; }
+        }
+        .animate-pulse-glow { animation: pulse-glow 3s infinite ease-in-out; }
+        .animate-vs-tension { animation: vs-tension 1.5s infinite ease-in-out; }
+        .scanning-effect {
+            background: linear-gradient(90deg, transparent, rgba(195, 192, 255, 0.4), transparent);
+            animation: scan-line-advanced 4s infinite ease-in-out;
+        }
+        .animate-ping-slow { animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+        .animate-blink-soft { animation: blink-soft 1s infinite step-end; }
+        
+        .cosmic-bg {
+            background: radial-gradient(circle at center, #1e1e3f 0%, #131b2e 100%);
+        }
+
+        /* Star Particle System */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: star-drift linear infinite;
+        }
+
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="cosmic-bg text-surface selection:bg-primary-container selection:text-white min-h-screen overflow-hidden font-body flex flex-col items-center justify-between py-12 px-6">
+<!-- Star Particle Layer -->
+<div class="stars" id="star-container"></div>
+<!-- Top Section -->
+<header class="relative z-10 w-full flex flex-col items-center gap-16">
+<!-- Category Pill -->
+<div class="bg-primary/30 border border-primary-container/50 backdrop-blur-md px-6 py-2 rounded-full flex items-center gap-2 shadow-[0_0_20px_rgba(42,20,180,0.3)]">
+<span class="text-white text-sm font-semibold tracking-wide flex items-center gap-2">
+<span class="material-symbols-outlined text-yellow-400 text-lg">bolt</span>
+            PENALARAN UMUM
+        </span>
+</div>
+<!-- Duelist Display -->
+<div class="relative w-full max-w-2xl flex items-center justify-between px-4 md:px-12">
+<!-- Scanning Light Sweep -->
+<div class="absolute inset-x-0 overflow-hidden h-32 top-1/2 -translate-y-1/2 z-0 opacity-40">
+<div class="scanning-effect absolute h-full w-48"></div>
+</div>
+<!-- User Avatar -->
+<div class="flex flex-col items-center gap-4 z-10">
+<div class="relative">
+<!-- Ping Animation -->
+<div class="absolute inset-0 rounded-full bg-primary/40 animate-ping-slow"></div>
+<div class="absolute inset-0 rounded-full bg-primary/20 animate-ping-slow" style="animation-delay: 0.5s;"></div>
+<div class="relative w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-primary p-1 animate-pulse-glow overflow-hidden bg-surface-container-lowest">
+<img alt="User Profile" class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZM8jA-kCvffda14UDK7vTMfzx9d31jVkBVsxcStHH8J6bxLe1uXqDHUAbmJnVrWIL68F7RSjhdVxDWWiSm2ViJxGSNRZP2skDjX2pxr6-DggHzZrc68WchtF66l9UujXU230UkYS85SLwsotfWWZ2vDhc5Q0odLzSnNd4OFkKzKTVhT4qifVUi90e4KrAlNl3-AQ0muEydbVLNK4APh9rTa4PS2U1YSlvSopMnQjcwWB7GYtJmMicyi4R9o4_xz7OUR6h39ft1l9r"/>
+</div>
+<div class="absolute -bottom-2 right-0 bg-primary text-white text-[10px] font-bold px-2 py-1 rounded-lg shadow-lg border border-primary-fixed">
+                    LEVEL 12
+                </div>
+</div>
+<span class="text-white/60 font-medium tracking-widest text-xs uppercase">You</span>
+</div>
+<!-- VS Divider -->
+<div class="flex flex-col items-center z-10">
+<div class="text-5xl md:text-7xl font-extrabold italic tracking-tighter text-white animate-vs-tension drop-shadow-[0_0_15px_rgba(255,255,255,0.4)]">
+                VS
+            </div>
+<div class="h-px w-16 bg-gradient-to-r from-transparent via-white/40 to-transparent mt-2"></div>
+</div>
+<!-- Opponent Search -->
+<div class="flex flex-col items-center gap-4 z-10">
+<div class="relative">
+<div class="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white/10 p-1 flex items-center justify-center bg-white/5 backdrop-blur-sm">
+<span class="material-symbols-outlined text-5xl md:text-6xl text-white/20">question_mark</span>
+</div>
+<!-- Spinner Overlay -->
+<div class="absolute -inset-2">
+<svg class="animate-spin w-full h-full opacity-30" viewbox="0 0 100 100">
+<circle class="text-primary-fixed" cx="50" cy="50" fill="none" r="48" stroke="currentColor" stroke-dasharray="15 30" stroke-linecap="round" stroke-width="2"></circle>
+</svg>
+</div>
+</div>
+<span class="text-white/40 font-medium text-xs animate-pulse">Mencari lawan...</span>
+</div>
+</div>
+</header>
+<!-- Middle Section -->
+<main class="relative z-10 w-full max-w-lg flex flex-col items-center text-center">
+<!-- Loading Indicator -->
+<div class="flex gap-3 mb-8">
+<div class="w-3.5 h-3.5 bg-primary-container rounded-full animate-bounce shadow-[0_0_10px_rgba(67,56,202,0.5)]" style="animation-delay: 0.1s;"></div>
+<div class="w-3.5 h-3.5 bg-primary rounded-full animate-bounce shadow-[0_0_10px_rgba(42,20,180,0.5)]" style="animation-delay: 0.2s;"></div>
+<div class="w-3.5 h-3.5 bg-inverse-primary rounded-full animate-bounce shadow-[0_0_10px_rgba(195,192,255,0.5)]" style="animation-delay: 0.3s;"></div>
+</div>
+<h1 class="text-3xl md:text-4xl font-bold text-white mb-3 tracking-tight">
+        Mencari lawan yang sepadan...
+    </h1>
+<p class="text-on-surface-variant font-medium text-base mb-12">
+        Ini biasanya hanya butuh beberapa detik
+    </p>
+<!-- Progress Bar -->
+<div class="w-full h-1.5 bg-white/5 rounded-full overflow-hidden relative">
+<div class="absolute left-0 top-0 h-full bg-gradient-to-r from-primary to-inverse-primary transition-all duration-1000 ease-out" id="matchmaking-progress" style="width: 40%;"></div>
+</div>
+</main>
+<!-- Bottom Section -->
+<footer class="relative z-10 w-full max-w-md flex flex-col items-center gap-8">
+<!-- Timer -->
+<div class="flex flex-col items-center">
+<div class="text-5xl font-mono font-medium text-white tracking-widest tabular-nums flex items-center" id="timer-container">
+<span id="timer-min">00</span><span class="animate-blink-soft mx-1">:</span><span id="timer-sec">26</span>
+</div>
+<p class="text-[10px] text-on-surface-variant/80 mt-3 uppercase tracking-[0.2em]">Matchmaking duration</p>
+</div>
+<div class="w-full space-y-6">
+<p class="text-xs text-on-surface-variant text-center leading-relaxed max-w-[280px] mx-auto opacity-70">
+            Tidak menemukan lawan setelah 2 menit → otomatis dibatalkan
+        </p>
+<button class="w-full py-4 rounded-full border border-white/10 text-white/90 font-semibold tracking-wide hover:bg-white/10 hover:border-white/30 active:scale-[0.98] transition-all duration-200 backdrop-blur-sm group">
+<span class="group-hover:text-white transition-colors">Batalkan Pencarian</span>
+</button>
+</div>
+</footer>
+<!-- Interactive Layer: Ambient Glows -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none z-[-1] opacity-30">
+<div class="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-primary blur-[160px] rounded-full"></div>
+<div class="absolute -bottom-[20%] -right-[10%] w-[50%] h-[50%] bg-surface-tint blur-[140px] rounded-full"></div>
+</div>
+<script>
+    // Star Particle Generator
+    const starContainer = document.getElementById('star-container');
+    const starCount = 60;
+    
+    for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        
+        const size = Math.random() * 2 + 1;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        
+        const duration = Math.random() * 20 + 20;
+        star.style.animationDuration = `${duration}s`;
+        star.style.animationDelay = `-${Math.random() * duration}s`;
+        
+        starContainer.appendChild(star);
+    }
+
+    // Matchmaking Logic (Timer starting from 26 seconds as requested)
+    let seconds = 26;
+    const minElement = document.getElementById('timer-min');
+    const secElement = document.getElementById('timer-sec');
+    const progressElement = document.getElementById('matchmaking-progress');
+    
+    const updateTimerDisplay = () => {
+        const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const secs = (seconds % 60).toString().padStart(2, '0');
+        minElement.textContent = mins;
+        secElement.textContent = secs;
+    };
+
+    updateTimerDisplay(); // Initial call
+    
+    setInterval(() => {
+        seconds++;
+        updateTimerDisplay();
+        
+        // Randomly advance progress bar to simulate "logic search"
+        let currentWidth = parseFloat(progressElement.style.width);
+        if (currentWidth < 98) {
+            const step = Math.random() * 1.5;
+            progressElement.style.width = (currentWidth + step) + '%';
+        }
+    }, 1000);
+
+    // Subtle VS Text interaction
+    document.addEventListener('mousemove', (e) => {
+        const vs = document.querySelector('.animate-vs-tension');
+        if (!vs) return;
+        const rect = vs.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        
+        vs.style.textShadow = `${(x - 0.5) * 15}px ${(y - 0.5) * 15}px 25px rgba(195, 192, 255, 0.6)`;
+    });
+</script>
+</body></html>

@@ -1,0 +1,187 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/AuthProvider";
+import { createClient } from "@/lib/supabase/client";
+import { findOrCreateDuel, cancelMatchmaking, subscribeToDuel } from "@/lib/duel";
+import LobbyScreen from "@/components/duel/LobbyScreen";
+import WaitingScreen from "@/components/duel/WaitingScreen";
+import { Swords } from "lucide-react";
+
+export default function DuelHubPage() {
+  const router = useRouter();
+  const { user, metadata, loading: authLoading } = useAuth();
+
+  const [isSearching, setIsSearching] = useState(false);
+  const [selectedSubtest, setSelectedSubtest] = useState("");
+  const [currentSession, setCurrentSession] = useState<any>(null);
+  
+  const [recentDuels, setRecentDuels] = useState<any[]>([]);
+  const [stats, setStats] = useState({
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    total: 0,
+    streak: 0,
+  });
+  const [loadingHistory, setLoadingHistory] = useState(true);
+
+  // Unsubscribe function ref
+  const unsubscribeRef = React.useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (user) {
+      fetchRecentDuelsAndStats();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  // Clean up subscription on unmount
+  useEffect(() => {
+    return () => {
+      if (unsubscribeRef.current) {
+        unsubscribeRef.current();
+      }
+    };
+  }, []);
+
+  const fetchRecentDuelsAndStats = async () => {
+    if (!user) return;
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("duel_sessions")
+        .select("*")
+        .or(`player_1_id.eq.${user.uid},player_2_id.eq.${user.uid}`)
+        .eq("status", "finished")
+        .order("updated_at", { ascending: false })
+        .limit(10);
+
+      if (error) throw error;
+
+      setRecentDuels(data || []);
+
+      let wins = 0;
+      let losses = 0;
+      let draws = 0;
+      let streak = 0;
+
+      data?.forEach((match) => {
+        if (match.winner_id === user.uid) {
+          wins++;
+        } else if (!match.winner_id) {
+          draws++;
+        } else {
+          losses++;
+        }
+      });
+
+      // Calculate current win streak
+      if (data && data.length > 0) {
+        for (let i = 0; i < data.length; i++) {
+          const match = data[i];
+          if (match.winner_id === user.uid) {
+            streak++;
+          } else if (match.winner_id) {
+            // Lost, break streak
+            break;
+          }
+          // Draws don't count but don't break the win streak either
+        }
+      }
+
+      setStats({
+        wins,
+        losses,
+        draws,
+        total: data?.length || 0,
+        streak,
+      });
+    } catch (err) {
+      console.error("[DUEL HUB] Error fetching stats:", err);
+    } finally {
+      setLoadingHistory(false);
+    }
+  };
+
+  const handleStartMatchmaking = async (subtest: string) => {
+    if (!user) return;
+    setSelectedSubtest(subtest);
+    setIsSearching(true);
+
+    try {
+      // 1. Trigger matchmaking RPC
+      const session = await findOrCreateDuel(user.uid, metadata, subtest);
+      setCurrentSession(session);
+
+      // 2. If already in countdown, go to room immediately
+      if (session.status === "countdown") {
+        router.push(`/duel/${session.id}`);
+        return;
+      }
+
+      // 3. Else, wait and subscribe to changes
+      const unsubscribe = subscribeToDuel(session.id, (updatedSession) => {
+        setCurrentSession(updatedSession);
+        if (updatedSession.status === "countdown") {
+          // Opponent joined, unsubscribe and route
+          if (unsubscribeRef.current) unsubscribeRef.current();
+          router.push(`/duel/${updatedSession.id}`);
+        }
+      });
+
+      unsubscribeRef.current = unsubscribe;
+    } catch (err) {
+      console.error("[DUEL HUB] Matchmaking failed:", err);
+      setIsSearching(false);
+      alert("Gagal memulai pencarian. Silakan coba lagi.");
+    }
+  };
+
+  const handleCancelMatchmaking = async () => {
+    if (unsubscribeRef.current) {
+      unsubscribeRef.current();
+      unsubscribeRef.current = null;
+    }
+
+    if (currentSession?.id) {
+      try {
+        await cancelMatchmaking(currentSession.id);
+      } catch (err) {
+        console.error("[DUEL HUB] Failed to cancel matchmaking session:", err);
+      }
+    }
+
+    setCurrentSession(null);
+    setIsSearching(false);
+  };
+
+  if (authLoading || loadingHistory) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-slate-500">
+        <Swords className="w-10 h-10 animate-bounce text-indigo-500" />
+        <p className="text-sm font-bold">Menyiapkan arena duel...</p>
+      </div>
+    );
+  }
+
+  if (isSearching) {
+    return (
+      <WaitingScreen
+        subtest={selectedSubtest}
+        userProfile={metadata}
+        onCancel={handleCancelMatchmaking}
+      />
+    );
+  }
+
+  return (
+    <LobbyScreen
+      userProfile={user}
+      stats={stats}
+      recentDuels={recentDuels}
+      onStartMatchmaking={handleStartMatchmaking}
+    />
+  );
+}

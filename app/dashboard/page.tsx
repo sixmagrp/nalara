@@ -361,7 +361,7 @@ function QuickActionsSection() {
           { href: "/practice", icon: BrainCircuit, label: t('common.practice'), sub: t('dashboard.jumpIn'), color: "indigo" },
           { href: "/tryout", icon: Target, label: t('common.tryout'), sub: t('dashboard.irtSystem'), color: "orange" },
           { href: "/leaderboard", icon: Trophy, label: t('common.leaderboard'), sub: t('dashboard.globalRanking'), color: "amber" },
-          { href: "#", icon: MessageSquare, label: "AI Tutor", sub: t('common.comingSoon'), color: "slate" },
+          { href: "/duel", icon: Zap, label: "Duel 1v1", sub: "Tantang siswa lain", color: "rose" },
           { href: "/mastery", icon: BarChart3, label: t('common.mastery'), sub: t('dashboard.trackProgress'), color: "emerald" },
         ].map(({ href, icon: Icon, label, sub, color }) => (
           <a

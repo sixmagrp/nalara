@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NALARA | Duel Arena</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#e2e7ff",
+                        "on-primary-fixed-variant": "#372abf",
+                        "error-container": "#ffdad6",
+                        "primary-fixed": "#e3dfff",
+                        "on-primary-container": "#c1beff",
+                        "inverse-surface": "#283044",
+                        "inverse-primary": "#c3c0ff",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "on-background": "#131b2e",
+                        "on-primary-fixed": "#100069",
+                        "on-tertiary": "#ffffff",
+                        "outline": "#777586",
+                        "surface-container-highest": "#dae2fd",
+                        "on-tertiary-fixed": "#360f00",
+                        "on-tertiary-container": "#ffb393",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed-dim": "#ffb597",
+                        "primary-container": "#4338ca",
+                        "on-secondary-fixed": "#0b1c30",
+                        "tertiary": "#692400",
+                        "surface": "#faf8ff",
+                        "surface-container": "#eaedff",
+                        "tertiary-fixed": "#ffdbcd",
+                        "secondary": "#505f76",
+                        "surface-bright": "#faf8ff",
+                        "outline-variant": "#c7c4d7",
+                        "on-secondary-container": "#54647a",
+                        "secondary-container": "#d0e1fb",
+                        "on-primary": "#ffffff",
+                        "background": "#faf8ff",
+                        "on-tertiary-fixed-variant": "#7d2d00",
+                        "surface-variant": "#dae2fd",
+                        "secondary-fixed": "#d3e4fe",
+                        "surface-tint": "#5148d7",
+                        "inverse-on-surface": "#eef0ff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#f2f3ff",
+                        "error": "#ba1a1a",
+                        "on-surface": "#131b2e",
+                        "on-secondary": "#ffffff",
+                        "on-surface-variant": "#464554",
+                        "on-error": "#ffffff",
+                        "surface-dim": "#d2d9f4",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "tertiary-container": "#8f3400",
+                        "primary": "#2a14b4",
+                        "on-secondary-fixed-variant": "#38485d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "display": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .lightning-glow {
+            filter: drop-shadow(0 0 8px rgba(67, 56, 202, 0.4));
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary/10">
+<!-- Top Navigation Anchor (Manual Implementation based on JSON logic) -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_20px_40px_rgba(19,27,46,0.06)]">
+<div class="flex justify-between items-center px-8 py-4 w-full max-w-screen-2xl mx-auto">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center overflow-hidden">
+<img alt="User" data-alt="A high-end professional studio portrait of a young intellectual male with a kind expression. The lighting is soft and cinematic, following a bright minimalist aesthetic. The background is a clean, out-of-focus modern library with neutral tones, perfectly aligning with the Intellectual Sanctuary design system's calm and master-level atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSmMIqCR3FGVVUbrO1sl9FjhJrk0DARXURAzc8vOsTupjC5TjpIsKtMzT-oq_-naUZobDCsMH_X3k-2qoEZxy1RB07xBWo1nmaRbho0XZ4QafJjiBjSdCPD28DtY9EUo6bQCI_ZIhPDNe0VH9-rwaFj6o-rEt7LTgMlQ0R4kdUd4TlYSqMJiH7shTTil-U1C4BiQ_5Mnj4B3LQb87Y_qMJIbHmh--i6fbH3-waKZEp5iDG-LsOsudlKNvgB4IcXEm9LTdGdMot27yZ"/>
+</div>
+</div>
+<h1 class="font-headline text-headline-lg font-bold text-primary tracking-tighter">NALARA</h1>
+<div class="p-2 rounded-full hover:bg-surface-container-high/50 transition-colors active:scale-95 duration-200 cursor-pointer">
+<span class="material-symbols-outlined text-primary">settings</span>
+</div>
+</div>
+</header>
+<main class="pt-24 pb-32 px-6 max-w-md mx-auto min-h-screen relative overflow-hidden">
+<!-- Subtle Bolt Watermark -->
+<div class="absolute -top-10 -right-20 opacity-[0.03] rotate-12 pointer-events-none">
+<span class="material-symbols-outlined text-[300px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<!-- Header Section -->
+<section class="mb-10 relative">
+<div class="flex items-center gap-2 mb-1">
+<h2 class="text-3xl font-extrabold text-on-background tracking-tight">Duel Arena</h2>
+<span class="material-symbols-outlined text-primary-container lightning-glow animate-pulse" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<p class="text-on-surface-variant font-medium opacity-80">Tantang siapa saja. Buktikan kemampuanmu.</p>
+</section>
+<!-- Domain Selector (Horizontal Scroll) -->
+<section class="mb-10 -mx-6">
+<div class="flex overflow-x-auto px-6 gap-3 hide-scrollbar py-2">
+<button class="flex-shrink-0 px-6 py-3 rounded-full bg-gradient-to-br from-primary to-primary-container text-white font-semibold shadow-lg shadow-primary/20 transition-transform active:scale-95">
+                    Penalaran Umum
+                </button>
+<button class="flex-shrink-0 px-6 py-3 rounded-full bg-surface-container-low text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors active:scale-95">
+                    Pengetahuan Kuantitatif
+                </button>
+<button class="flex-shrink-0 px-6 py-3 rounded-full bg-surface-container-low text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors active:scale-95">
+                    Pemahaman Umum
+                </button>
+<button class="flex-shrink-0 px-6 py-3 rounded-full bg-surface-container-low text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors active:scale-95">
+                    PBM
+                </button>
+<button class="flex-shrink-0 px-6 py-3 rounded-full bg-surface-container-low text-on-surface-variant font-medium hover:bg-surface-container-high transition-colors active:scale-95">
+                    Lit. Bahasa Indonesia
+                </button>
+</div>
+</section>
+<!-- Main CTA Card -->
+<section class="mb-10">
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-[0_20px_40px_rgba(19,27,46,0.06)] border-l-4 border-primary-container relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+<span class="material-symbols-outlined text-7xl" style="font-variation-settings: 'FILL' 1;">swords</span>
+</div>
+<div class="flex flex-col items-start gap-4">
+<div class="w-14 h-14 bg-primary-fixed rounded-2xl flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<div>
+<h3 class="text-2xl font-bold text-on-background mb-1">Cari Lawan</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed">Pertandingan 10 soal · 30 detik/soal · Real-time</p>
+</div>
+<div class="flex flex-wrap gap-2 mt-2">
+<span class="px-3 py-1 rounded-full bg-surface-container text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">avg wait: ~15 detik</span>
+<span class="px-3 py-1 rounded-full bg-primary/5 text-[11px] font-bold text-primary uppercase tracking-wider">128 players online</span>
+</div>
+<button class="w-full mt-6 py-4 rounded-full bg-gradient-to-r from-primary to-primary-container text-white font-bold text-lg shadow-xl shadow-primary/30 hover:shadow-primary/40 transition-all active:scale-[0.98] flex items-center justify-center gap-3">
+<span>Mulai Duel</span>
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Stats Section -->
+<section class="mb-10">
+<div class="bg-surface-container-low rounded-xl p-6">
+<h4 class="text-sm font-bold text-on-surface-variant uppercase tracking-widest mb-6">Statistik Duel</h4>
+<div class="grid grid-cols-3 gap-4">
+<div class="flex flex-col items-center">
+<span class="text-2xl font-extrabold text-on-background">24/8</span>
+<span class="text-[10px] font-bold text-on-surface-variant opacity-60 mt-1 uppercase">Win/Loss</span>
+</div>
+<div class="flex flex-col items-center border-x border-outline-variant/20">
+<div class="flex items-center gap-1">
+<span class="text-2xl font-extrabold text-on-background">5</span>
+<span class="material-symbols-outlined text-orange-500 text-sm" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</div>
+<span class="text-[10px] font-bold text-on-surface-variant opacity-60 mt-1 uppercase">Win Streak</span>
+</div>
+<div class="flex flex-col items-center">
+<span class="text-2xl font-extrabold text-on-background">32</span>
+<span class="text-[10px] font-bold text-on-surface-variant opacity-60 mt-1 uppercase">Total Duels</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Recent History -->
+<section class="mb-12">
+<div class="flex justify-between items-center mb-6">
+<h4 class="text-sm font-bold text-on-surface-variant uppercase tracking-widest">Riwayat Terbaru</h4>
+<button class="text-xs font-bold text-primary">Lihat Semua</button>
+</div>
+<div class="space-y-4">
+<!-- Row 1 -->
+<div class="flex items-center justify-between p-4 bg-surface-container-lowest rounded-2xl shadow-sm">
+<div class="flex items-center gap-4">
+<div class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center overflow-hidden">
+<img alt="Opponent" data-alt="A professional studio headshot of a young woman with a sharp, intelligent look. The portrait is high-contrast yet soft, set against a pristine, light-mode background. The aesthetic is clean and modern, following the Intellectual Sanctuary theme of architectural simplicity and human mastery." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAeTj-pp8m0x3ZL-JXdZ0TRn0REqUXqAYL51QxY0L4o1ZgMqchjVyVH7tO16kNhYao2H_Pt-3z8_WUpT_waVrwDBl5z27suFw-XaIGBAKtEw8XrKj5VHqZXsBFp6_c4PyyxLRkvvfWQw9rsZihh7yUa35egc3vJ-ejr8-gDX1M0Z0Jc12IB6yf89HjeaASzv2qTKtiC_cF-ymlp1aB4odrRM_GFD38xJx17WUjtMao1gdjsauvhl5Cmophk-1_HBQVaOeUCDZqoZDYL"/>
+</div>
+<div>
+<p class="font-bold text-on-background text-sm">Amara Putri</p>
+<p class="text-xs text-on-surface-variant">Penalaran Umum</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold text-primary mb-1">8 : 6</p>
+<span class="px-2 py-0.5 rounded text-[10px] font-black bg-primary/10 text-primary">WIN</span>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="flex items-center justify-between p-4 bg-surface-container-lowest rounded-2xl shadow-sm">
+<div class="flex items-center gap-4">
+<div class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center overflow-hidden">
+<img alt="Opponent" data-alt="A studio portrait of a serious young man, capturing a moment of intense focus. The lighting is bright and ethereal, using the soft tones of the NALARA design system. The background is a blurred high-end workspace, emphasizing a calm but competitive academic environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9C4QDxQJ5u1kivqguZX-Nd_o0gFVNqwWsx7uTRCtzVToAnK5JLx_vncBv65xDskbZaI8NxaQfNVUDTCjGm53dSeAoUBt4Xzt1zrW6NZu1dOfcDujE5L25KzeTO0nW9iegOnSy0TLPSho0dLLTw98-V8FfcGrrr_7vkFf27vfwpwVDZ2CTd78gEO4SZZ4-PJ3m88c1P-5Zq6BISFZ_FZdPl66zwO5L94i2O9nZxQIoMy-QbWch6tgvqHobkiZwUI8lRMOYFvhYEvp1"/>
+</div>
+<div>
+<p class="font-bold text-on-background text-sm">Dimas Pratama</p>
+<p class="text-xs text-on-surface-variant">Penalaran MTK</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold text-on-surface-variant mb-1">4 : 9</p>
+<span class="px-2 py-0.5 rounded text-[10px] font-black bg-error/10 text-error">LOSS</span>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="flex items-center justify-between p-4 bg-surface-container-lowest rounded-2xl shadow-sm">
+<div class="flex items-center gap-4">
+<div class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center overflow-hidden">
+<img alt="Opponent" data-alt="A minimal portrait of a confident student, shot in a bright, modern studio. The color palette is composed of soft whites and atmospheric lavenders. The look is professional and academic, perfectly fitting into the NALARA digital sanctuary environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBETv60gMkdotixi1wlBomoi5Yt7PtuQ2scySbBdt3eCkjRbZZRyGhtZ0TXGk3LtjUw85E8PtucnFjI8kA4W5wOqIQBt2gdUK_1yBznZ93pnosi6ceQilWV759N22YuBIopnj0Svcxl9005Ef0Lzn2R1NGxyNducHV2o8jRmmvgIjGup4Gy5ZLrpxcSVIqOHyTRd1pEAqB4hDAmojhpU1lK48V5tECEWqZkfkDW9XBuywQQoFFinI9Yv25guZqPYPTVQPp5Cumnpf--"/>
+</div>
+<div>
+<p class="font-bold text-on-background text-sm">Siti Rahma</p>
+<p class="text-xs text-on-surface-variant">Lit. Bahasa Inggris</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold text-primary mb-1">10 : 2</p>
+<span class="px-2 py-0.5 rounded text-[10px] font-black bg-primary/10 text-primary">WIN</span>
+</div>
+</div>
+<!-- Row 4 -->
+<div class="flex items-center justify-between p-4 bg-surface-container-lowest rounded-2xl shadow-sm">
+<div class="flex items-center gap-4">
+<div class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center overflow-hidden">
+<img alt="Opponent" data-alt="A high-quality studio portrait of a young male student with a thoughtful expression. The background is a clean white textured surface. The image feels intentional and calm, aligning with the architectural and editorial style of the NALARA math learning platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFkZiAO2fEjuxNHT-mXowkRi4Ub0M2xZX40W2UkBQ7WxY2U8SNrBlZMKmsHiLVbOhto2cwtvVCZYKS0sHR2bDwzUE1yc1NuQNQVR9G36G0GW5qfyuXpFRbEcrcD166N_2TkaXA8GSX9MwDih9GkOUYN8PfFyoUc1JtNTIg5FH71IGLqqXIKda1p6pnorZqjKZB9c6_8rr8o_waFNd84_uijMmalH6LfQ6iAmA9wt8AoQ6yGvSi4yJaD69sZBcPC64-APTbqqYCJY_a"/>
+</div>
+<div>
+<p class="font-bold text-on-background text-sm">Kevin Sanjaya</p>
+<p class="text-xs text-on-surface-variant">Matematika SMA</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold text-on-surface-variant mb-1">5 : 5</p>
+<span class="px-2 py-0.5 rounded text-[10px] font-black bg-secondary-container text-on-secondary-container">DRAW</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar (Based on JSON Component) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 pb-8 pt-4 bg-surface-container-lowest/80 backdrop-blur-2xl shadow-[0_-10px_40px_rgba(19,27,46,0.04)] rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-on-secondary-container opacity-70 hover:opacity-100 transition-opacity active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined mb-1">menu_book</span>
+<span class="font-label text-label-md font-medium">Learn</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-secondary-container opacity-70 hover:opacity-100 transition-opacity active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined mb-1">query_stats</span>
+<span class="font-label text-label-md font-medium">Insights</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-6 py-2 active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">swords</span>
+<span class="font-label text-label-md font-medium">Duel</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-secondary-container opacity-70 hover:opacity-100 transition-opacity active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined mb-1">person</span>
+<span class="font-label text-label-md font-medium">Profile</span>
+</a>
+</nav>
+<script>
+        // Micro-interaction for looking for an opponent
+        const duelBtn = document.querySelector('button.bg-gradient-to-r');
+        duelBtn.addEventListener('click', () => {
+            const originalContent = duelBtn.innerHTML;
+            duelBtn.innerHTML = `
+                <span class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                <span>Mencari Lawan...</span>
+            `;
+            duelBtn.classList.add('opacity-80');
+            
+            setTimeout(() => {
+                duelBtn.innerHTML = originalContent;
+                duelBtn.classList.remove('opacity-80');
+            }, 3000);
+        });
+
+        // Pill button selection logic
+        const pills = document.querySelectorAll('section.-mx-6 button');
+        pills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                pills.forEach(p => {
+                    p.classList.remove('bg-gradient-to-br', 'from-primary', 'to-primary-container', 'text-white', 'shadow-lg', 'shadow-primary/20', 'font-semibold');
+                    p.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'font-medium');
+                });
+                pill.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'font-medium');
+                pill.classList.add('bg-gradient-to-br', 'from-primary', 'to-primary-container', 'text-white', 'shadow-lg', 'shadow-primary/20', 'font-semibold');
+            });
+        });
+    </script>
+</body></html>
