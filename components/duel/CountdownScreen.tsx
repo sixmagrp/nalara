@@ -17,6 +17,10 @@ export default function CountdownScreen({
 }: CountdownScreenProps) {
   const [count, setCount] = useState(3);
   const [label, setLabel] = useState("3");
+  const onCompleteRef = React.useRef(onCountdownComplete);
+  useEffect(() => {
+    onCompleteRef.current = onCountdownComplete;
+  }, [onCountdownComplete]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -32,15 +36,14 @@ export default function CountdownScreen({
           return 0;
         } else {
           clearInterval(timer);
-          onCountdownComplete();
+          onCompleteRef.current();
           return 0;
         }
       });
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [onCountdownComplete]);
-
+  }, []);
   // Determine avatar and details
   const p1Name = player1?.displayName || "Scholar";
   const p1Avatar = player1?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p1Name}`;
