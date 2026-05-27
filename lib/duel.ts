@@ -132,7 +132,8 @@ export async function findOrCreateDuel(
     throw error;
   }
 
-  return data;
+  // RPC dengan RETURNS SETOF return array, ambil elemen pertama
+  return Array.isArray(data) ? data[0] : data;
 }
 
 /**
