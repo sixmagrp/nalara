@@ -15,6 +15,16 @@ export interface Lesson {
   videoId: string;
   duration: string;
   description: string;
+  /**
+   * Penjelasan materi panjang. Mendukung:
+   * - LaTeX inline: $rumus$
+   * - LaTeX display/block: $$rumus$$
+   * - Gambar: [IMG:https://url-gambar.com/img.png]
+   *           atau dengan alt: [IMG:https://url.com/img.png|Keterangan gambar]
+   * - Paragraf: pisahkan dengan baris kosong (\n\n)
+   * - Baris baru: \n
+   */
+  content?: string;
 }
 
 export interface ModuleData {
@@ -39,7 +49,37 @@ export const MODULES: ModuleData[] = [
     status: "core",
     lessons: [
       { id: 1, title: 'Menyimpulkan Pernyataan Logis', videoId: 'vDqOoI-4Z6M', duration: '12:15', description: 'Metode penarikan kesimpulan dari berbagai premis.' },
-      { id: 2, title: 'Analisis Diagram dan Tabel', videoId: 'L0_K_xXDM_E', duration: '14:30', description: 'Membaca data secara analitis untuk memecahkan masalah.' },
+      {
+        id: 2,
+        title: 'Analisis Diagram dan Tabel',
+        videoId: 'L0_K_xXDM_E',
+        duration: '14:30',
+        description: 'Membaca data secara analitis untuk memecahkan masalah.',
+        content: `Diagram dan tabel adalah alat utama untuk membaca data secara analitis. Sebelum menjawab soal, perhatikan selalu: judul, satuan sumbu, dan legenda.
+
+**Menghitung Selisih dan Rata-rata**
+
+Misalkan dua nilai data: $x_1$ dan $x_2$. Selisihnya ditulis:
+
+$$\\Delta x = x_2 - x_1$$
+
+Rata-rata ($\\bar{x}$) dari $n$ data dihitung dengan:
+
+$$\\bar{x} = \\frac{\\sum_{i=1}^{n} x_i}{n}$$
+
+**Contoh Soal**
+
+Sebuah tabel menunjukkan penjualan: bulan Januari $= 120$ unit, Februari $= 95$ unit, Maret $= 140$ unit. Rata-rata penjualan per bulan adalah:
+
+$$\\bar{x} = \\frac{120 + 95 + 140}{3} = \\frac{355}{3} \\approx 118{,}3 \\text{ unit}$$
+
+**Langkah Praktis Mengerjakan Soal Diagram**
+
+1. Baca judul dan satuan sumbu terlebih dahulu.
+2. Identifikasi nilai tertinggi dan terendah.
+3. Hitung selisih ($\\Delta x$) atau rata-rata ($\\bar{x}$) sesuai pertanyaan.
+4. Waspadai skala yang tidak dimulai dari nol — bisa menyesatkan visual.`,
+      },
       { id: 3, title: 'Logika Kuantitatif', videoId: 'm6_A8C6_A8C', duration: '15:10', description: 'Menerapkan logika pada pola angka sederhana.' },
       { id: 4, title: 'Kesesuaian Pernyataan', videoId: 'fL_K_xXDM_E', duration: '18:20', description: 'Menentukan pernyataan yang sejalan dengan paragraf deduktif.' },
       { id: 5, title: 'Silogisme Lanjutan', videoId: 'N9v_A8C6_A8C', duration: '13:40', description: 'Strategi menjawab soal-soal silogisme tiga premis.' },
@@ -145,7 +185,41 @@ export const MODULES: ModuleData[] = [
     domainKey: "Matematika SMA",
     status: "core",
     lessons: [
-      { id: 1, title: 'Limit dan Fungsi Turunan Calculus', videoId: 'BB1', duration: '22:45', description: 'Dasar-dasar theorema perhitungan laju perubahan.' },
+      {
+        id: 1,
+        title: 'Limit dan Fungsi Turunan Calculus',
+        videoId: 'BB1',
+        duration: '22:45',
+        description: 'Dasar-dasar theorema perhitungan laju perubahan.',
+        content: `Turunan (derivatif) mengukur laju perubahan suatu fungsi terhadap variabelnya. Secara formal, turunan fungsi $f(x)$ didefinisikan sebagai:
+
+$$f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}$$
+
+**Aturan Dasar Turunan**
+
+Beberapa aturan yang wajib dikuasai:
+
+Turunan pangkat: jika $f(x) = x^n$, maka $f'(x) = nx^{n-1}$
+
+Turunan hasil kali (product rule):
+$$[u \\cdot v]' = u'v + uv'$$
+
+Turunan hasil bagi (quotient rule):
+$$\\left[\\frac{u}{v}\\right]' = \\frac{u'v - uv'}{v^2}$$
+
+Turunan berantai (chain rule): jika $y = f(g(x))$, maka:
+$$\\frac{dy}{dx} = f'(g(x)) \\cdot g'(x)$$
+
+**Contoh**
+
+Tentukan turunan dari $f(x) = 3x^4 - 2x^2 + 5x - 7$.
+
+Menggunakan aturan pangkat pada setiap suku:
+$$f'(x) = 12x^3 - 4x + 5$$
+
+Nilai turunan di titik $x = 1$:
+$$f'(1) = 12(1)^3 - 4(1) + 5 = 12 - 4 + 5 = 13$$`,
+      },
       { id: 2, title: 'Matriks: Determinan & Invers', videoId: 'BB2', duration: '16:20', description: 'Sistem komputasi persamaaan linier metode matriks relasional.' },
       { id: 3, title: 'Kaidah Pencacahan & Limit Tak Terhingga', videoId: 'BB3', duration: '19:10', description: 'Penebakan nilai masa depan fungsi rasional besar.' },
       { id: 4, title: 'Trigonometri Lanjutan dan Identitas', videoId: 'BB4', duration: '24:30', description: 'Bukti teorema trigonometri kosinus, selisih dan jumlah sudut ganda.' },

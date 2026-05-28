@@ -34,7 +34,10 @@
       "Bash(npm run *)",
       "Bash(extract-text \"D:\\\\nalara\\\\NALARA_SocialLayer_PRD_v1.0.docx\")",
       "Bash(Select-Object Name, FullName, PSIsContainer)",
-      "Bash(xargs grep -l \"feed\\\\|Feed\")"
+      "Bash(xargs grep -l \"feed\\\\|Feed\")",
+      "Bash(cd /d D:\\\\nalara)",
+      "Bash(dir /s /b)",
+      "Bash(findstr framer *)"
     ]
   }
 }

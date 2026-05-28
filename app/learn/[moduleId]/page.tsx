@@ -208,51 +208,77 @@ export default function ModuleDetailPage() {
       {/* Video Popup Modal */}
       {selectedVideo && (
         <div className="fixed inset-0 z-[100] bg-[#131b2e]/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-[2.5rem] w-full max-w-2xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
-            <div className="relative aspect-video bg-black">
-              <iframe 
+          <div className="bg-white rounded-[2.5rem] w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl animate-in zoom-in-95 duration-300 overflow-hidden">
+            {/* Video — fixed, tidak ikut scroll */}
+            <div className="relative aspect-video bg-black shrink-0">
+              <iframe
                 className="w-full h-full"
                 src={`https://www.youtube.com/embed/${selectedVideo.videoId}?autoplay=1`}
                 title={selectedVideo.title}
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
-              ></iframe>
-
-              <button 
-                onClick={() => setSelectedVideo(null)} 
+              />
+              <button
+                onClick={() => setSelectedVideo(null)}
                 className="absolute -top-12 right-0 w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/40 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-8">
-              <div className="flex justify-between items-start mb-4">
+
+            {/* Konten — scrollable */}
+            <div className="overflow-y-auto flex-1 p-8">
+              {/* Header: judul + tombol complete */}
+              <div className="flex justify-between items-start mb-3">
                 <div>
                   <h3 className="text-2xl font-black text-[#131b2e]">{selectedVideo.title}</h3>
-                  <p className="text-[#464554] text-sm leading-relaxed">
+                  <p className="text-[#464554] text-sm">
                     Module {moduleId} • Lesson {selectedVideo.id}
                   </p>
                 </div>
                 {completedLessons.includes(selectedVideo.id) ? (
-                  <div className="flex items-center gap-2 text-green-600 font-bold bg-green-50 px-4 py-2 rounded-full">
+                  <div className="flex items-center gap-2 text-green-600 font-bold bg-green-50 px-4 py-2 rounded-full shrink-0">
                     <CheckCircle2 className="w-5 h-5" /> Completed
                   </div>
                 ) : (
-                  <button 
+                  <button
                     onClick={() => handleCompleteLesson(selectedVideo.id)}
-                    className="bg-[#2a14b4] text-white font-bold px-6 py-2 rounded-full hover:bg-[#1e0e8c] transition-colors flex items-center gap-2"
+                    className="bg-[#2a14b4] text-white font-bold px-6 py-2 rounded-full hover:bg-[#1e0e8c] transition-colors flex items-center gap-2 shrink-0"
                   >
                     Mark as Complete
                   </button>
                 )}
               </div>
+
+              {/* Deskripsi singkat */}
               <p className="text-[#464554] text-sm leading-relaxed mb-6">
                 <MathRenderer text={selectedVideo.description} />
               </p>
-              <button 
+
+              {/* Materi Pendukung — tampil jika ada field content */}
+              {selectedVideo.content && (
+                <>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="h-px flex-1 bg-slate-100" />
+                    <div className="flex items-center gap-2 px-3 py-1 bg-indigo-50 rounded-full">
+                      <Lightbulb className="w-3.5 h-3.5 text-[#2a14b4]" />
+                      <span className="text-xs font-bold text-[#2a14b4] uppercase tracking-widest">Materi Pendukung</span>
+                    </div>
+                    <div className="h-px flex-1 bg-slate-100" />
+                  </div>
+                  <MathRenderer
+                    text={selectedVideo.content}
+                    block
+                    className="text-[#464554] text-sm leading-relaxed"
+                  />
+                </>
+              )}
+
+              {/* Tombol tutup */}
+              <button
                 onClick={() => setSelectedVideo(null)}
-                className="w-full bg-[#f2f3ff] text-[#2a14b4] font-bold py-4 rounded-full hover:bg-[#e0e4ff] transition-colors active:scale-[0.98]"
+                className="w-full mt-6 bg-[#f2f3ff] text-[#2a14b4] font-bold py-4 rounded-full hover:bg-[#e0e4ff] transition-colors active:scale-[0.98]"
               >
                 Close Player
               </button>

@@ -6,15 +6,67 @@ import Image from 'next/image';
 
 interface MathRendererProps {
   text: string;
+  /** false = inline (default), true = block/paragraph mode dengan newline & gambar */
   block?: boolean;
+  className?: string;
 }
 
-// Load KaTeX CSS only once on first render (lazy loaded)
 let katexCssLoaded = false;
 
-export default function MathRenderer({ text, block = false }: MathRendererProps) {
+function renderMathHtml(math: string, displayMode: boolean): string {
+  try {
+    return katex.renderToString(math, { displayMode, throwOnError: false });
+  } catch {
+    return math;
+  }
+}
+
+// Tokenize satu baris menjadi node: teks biasa, inline math, block math, gambar
+function tokenizeLine(line: string, lineKey: string): React.ReactNode[] {
+  const tokens = line.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$|\[IMG:[^\]]+\])/);
+  return tokens.filter(Boolean).map((token, i) => {
+    const key = `${lineKey}-${i}`;
+
+    if (token.startsWith('$$') && token.endsWith('$$')) {
+      const html = renderMathHtml(token.slice(2, -2), true);
+      return (
+        <span
+          key={key}
+          className="block overflow-x-auto my-2 text-center"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      );
+    }
+
+    if (token.startsWith('$') && token.endsWith('$') && token.length > 2) {
+      const html = renderMathHtml(token.slice(1, -1), false);
+      return <span key={key} dangerouslySetInnerHTML={{ __html: html }} />;
+    }
+
+    if (token.startsWith('[IMG:') && token.endsWith(']')) {
+      // Format: [IMG:url] atau [IMG:url|alt text]
+      const inner = token.slice(5, -1);
+      const [url, alt = 'Gambar materi'] = inner.split('|');
+      return (
+        <span key={key} className="block my-4">
+          <Image
+            src={url.trim()}
+            alt={alt.trim()}
+            width={720}
+            height={480}
+            unoptimized
+            className="max-w-full h-auto rounded-2xl shadow-md border border-slate-100"
+          />
+        </span>
+      );
+    }
+
+    return <span key={key}>{token}</span>;
+  });
+}
+
+export default function MathRenderer({ text, block = false, className }: MathRendererProps) {
   useEffect(() => {
-    // Dynamically load KaTeX CSS only when component is used
     if (!katexCssLoaded) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -26,58 +78,32 @@ export default function MathRenderer({ text, block = false }: MathRendererProps)
 
   if (!text) return null;
 
-  const renderMath = (math: string, isBlock: boolean) => {
-    try {
-      const html = katex.renderToString(math, {
-        displayMode: isBlock,
-        throwOnError: false,
-      });
-      return <span dangerouslySetInnerHTML={{ __html: html }} />;
-    } catch (e) {
-      console.error('Katex error:', e);
-      return <span>{math}</span>;
-    }
-  };
-
-  // If the text has $ markers or [IMG:] markers, we need to split and render parts
-  if (text.includes('$') || text.includes('[IMG:')) {
-    // Split by $$...$$, $...$, and [IMG:...]
-    const parts = text.split(/(\$\$.*?\$\$|\$.*?\$|\[IMG:.*?\])/g);
+  // Block mode: render paragraf, newline, LaTeX, dan gambar secara penuh
+  if (block || text.includes('\n')) {
+    const paragraphs = text.split(/\n\n+/);
     return (
-      <span className="flex flex-col gap-2">
-        {parts.map((part, i) => {
-          if (part.startsWith('$$') && part.endsWith('$$')) {
-            return <span key={i}>{renderMath(part.slice(2, -2), true)}</span>;
-          }
-          if (part.startsWith('$') && part.endsWith('$')) {
-            return <span key={i}>{renderMath(part.slice(1, -1), false)}</span>;
-          }
-          if (part.startsWith('[IMG:') && part.endsWith(']')) {
-            const url = part.slice(5, -1);
-            return (
-              <Image 
-                key={i} 
-                src={url} 
-                alt="Content Visual" 
-                width={800}
-                height={600}
-                unoptimized
-                className="max-w-full h-auto rounded-xl shadow-sm border border-slate-100 my-2 self-start" 
-              />
-            );
-          }
-          return <span key={i}>{part}</span>;
+      <div className={className}>
+        {paragraphs.map((para, pi) => {
+          const lines = para.split('\n');
+          return (
+            <p key={pi} className="mb-4 last:mb-0 leading-relaxed">
+              {lines.map((line, li) => (
+                <span key={li}>
+                  {tokenizeLine(line, `${pi}-${li}`)}
+                  {li < lines.length - 1 && <br />}
+                </span>
+              ))}
+            </p>
+          );
         })}
-      </span>
+      </div>
     );
   }
 
-  // If no $ markers but contains common math symbols/commands, 
-  // we can check if it looks like LaTeX.
-  const isLikelyMath = /[\\]|[\^]|[_]|[{]|[}]/.test(text);
-  if (isLikelyMath && !text.includes(' ')) {
-    return renderMath(text, block);
-  }
-
-  return <span>{text}</span>;
+  // Inline mode: satu baris, tanpa pembungkus <div>
+  return (
+    <span className={className}>
+      {tokenizeLine(text, 'inline')}
+    </span>
+  );
 }
