@@ -21,20 +21,22 @@ export function Navbar() {
       >
         NALARA
       </Link>
-      <nav className="hidden md:flex items-center gap-8 font-medium text-slate-600">
-        <Link href="/dashboard" className="hover:text-indigo-600 transition-colors">
-          {t('common.dashboard')}
-        </Link>
-        <Link href="/practice" className="hover:text-indigo-600 transition-colors">
-          {t('common.practice')}
-        </Link>
-        <Link href="/tryout" className="hover:text-indigo-600 transition-colors">
-          {t('common.tryout')}
-        </Link>
-        <Link href="/mastery" className="hover:text-indigo-600 transition-colors">
-          {t('common.mastery')}
-        </Link>
-      </nav>
+      {user && (
+        <nav className="hidden md:flex items-center gap-8 font-medium text-slate-600">
+          <Link href="/dashboard" className="hover:text-indigo-600 transition-colors">
+            {t('common.dashboard')}
+          </Link>
+          <Link href="/practice" className="hover:text-indigo-600 transition-colors">
+            {t('common.practice')}
+          </Link>
+          <Link href="/tryout" className="hover:text-indigo-600 transition-colors">
+            {t('common.tryout')}
+          </Link>
+          <Link href="/mastery" className="hover:text-indigo-600 transition-colors">
+            {t('common.mastery')}
+          </Link>
+        </nav>
+      )}
       <div className="flex items-center gap-4">
         {user ? (
           <>

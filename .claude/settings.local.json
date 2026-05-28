@@ -37,7 +37,9 @@
       "Bash(xargs grep -l \"feed\\\\|Feed\")",
       "Bash(cd /d D:\\\\nalara)",
       "Bash(dir /s /b)",
-      "Bash(findstr framer *)"
+      "Bash(findstr framer *)",
+      "mcp__Claude_in_Chrome__navigate",
+      "mcp__Claude_in_Chrome__computer"
     ]
   }
 }

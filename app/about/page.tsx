@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
+import { Navbar } from "@/components/layout/Navbar";
 import {
   Lightbulb,
   Heart,
@@ -18,9 +19,6 @@ import {
   Trophy,
   Zap,
   BarChart3,
-  Play,
-  Star,
-  ChevronRight,
   Brain,
 } from "lucide-react";
 
@@ -80,22 +78,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-[#faf8ff] font-sans selection:bg-indigo-100 selection:text-indigo-900">
 
-      {/* ── Minimal Header ─────────────────────────────────────────── */}
-      <header className="fixed top-0 w-full px-6 py-4 flex justify-between items-center bg-white/80 backdrop-blur-xl z-50 border-b border-slate-100">
-        <Link href="/" className="text-2xl font-black tracking-tighter text-indigo-600">
-          NALARA
-        </Link>
-        <div className="flex items-center gap-3">
-          <Link href="/" className="text-sm font-medium text-slate-500 hover:text-slate-800 transition-colors hidden sm:block">
-            Beranda
-          </Link>
-          <Link href="/auth">
-            <button className="h-9 px-5 text-sm font-bold rounded-full bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shadow-md shadow-indigo-200 flex items-center gap-1.5">
-              Mulai Gratis <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </Link>
-        </div>
-      </header>
+      <Navbar />
 
       <main>
 
@@ -116,13 +99,14 @@ export default function AboutPage() {
             />
           </div>
 
-          <div className="max-w-4xl mx-auto relative z-10">
+          <div className="max-w-6xl mx-auto relative z-10 flex flex-col items-center text-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
+              className="mb-6"
             >
-              <span className="inline-block px-4 py-2 bg-indigo-50 text-indigo-600 text-xs font-bold tracking-widest uppercase rounded-full border border-indigo-100 mb-6">
+              <span className="inline-block px-4 py-2 bg-indigo-50 text-indigo-600 text-xs font-bold tracking-widest uppercase rounded-full border border-indigo-100">
                 Tentang Kami
               </span>
             </motion.div>
