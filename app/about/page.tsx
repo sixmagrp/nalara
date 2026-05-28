@@ -163,7 +163,7 @@ export default function AboutPage() {
                 </div>
                 <Quote className="w-10 h-10 text-white/20 mb-6" />
                 <blockquote className="text-white text-2xl md:text-3xl font-bold leading-relaxed mb-8 relative z-10">
-                  "Kami tidak ingin memberimu jawaban. Kami ingin memberimu cara berpikir untuk menemukan jawaban itu sendiri."
+                  &ldquo;Kami tidak ingin memberimu jawaban. Kami ingin memberimu cara berpikir untuk menemukan jawaban itu sendiri.&rdquo;
                 </blockquote>
                 <p className="text-white/60 font-semibold text-sm uppercase tracking-widest relative z-10">
                   — Misi NALARA
@@ -464,11 +464,11 @@ export default function AboutPage() {
                 <div className="p-10 md:p-14">
                   <Quote className="w-8 h-8 text-indigo-200 mb-6" />
                   <p className="text-[#131b2e] text-xl md:text-2xl font-medium leading-relaxed mb-6">
-                    "Saya menghabiskan bertahun-tahun membimbing siswa yang sebenarnya cerdas, tapi sudah meyakini diri mereka 'tidak bisa matematika'. Masalahnya bukan di kemampuan mereka — tapi di cara mereka diajarkan. Mereka dilatih mencocokkan pola, bukan bernalar."
+                    &ldquo;Saya menghabiskan bertahun-tahun membimbing siswa yang sebenarnya cerdas, tapi sudah meyakini diri mereka &apos;tidak bisa matematika&apos;. Masalahnya bukan di kemampuan mereka — tapi di cara mereka diajarkan. Mereka dilatih mencocokkan pola, bukan bernalar.&rdquo;
                   </p>
                   <p className="text-[#5a5875] text-lg leading-relaxed mb-8">
                     NALARA lahir dari keinginan untuk menskalakan momen{" "}
-                    <em className="text-indigo-600 font-semibold">"aha!"</em> itu —
+                    <em className="text-indigo-600 font-semibold">&ldquo;aha!&rdquo;</em> itu —
                     saat seorang siswa berhenti mencoba mengingat apa yang harus dilakukan,
                     dan mulai memahami apa yang masuk akal.
                   </p>
