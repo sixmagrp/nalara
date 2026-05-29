@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Lightbulb, CheckCircle2, ArrowRight, Play, X, Check } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { MODULES, Lesson } from '@/lib/modules';
+import { logActivity } from '@/lib/feed';
 import MathRenderer from '@/components/MathRenderer';
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy } from 'lucide-react';
@@ -68,12 +69,19 @@ export default function ModuleDetailPage() {
       const currentGems = metadata?.gems || 0;
       const currentPoints = metadata?.totalPoints || 0;
 
+      const isNowComplete =
+        moduleData &&
+        updatedModuleCompleted.length >= moduleData.totalLessons;
+
       updateProfile({
         completedLessons: newCompletedLessons,
         gems: currentGems + 50,
         totalPoints: currentPoints + 250
       }).then(() => {
         console.log('[LEARN] ✅ Profile saved completed lesson successfully');
+        if (isNowComplete && user) {
+          logActivity(user.uid, "module_completed", { module: moduleData!.title });
+        }
       }).catch((error) => {
         console.error('[LEARN] ❌ Error saving completed lesson:', error);
       });

@@ -7,10 +7,32 @@ import Image from "next/image";
 import { ArrowLeft, Lock, Flame, Award, Swords } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
-import { getFollowStatus, getFollowCounts, type FollowCounts } from "@/lib/social";
+import { getFollowStatus, getFollowCounts, toNalaraId, type FollowCounts } from "@/lib/social";
 import FollowButton from "@/components/FollowButton";
 import StudentCard from "@/components/StudentCard";
 import type { UserProfile } from "@/lib/types";
+
+function NalaraIdBadge({ userId }: { userId: string }) {
+  const [copied, setCopied] = useState(false);
+  const nalId = toNalaraId(userId);
+
+  function handleCopy() {
+    navigator.clipboard.writeText(nalId).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  }
+
+  return (
+    <button
+      onClick={handleCopy}
+      title="Salin Nalara ID"
+      className="mt-1 inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-mono text-slate-500 transition-colors"
+    >
+      {copied ? "Tersalin!" : nalId}
+    </button>
+  );
+}
 
 export default function PublicProfilePage() {
   const { id } = useParams<{ id: string }>();
@@ -141,6 +163,7 @@ export default function PublicProfilePage() {
         {/* Name */}
         <div>
           <h1 className="text-2xl font-black text-slate-900">{displayName}</h1>
+          <NalaraIdBadge userId={id} />
           {/* Follow counts */}
           <p className="text-slate-500 text-sm mt-1 font-medium">
             <span className="text-slate-900 font-bold">{counts.followers.toLocaleString()}</span>

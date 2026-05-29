@@ -1,6 +1,21 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+async function logActivityAdmin(
+  supabase: ReturnType<typeof createAdminClient>,
+  actorId: string,
+  type: string,
+  metadata: Record<string, any>,
+  targetId?: string
+) {
+  await supabase.from("activity_feed").insert({
+    actor_id: actorId,
+    activity_type: type,
+    metadata,
+    ...(targetId ? { target_id: targetId } : {}),
+  });
+}
+
 export async function POST(req: Request) {
   try {
     const { sessionId } = await req.json();
@@ -186,6 +201,33 @@ export async function POST(req: Request) {
     if (updateSessionError) {
       console.error("[DUEL SCORING] Failed to update duel_sessions status:", updateSessionError.message);
       return NextResponse.json({ error: "Failed to finalize duel session" }, { status: 500 });
+    }
+
+    // 6. Log activity feed for both players
+    const p1Name = updatedSession.player_1_profile?.displayName ?? "Scholar";
+    const p2Name = updatedSession.player_2_profile?.displayName ?? "Scholar";
+    const subtest = updatedSession.subtest ?? "";
+
+    if (p1Id) {
+      const p1Type = !p2Id || winnerId === p1Id ? "duel_win" : (winnerId === null ? "duel_draw" : "duel_loss");
+      await logActivityAdmin(supabase, p1Id, p1Type, {
+        opponent: p2Name,
+        score: p1Score,
+        opponent_score: p2Score,
+        subtest,
+        duel_id: sessionId,
+      }, p2Id ?? undefined);
+    }
+
+    if (p2Id) {
+      const p2Type = winnerId === p2Id ? "duel_win" : (winnerId === null ? "duel_draw" : "duel_loss");
+      await logActivityAdmin(supabase, p2Id, p2Type, {
+        opponent: p1Name,
+        score: p2Score,
+        opponent_score: p1Score,
+        subtest,
+        duel_id: sessionId,
+      }, p1Id);
     }
 
     return NextResponse.json({

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
+import { logActivity } from "@/lib/feed";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -19,6 +20,9 @@ export async function followUser(targetId: string): Promise<void> {
     .insert({ follower_id: user.id, following_id: targetId });
 
   if (error) throw error;
+
+  // Notify the followed user in their feed (fire-and-forget)
+  logActivity(user.id, "followed_you", {}, targetId);
 }
 
 export async function unfollowUser(targetId: string): Promise<void> {
@@ -124,6 +128,34 @@ export async function getFollowersList(profileId: string): Promise<FollowListIte
 
   if (pErr) throw pErr;
   return (profiles ?? []) as FollowListItem[];
+}
+
+// ─── Search ───────────────────────────────────────────────────────────────────
+
+/** Search profiles by display_name (ILIKE) or Nalara ID prefix ("nal-xxxxxx"). */
+export async function searchUsers(query: string): Promise<FollowListItem[]> {
+  const supabase = createClient();
+  const isNalId = query.toLowerCase().startsWith("nal-");
+  let qb = supabase
+    .from("profiles")
+    .select("id, display_name, photo_url, current_level, total_points, is_public_card")
+    .limit(10);
+
+  if (isNalId) {
+    const shortId = query.slice(4).toLowerCase();
+    qb = qb.ilike("id", `${shortId}%`);
+  } else {
+    qb = qb.ilike("display_name", `%${query}%`);
+  }
+
+  const { data, error } = await qb;
+  if (error) throw error;
+  return (data ?? []) as FollowListItem[];
+}
+
+/** Derive the Nalara display ID from a UUID (client-only, never persisted). */
+export function toNalaraId(uuid: string): string {
+  return "nal-" + uuid.replace(/-/g, "").slice(0, 6).toLowerCase();
 }
 
 /** Profiles of users that `profileId` follows. */

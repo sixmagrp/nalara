@@ -213,22 +213,24 @@ export async function submitAnswers(
 }
 
 /**
- * Cancels matchmaking by deleting the session (prevents stale cancelled sessions).
+ * Soft-cancels a waiting matchmaking session so historical data is preserved
+ * and the RPC matchmaker can filter out cancelled rows.
  */
 export async function cancelMatchmaking(sessionId: string) {
   const supabase = createClient();
 
   const { error } = await supabase
     .from("duel_sessions")
-    .delete()
-    .eq("id", sessionId);
+    .update({ status: "cancelled", updated_at: new Date().toISOString() })
+    .eq("id", sessionId)
+    .eq("status", "waiting"); // only cancel if still waiting — avoids touching active games
 
   if (error) {
-    console.error("[DUEL CANCEL] Error deleting session:", error);
+    console.error("[DUEL CANCEL] Error cancelling session:", error);
     throw error;
   }
 
-  console.log("[DUEL CANCEL] Session deleted successfully:", sessionId);
+  console.log("[DUEL CANCEL] Session cancelled successfully:", sessionId);
 }
 
 /**

@@ -26,6 +26,7 @@ import {
   Brain,
   Loader2,
 } from "lucide-react";
+import ActivityFeed from "@/components/dashboard/ActivityFeed";
 import { MODULES as MODULES_DATA } from "@/lib/modules";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -769,6 +770,9 @@ export default function DashboardPage() {
           </div>
         </Card>
       </section>
+
+      {/* ── Activity Feed ── */}
+      <ActivityFeed userId={user.uid} />
 
       {/* ── Recommended Videos ── */}
       <VideoSection />

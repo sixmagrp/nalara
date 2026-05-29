@@ -8,8 +8,9 @@ import { findOrCreateDuel, cancelMatchmaking, subscribeToDuel } from "@/lib/duel
 import LobbyScreen from "@/components/duel/LobbyScreen";
 import WaitingScreen from "@/components/duel/WaitingScreen";
 import ChallengeTab from "@/components/duel/ChallengeTab";
+import FindPeopleTab from "@/components/duel/FindPeopleTab";
 import StudentCardModal from "@/components/StudentCardModal";
-import { Swords, Zap } from "lucide-react";
+import { Swords, Zap, Search } from "lucide-react";
 
 export default function DuelHubPage() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function DuelHubPage() {
   const [selectedSubtest, setSelectedSubtest] = useState("");
   const [currentSession, setCurrentSession] = useState<any>(null);
   
-  const [activeTab, setActiveTab] = useState<"arena" | "tantang">("arena");
+  const [activeTab, setActiveTab] = useState<"arena" | "tantang" | "cari">("arena");
   const [recentDuels, setRecentDuels] = useState<any[]>([]);
   const [profileModal, setProfileModal] = useState<{ userId: string; profile: any } | null>(null);
   const [stats, setStats] = useState({
@@ -34,6 +35,12 @@ export default function DuelHubPage() {
   // Unsubscribe function ref
   const unsubscribeRef = React.useRef<(() => void) | null>(null);
 
+  // Ref to track latest isSearching value in cleanup closures
+  const isSearchingRef = React.useRef(isSearching);
+  useEffect(() => {
+    isSearchingRef.current = isSearching;
+  }, [isSearching]);
+
   useEffect(() => {
     if (user) {
       fetchRecentDuelsAndStats();
@@ -41,13 +48,24 @@ export default function DuelHubPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  // Clean up subscription on unmount
+  // Safety net: if isSearching flips to false while a session still exists, ensure DB is cleaned up
+  useEffect(() => {
+    if (!isSearching && currentSession?.id) {
+      cancelMatchmaking(currentSession.id).catch((err) =>
+        console.error("[DUEL HUB] Safety-net cancel failed:", err)
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSearching]);
+
+  // Cancel matchmaking on unmount if still searching
   useEffect(() => {
     return () => {
-      if (unsubscribeRef.current) {
-        unsubscribeRef.current();
+      if (isSearchingRef.current) {
+        handleCancelMatchmaking();
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchRecentDuelsAndStats = async () => {
@@ -131,7 +149,7 @@ export default function DuelHubPage() {
         setCurrentSession(updatedSession);
         if (updatedSession.status === "countdown") {
           // Opponent joined, unsubscribe and route
-          if (unsubscribeRef.current) unsubscribeRef.current();
+          if (unsubscribeRef.current) { unsubscribeRef.current(); unsubscribeRef.current = null; }
           router.push(`/duel/${updatedSession.id}`);
         }
       });
@@ -151,7 +169,7 @@ export default function DuelHubPage() {
           if (data?.status === "countdown") {
             console.log("[DUEL HUB] Polling detected countdown, routing...");
             clearInterval(pollInterval);
-            if (unsubscribeRef.current) unsubscribeRef.current();
+            if (unsubscribeRef.current) { unsubscribeRef.current(); unsubscribeRef.current = null; }
             router.push(`/duel/${data.id}`);
           }
         } catch (err) {
@@ -173,6 +191,11 @@ export default function DuelHubPage() {
   };
 
   const handleCancelMatchmaking = async () => {
+    // Guard: set false first to prevent double-call
+    if (!isSearchingRef.current && !currentSession?.id) return;
+
+    setIsSearching(false);
+
     if (unsubscribeRef.current) {
       unsubscribeRef.current();
       unsubscribeRef.current = null;
@@ -187,7 +210,6 @@ export default function DuelHubPage() {
     }
 
     setCurrentSession(null);
-    setIsSearching(false);
   };
 
   if (authLoading || loadingHistory) {
@@ -236,6 +258,17 @@ export default function DuelHubPage() {
             <Zap className="w-4 h-4" />
             Tantang
           </button>
+          <button
+            onClick={() => setActiveTab("cari")}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black transition-all duration-200 ${
+              activeTab === "cari"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-400 hover:text-slate-600"
+            }`}
+          >
+            <Search className="w-4 h-4" />
+            Cari
+          </button>
         </div>
       </div>
 
@@ -249,7 +282,7 @@ export default function DuelHubPage() {
         />
       ) : (
         <div className="w-full max-w-4xl mx-auto px-4 py-6">
-          <ChallengeTab />
+          {activeTab === "tantang" ? <ChallengeTab /> : <FindPeopleTab />}
         </div>
       )}
 
