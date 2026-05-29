@@ -87,6 +87,7 @@ export default function ModuleDetailPage() {
       });
     }
 
+    // eslint-disable-next-line react-hooks/purity
     setPointsGain({ amount: 250, id: Date.now() });
     setTimeout(() => setPointsGain(null), 2000);
     setSelectedVideo(null);
