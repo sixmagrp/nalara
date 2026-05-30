@@ -44,7 +44,8 @@
       "Bash(python scripts/office/unpack.py \"D:\\\\nalara\\\\Nalara_Design_System_v2_PRD.docx\" \"D:\\\\nalara\\\\prd_unpacked_v2/\")",
       "Bash(pandoc \"D:\\\\nalara\\\\Nalara_Design_System_v2_PRD.docx\" -t markdown)",
       "Bash(py -3 -c ' *)",
-      "Bash(dir D:\\\\nalara /b)"
+      "Bash(dir D:\\\\nalara /b)",
+      "Bash(mkdir -p \"D:\\\\nalara\\\\app\\\\learn\\\\[moduleId]\\\\[lessonId]\")"
     ]
   }
 }

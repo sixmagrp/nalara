@@ -810,124 +810,158 @@ export default function DashboardPage() {
       {/* ── Recommended Videos ── */}
       <VideoSection />
 
-      {/* ── Cosmic Voyage (Roadmap) ── */}
-      <section className="pt-12 pb-20 overflow-hidden">
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
+      {/* ── Scholar's Journey (Level Roadmap) ── */}
+      <section className="pt-10 pb-20">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="mb-8"
         >
-          <span className="text-[#22C55E] font-bold tracking-widest text-xs uppercase mb-2 block">Your Journey</span>
-          <h2 className="text-4xl font-black tracking-tight text-slate-900">Cosmic Voyage</h2>
-          <p className="text-slate-500 mt-2">Progress through levels to unlock new mathematical dimensions</p>
+          <span className="text-[#22C55E] font-black tracking-[0.2em] text-[10px] uppercase mb-1 block">Your Journey</span>
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-3xl font-black tracking-tight text-slate-900">Scholar's Path</h2>
+              <p className="text-slate-500 text-sm mt-1">Click any station to unlock its secrets</p>
+            </div>
+            {/* Compact progress pill */}
+            <div className="flex items-center gap-2 bg-[#1A2E1F] px-4 py-2 rounded-full shrink-0">
+              <span className="text-white font-black text-sm">Lv.{userProfile?.currentLevel || 1}</span>
+              <span className="text-white/30 text-xs">/ {LEVELS.length}</span>
+            </div>
+          </div>
         </motion.div>
 
-        <div className="relative max-w-4xl mx-auto px-4">
-          {/* Immersive Space Background */}
-          <div className="absolute inset-0 rounded-[3rem] bg-[#0a0b1e] overflow-hidden shadow-2xl perspective-1000">
-            <div className="absolute inset-0 opacity-40">
-              {STARS.map((star) => (
-                <div
-                  key={star.id}
-                  className="absolute bg-white rounded-full"
-                  style={{
-                    width: star.width,
-                    height: star.height,
-                    top: star.top,
-                    left: star.left,
-                    opacity: star.opacity,
-                    animation: `pulse ${star.animationDelay} infinite`,
-                  }}
-                />
-              ))}
-            </div>
-            <div className="absolute top-20 left-10 w-64 h-64 bg-[#22C55E]/20 rounded-full blur-[100px]" />
-            <div className="absolute bottom-40 right-10 w-80 h-80 bg-purple-600/20 rounded-full blur-[120px]" />
-            
-            {/* Scroll animated space elements */}
-            <motion.div
-              animate={{ y: [0, -30, 0], scale: [1, 1.1, 1] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute top-[20%] right-[15%] w-32 h-32 rounded-full bg-gradient-to-br from-[#22C55E]/10 to-purple-600/10 border border-[#22C55E]/20 shadow-[0_0_30px_rgba(34,197,94,0.2)] backdrop-blur-sm"
-            />
-            <motion.div
-              animate={{ x: [0, 20, 0], y: [0, -20, 0] }}
-              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute bottom-[30%] left-[10%] w-24 h-24 rounded-full bg-gradient-to-br from-purple-400/20 to-pink-600/20 shadow-[inset_-8px_-8px_15px_rgba(0,0,0,0.4)] backdrop-blur-sm"
-            />
-            <motion.div
-              animate={{ rotate: 360, scale: [1, 1.05, 1] }}
-              transition={{ rotate: { duration: 20, repeat: Infinity, ease: "linear" }, scale: { duration: 4, repeat: Infinity, ease: "easeInOut" } }}
-              className="absolute top-[50%] right-[10%] w-48 h-48 rounded-full border-[1px] border-[#22C55E]/20 border-dashed"
-            />
+        {/* Level progress strip */}
+        <div className="flex gap-1 mb-5">
+          {LEVELS.map((l) => {
+            const cur = userProfile?.currentLevel || 1;
+            return (
+              <div
+                key={l.id}
+                className={`h-1 flex-1 rounded-full transition-all duration-700 ${
+                  cur === l.id
+                    ? "bg-[#22C55E] shadow-[0_0_8px_rgba(34,197,94,0.8)]"
+                    : cur > l.id
+                    ? "bg-[#22C55E]/50"
+                    : "bg-[#E2F0E8]"
+                }`}
+              />
+            );
+          })}
+        </div>
+
+        {/* Forest path container */}
+        <div className="relative rounded-[2rem] overflow-hidden bg-gradient-to-b from-[#1A2E1F] to-[#0D1F15] border border-[#22C55E]/10 shadow-2xl">
+          {/* Dot grid texture */}
+          <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#22C55E_1px,transparent_1px)] [background-size:22px_22px] pointer-events-none" />
+          {/* Ambient glows */}
+          <div className="absolute top-16 left-8 w-80 h-80 bg-[#22C55E]/10 rounded-full blur-[120px] pointer-events-none" />
+          <div className="absolute bottom-16 right-8 w-64 h-64 bg-[#22C55E]/6 rounded-full blur-[100px] pointer-events-none" />
+          {/* Firefly particles */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            {STARS.slice(0, 20).map((star) => (
+              <div
+                key={star.id}
+                className="absolute bg-[#22C55E] rounded-full"
+                style={{
+                  width: star.width,
+                  height: star.height,
+                  top: star.top,
+                  left: star.left,
+                  opacity: Number(star.opacity) * 0.3,
+                  animation: `pulse ${star.animationDelay} infinite`,
+                }}
+              />
+            ))}
           </div>
 
-          <div className="relative z-10 py-20 flex flex-col items-center gap-24">
+          {/* Central track line */}
+          <div className="absolute left-1/2 top-8 bottom-8 w-px -translate-x-1/2 bg-gradient-to-b from-[#22C55E]/40 via-[#22C55E]/15 to-transparent pointer-events-none" />
+
+          <div className="relative z-10 px-4 sm:px-10 py-8 flex flex-col gap-3">
             {LEVELS.map((levelObj, i) => {
               const lvl = levelObj.id;
               const isUnlocked = (userProfile?.currentLevel || 1) >= lvl;
               const isCurrent = (userProfile?.currentLevel || 1) === lvl;
+              const isLeft = i % 2 === 0;
 
               return (
-                <motion.div 
-                  initial={{ opacity: 0, y: 50, scale: 0.9 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                  key={lvl} 
-                  className={`relative flex items-center gap-4 sm:gap-12 w-full max-w-lg ${i % 2 === 0 ? "flex-row" : "flex-row-reverse"}`}
+                <motion.div
+                  key={lvl}
+                  initial={{ opacity: 0, x: isLeft ? -24 : 24 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ delay: i * 0.04, type: "spring", stiffness: 280, damping: 24 }}
+                  className={`flex items-center gap-3 ${isLeft ? "flex-row" : "flex-row-reverse"}`}
                 >
-                  <div className={`relative group/node w-1/2 flex ${i % 2 === 0 ? "justify-end" : "justify-start"}`}>
+                  {/* Info card */}
+                  <motion.button
+                    whileHover={isUnlocked ? { scale: 1.02, y: -1 } : {}}
+                    whileTap={isUnlocked ? { scale: 0.98 } : {}}
+                    onClick={() => setSelectedLevel(levelObj)}
+                    className={`flex-1 flex items-center gap-3 px-4 py-3.5 rounded-2xl border text-left transition-all duration-200 ${
+                      isCurrent
+                        ? "bg-[#22C55E]/15 border-[#22C55E]/35 shadow-[0_0_28px_rgba(34,197,94,0.1)]"
+                        : isUnlocked
+                        ? "bg-white/[0.06] border-white/10 hover:bg-white/[0.10] hover:border-white/20 cursor-pointer"
+                        : "bg-white/[0.02] border-white/5 opacity-45 cursor-default"
+                    }`}
+                  >
+                    {/* Icon badge */}
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 ${
+                      isCurrent ? "bg-[#22C55E]/25" : isUnlocked ? "bg-white/8" : "bg-white/4"
+                    }`}>
+                      {isUnlocked ? levelObj.icon : <Lock className="w-4 h-4 text-slate-600" />}
+                    </div>
+
+                    {/* Text */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className={`font-black text-sm leading-none ${isUnlocked ? "text-white" : "text-slate-600"}`}>
+                          {levelObj.name}
+                        </span>
+                        {isCurrent && (
+                          <span className="text-[9px] font-black uppercase tracking-widest bg-[#22C55E] text-white px-2 py-0.5 rounded-full leading-none">
+                            Here
+                          </span>
+                        )}
+                      </div>
+                      <p className={`text-[10px] mt-1 leading-relaxed line-clamp-1 ${
+                        isCurrent ? "text-[#22C55E]/70" : isUnlocked ? "text-white/35" : "text-slate-700"
+                      }`}>{levelObj.benefits}</p>
+                    </div>
+
+                    {/* Level number */}
+                    <span className={`text-xs font-black shrink-0 tabular-nums ${
+                      isCurrent ? "text-[#22C55E]" : isUnlocked ? "text-white/25" : "text-slate-700"
+                    }`}>
+                      {lvl < 10 ? `0${lvl}` : lvl}
+                    </span>
+                  </motion.button>
+
+                  {/* Central node */}
+                  <div className="relative flex-shrink-0 w-9 flex justify-center">
                     {isCurrent && (
                       <motion.div
-                        className="absolute inset-0 bg-[#22C55E] rounded-full z-0"
-                        animate={{ scale: [1, 1.4], opacity: [0.6, 0] }}
-                        transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
+                        className="absolute inset-0 bg-[#22C55E] rounded-full"
+                        animate={{ scale: [1, 2], opacity: [0.5, 0] }}
+                        transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
                       />
                     )}
-                    <motion.div
-                      whileHover={{ scale: 1.1 }}
-                      onClick={() => setSelectedLevel(levelObj)}
-                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-4 transition-all duration-500 relative z-10 cursor-pointer ${
-                        isUnlocked
-                          ? "bg-white border-[#22C55E] shadow-[0_0_40px_rgba(34,197,94,0.4)]"
-                          : "bg-slate-900/80 border-slate-700 grayscale opacity-50"
-                      }`}
-                    >
-                      <span className={`text-2xl sm:text-3xl ${isUnlocked ? "" : "opacity-50"}`}>{levelObj.icon}</span>
-                      {isCurrent && (
-                        <div className="absolute -top-8 sm:-top-10 bg-white text-[#22C55E] px-2 sm:px-3 py-1 rounded-full text-[8px] sm:text-[10px] font-black uppercase tracking-widest shadow-xl whitespace-nowrap">
-                          You are here
-                        </div>
-                      )}
-                      <div className={`absolute -right-1 -bottom-1 sm:-right-2 sm:-bottom-2 w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-lg border-2 ${
-                        isUnlocked ? "bg-[#22C55E] border-white text-white" : "bg-slate-800 border-slate-700 text-slate-500"
-                      }`}>
-                        <Flag className="w-3 h-3 sm:w-4 sm:h-4" />
-                      </div>
-                    </motion.div>
-                    
-                    {i < LEVELS.length - 1 && (
-                      <motion.div 
-                        initial={{ height: 0 }}
-                        whileInView={{ height: "6rem" }}
-                        viewport={{ once: true, margin: "-100px" }}
-                        transition={{ duration: 1, delay: 0.2 }}
-                        className={`absolute top-full w-1 -z-10 ${i % 2 === 0 ? "right-8 sm:right-10" : "left-8 sm:left-10"} ${
-                        (userProfile?.currentLevel || 1) > lvl ? "bg-[#22C55E] shadow-[0_0_15px_rgba(34,197,94,0.5)]" : "bg-slate-800"
-                      }`} />
-                    )}
+                    <div className={`relative w-9 h-9 rounded-full border-2 flex items-center justify-center text-xs font-black transition-all ${
+                      isCurrent
+                        ? "bg-[#22C55E] border-[#22C55E] text-white shadow-[0_0_16px_rgba(34,197,94,0.6)]"
+                        : isUnlocked
+                        ? "bg-[#1A2E1F] border-[#22C55E]/50 text-[#22C55E]/70"
+                        : "bg-[#0D1F15] border-white/10 text-slate-700"
+                    }`}>
+                      {isCurrent ? <Flag className="w-3.5 h-3.5" /> : isUnlocked ? "✓" : lvl}
+                    </div>
                   </div>
 
-                  <div className={`w-1/2 ${i % 2 === 0 ? "text-left" : "text-right"}`}>
-                    <h4 className={`text-lg sm:text-2xl font-black mb-1 ${isUnlocked ? "text-white" : "text-slate-500"}`}>
-                      {levelObj.name}
-                    </h4>
-                    <p className={`text-[10px] sm:text-xs font-bold uppercase tracking-widest ${isUnlocked ? "text-green-300" : "text-slate-600"}`}>
-                      {isUnlocked ? (isCurrent ? "Active Station" : "Mission Complete") : "Locked Sector"}
-                    </p>
-                  </div>
+                  {/* Filler (mirror of card width) */}
+                  <div className="flex-1" />
                 </motion.div>
               );
             })}
@@ -937,7 +971,7 @@ export default function DashboardPage() {
 
       {/* ── Level Detail Modal ── */}
       {selectedLevel && (
-        <div className="fixed inset-0 z-[100] bg-[#0a0b1e]/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-[100] bg-[#1A2E1F]/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300">
           <div className="bg-white rounded-[2.5rem] w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300 relative">
             <button
               onClick={() => setSelectedLevel(null)}

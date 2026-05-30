@@ -5,8 +5,24 @@ import { usePathname } from "next/navigation";
 import GlobalNav from "./GlobalNav";
 import { BrainCircuit, ChevronLeft } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import Image from "next/image";
 const StoreModal = dynamic(() => import("./StoreModal"), { ssr: false });
 import { useAuth } from "./AuthProvider";
+
+const PAGE_NAMES: Record<string, string> = {
+  "/dashboard":  "Dashboard",
+  "/learn":      "Learning Path",
+  "/practice":   "Practice",
+  "/duel":       "1v1 Arena",
+  "/tryout":     "Try Out",
+  "/profile":    "Profile",
+  "/leaderboard":"Leaderboard",
+  "/mastery":    "Mastery",
+  "/assistant":  "AI Tutor",
+  "/badges":     "Badge Almanac",
+  "/resources":  "Resources",
+};
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -90,41 +106,84 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <GlobalNav isCollapsed={isCollapsed} />
         </div>
         
-        <div className={`p-4 border-t border-white/5 ${isCollapsed ? "flex justify-center" : ""}`}>
-          <button
-            onClick={() => setIsStoreOpen(true)}
-            className={`group cursor-pointer transition-all duration-300 w-full ${
-              isCollapsed
-                ? "flex items-center justify-center w-11 h-11 rounded-2xl hover:bg-white/10"
-                : "flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/5 border border-white/8 hover:bg-white/10"
-            }`}
-          >
-            {isCollapsed ? (
-              <span className="text-xl leading-none">💎</span>
-            ) : (
-              <>
-                <span className="text-xl leading-none shrink-0">💎</span>
-                <div className="text-left min-w-0">
-                  <p className="text-[10px] font-bold text-amber-300/70 uppercase tracking-widest leading-none mb-0.5">
-                    Gems
-                  </p>
-                  <p className="text-sm font-black text-white truncate">
-                    {userProfile?.gems?.toLocaleString() || 0}
-                  </p>
-                </div>
-              </>
-            )}
-          </button>
+        {/* Sidebar footer — avatar only */}
+        <div className="p-4 border-t border-white/5 flex justify-center">
+          <Link href="/profile" title="Profile">
+            <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-white/10 hover:border-[#22C55E]/60 transition-colors shrink-0 bg-[#22C55E]/15 flex items-center justify-center">
+              {user?.photoURL ? (
+                <Image
+                  src={user.photoURL}
+                  alt={user?.displayName ?? "Profile"}
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                  unoptimized
+                />
+              ) : (
+                <span className="text-[#22C55E] font-black text-sm leading-none">
+                  {(user?.displayName ?? user?.email ?? "S").charAt(0).toUpperCase()}
+                </span>
+              )}
+            </div>
+          </Link>
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden bg-[#F7FEFB]">
+
+        {/* ── Top Header Bar (Desktop) ── */}
+        <header className="hidden lg:flex h-16 shrink-0 items-center justify-between px-8 bg-[#F7FEFB]/95 backdrop-blur-xl border-b border-[#E2F0E8] z-40">
+          {/* Page title */}
+          <div>
+            <p className="font-black text-[#0D1F15] text-base tracking-tight leading-none">
+              {PAGE_NAMES[pathname] ?? Object.entries(PAGE_NAMES).find(([k]) => pathname.startsWith(k))?.[1] ?? "Nalara"}
+            </p>
+          </div>
+
+          {/* Right actions */}
+          <div className="flex items-center gap-3">
+            {/* Gems counter */}
+            <button
+              onClick={() => setIsStoreOpen(true)}
+              className="flex items-center gap-2 px-3.5 py-2 bg-[#FEF3C7] border border-[#fde68a] rounded-full hover:bg-[#fde68a] transition-colors"
+            >
+              <span className="text-base leading-none">💎</span>
+              <span className="text-sm font-black text-[#d97706]">
+                {userProfile?.gems?.toLocaleString() ?? 0}
+              </span>
+            </button>
+
+            {/* Profile avatar */}
+            <Link
+              href="/profile"
+              className="w-9 h-9 rounded-full bg-[#1A2E1F] overflow-hidden border-2 border-[#E2F0E8] hover:border-[#22C55E] transition-colors flex items-center justify-center shrink-0"
+            >
+              {user?.photoURL ? (
+                <Image
+                  src={user.photoURL}
+                  alt={user.displayName ?? "Profile"}
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                  unoptimized
+                />
+              ) : (
+                <span className="text-white font-black text-sm">
+                  {(user?.displayName ?? user?.email ?? "S").charAt(0).toUpperCase()}
+                </span>
+              )}
+            </Link>
+          </div>
+        </header>
+
         <div className="flex-1 overflow-y-auto scroll-smooth no-scrollbar p-0">
           <main className="w-full min-h-full">
             {children}
           </main>
-          
+
           {/* Mobile Padding Buffer — ruang untuk bottom nav + safe area iOS */}
           <div className="h-28 lg:hidden w-full shrink-0" />
         </div>

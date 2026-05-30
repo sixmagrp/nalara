@@ -1,300 +1,243 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Lightbulb, CheckCircle2, ArrowRight, Play, X, Check } from 'lucide-react';
+import {
+  ArrowLeft, CheckCircle2, Play, Check,
+  Clock, BookOpen, Lightbulb
+} from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { MODULES, Lesson } from '@/lib/modules';
-import { logActivity } from '@/lib/feed';
-import MathRenderer from '@/components/MathRenderer';
-import { motion, AnimatePresence } from "framer-motion";
-import { Trophy } from 'lucide-react';
-import Image from 'next/image';
+
+// Per-module gradient themes
+const MODULE_THEMES: Record<string, string> = {
+  "01": "from-blue-900 via-blue-800 to-slate-900",
+  "02": "from-cyan-900 via-sky-800 to-blue-900",
+  "03": "from-amber-800 via-orange-800 to-orange-900",
+  "04": "from-teal-800 via-emerald-800 to-teal-900",
+  "05": "from-rose-800 via-pink-800 to-rose-900",
+  "06": "from-violet-900 via-purple-800 to-violet-900",
+  "07": "from-[#1A2E1F] via-emerald-900 to-[#0D1F15]",
+  "08": "from-orange-800 via-red-800 to-orange-900",
+};
+
+function getTotalDuration(lessons: Lesson[]): string {
+  const total = lessons.reduce((acc, l) => {
+    const [m, s] = l.duration.split(':').map(Number);
+    return acc + m + (s || 0) / 60;
+  }, 0);
+  if (total < 60) return `${Math.round(total)} mnt`;
+  return `${(total / 60).toFixed(1)}j`;
+}
 
 export default function ModuleDetailPage() {
-  const params = useParams();
-  const router = useRouter();
-  const moduleId = params.moduleId as string;
+  const params     = useParams();
+  const router     = useRouter();
+  const moduleId   = params.moduleId as string;
   const moduleData = MODULES.find(m => m.id === moduleId);
 
-  const [selectedVideo, setSelectedVideo] = useState<Lesson | null>(null);
-  const { user, metadata, loading: authLoading, updateProfile } = useAuth();
-  const [pointsGain, setPointsGain] = useState<{ amount: number; id: number } | null>(null);
+  const { user, metadata, loading: authLoading } = useAuth();
 
-  const completedLessons = metadata?.completedLessons?.[moduleId] || [];
-  const proficiency = moduleData && moduleData.totalLessons > 0
-    ? Math.round((completedLessons.length / moduleData.totalLessons) * 100)
-    : 0;
-
-  const calculateLevel = (points: number) => {
-    if (points < 1000) return 1;
-    if (points < 3000) return 2;
-    if (points < 6000) return 3;
-    if (points < 10000) return 4;
-    if (points < 15000) return 5;
-    if (points < 22000) return 6;
-    if (points < 30000) return 7;
-    if (points < 40000) return 8;
-    if (points < 55000) return 9;
-    return 10;
-  };
+  const completedLessons: number[] =
+    (metadata?.completedLessons as Record<string, number[]>)?.[moduleId] || [];
+  const proficiency =
+    moduleData && moduleData.totalLessons > 0
+      ? Math.round((completedLessons.length / moduleData.totalLessons) * 100)
+      : 0;
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/auth");
-    }
+    if (!authLoading && !user) router.push("/auth");
   }, [user, authLoading, router]);
 
   useEffect(() => {
-    if (!moduleData) {
-      router.push('/learn');
-      return;
-    }
+    if (!moduleData) router.push('/learn');
   }, [moduleData, router]);
 
-  const handleCompleteLesson = async (lessonId: number) => {
-    if (!user || !moduleData) return;
+  if (authLoading || !user || !moduleData) return null;
 
-    const currentCompleted = metadata?.completedLessons || {};
-    const moduleCompleted = currentCompleted[moduleId] || [];
-
-    if (!moduleCompleted.includes(lessonId)) {
-      const updatedModuleCompleted = [...moduleCompleted, lessonId];
-      const newCompletedLessons = {
-        ...currentCompleted,
-        [moduleId]: updatedModuleCompleted
-      };
-
-      const currentGems = metadata?.gems || 0;
-      const currentPoints = metadata?.totalPoints || 0;
-
-      const isNowComplete =
-        moduleData &&
-        updatedModuleCompleted.length >= moduleData.totalLessons;
-
-      updateProfile({
-        completedLessons: newCompletedLessons,
-        gems: currentGems + 50,
-        totalPoints: currentPoints + 250
-      }).then(() => {
-        console.log('[LEARN] ✅ Profile saved completed lesson successfully');
-        if (isNowComplete && user) {
-          logActivity(user.uid, "module_completed", { module: moduleData!.title });
-        }
-      }).catch((error) => {
-        console.error('[LEARN] ❌ Error saving completed lesson:', error);
-      });
-    }
-
-    // eslint-disable-next-line react-hooks/purity
-    setPointsGain({ amount: 250, id: Date.now() });
-    setTimeout(() => setPointsGain(null), 2000);
-    setSelectedVideo(null);
-  };
-
-  if (authLoading || !user) return null;
-  if (!moduleData) return null;
-
-  const displayName = user?.displayName || user?.email?.split('@')[0] || "Scholar";
-  const avatarUrl = user?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}&backgroundColor=131b2e`;
+  const gradient  = MODULE_THEMES[moduleId] || MODULE_THEMES["01"];
+  const Icon      = moduleData.icon;
+  const totalDur  = getTotalDuration(moduleData.lessons);
+  // First unfinished lesson — for the "Mulai Pelajaran" CTA
+  const firstNext =
+    moduleData.lessons.find(l => !completedLessons.includes(l.id)) ||
+    moduleData.lessons[0];
 
   return (
     <div className="min-h-screen bg-[#F7FEFB] pb-24 font-sans">
-      {/* Points Gain Animation */}
-      <AnimatePresence>
-        {pointsGain && (
-          <motion.div
-            key={pointsGain.id}
-            initial={{ opacity: 0, y: 20, x: "-50%" }}
-            animate={{ opacity: 1, y: -100, x: "-50%" }}
-            exit={{ opacity: 0 }}
-            className="fixed left-1/2 bottom-1/2 z-[200] pointer-events-none"
-          >
-            <div className="flex items-center gap-2 px-6 py-3 rounded-full shadow-2xl border-2 bg-green-500 border-green-400 text-white">
-              <Trophy className="w-6 h-6" />
-              <span className="text-2xl font-black tracking-tighter">
-                +{pointsGain.amount} PTS
-              </span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
-      {/* Header */}
-      <header className="sticky top-0 bg-[#F7FEFB]/90 backdrop-blur-md z-50 px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
-        <Link href="/learn" className="p-2 -ml-2 text-[#0D1F15] hover:bg-[#DCFCE7] rounded-full transition-colors active:scale-90 group">
-          <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
+      {/* ── Back link ── */}
+      <div className="px-6 py-3 bg-white border-b border-[#E2F0E8]">
+        <Link
+          href="/learn"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#4B6B57] hover:text-[#0D1F15] transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Kembali ke Kursus
         </Link>
-        <h1 className="text-lg font-bold text-[#0D1F15]">Module Detail: {moduleData.title}</h1>
-        <div className="w-8 h-8 rounded-full bg-[#1A2E1F] overflow-hidden border-2 border-white shadow-sm flex items-center justify-center relative">
-          <Image 
-            src={avatarUrl} 
-            alt="Profile" 
-            fill
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover opacity-80" 
-          />
-        </div>
-      </header>
+      </div>
 
-      <main className="px-6 max-w-6xl mx-auto pt-6 space-y-10">
-        {/* Title Section */}
-        <div className="max-w-2xl">
-          <p className="text-[10px] font-bold tracking-widest text-[#22C55E] uppercase mb-3">Core Curriculum</p>
-          <h1 className="text-[3rem] md:text-[3.5rem] font-black tracking-tighter text-[#0D1F15] leading-[1.1] mb-6">
-            {moduleData.title.split(' ').slice(0, -1).join(' ')} <br /><span className="text-[#22C55E]">{moduleData.title.split(' ').slice(-1)}</span>
+      {/* ── Hero Banner ── */}
+      <div className={`relative w-full bg-gradient-to-br ${gradient} overflow-hidden`}>
+        <div className="absolute inset-0 flex items-end justify-end opacity-[0.06] pointer-events-none p-6">
+          <Icon className="w-64 h-64" />
+        </div>
+        <div className="relative z-10 max-w-[1240px] mx-auto px-6 md:px-10 py-10">
+          {/* Chips */}
+          <div className="flex gap-2 mb-4">
+            {moduleData.status === 'featured' && (
+              <span className="bg-white/20 backdrop-blur-sm border border-white/20 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
+                Unggulan
+              </span>
+            )}
+            <span className="bg-white/20 backdrop-blur-sm border border-white/20 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
+              {moduleData.domainKey}
+            </span>
+          </div>
+          <h1 className="text-2xl md:text-3xl font-black text-white leading-tight mb-3 max-w-2xl">
+            {moduleData.title}
           </h1>
-          <p className="text-[#4B6B57] text-lg leading-relaxed mb-8">
+          <p className="text-white/70 text-sm leading-relaxed max-w-xl">
             {moduleData.description}
           </p>
-          
-          <div className="flex items-center gap-2 text-xs font-bold mb-3">
-            <span className="text-[#22C55E]">{proficiency}% Mastery</span>
-            <span className="text-[#4B6B57]">• {completedLessons.length} of {moduleData.totalLessons} units finished</span>
-          </div>
-          <div className="flex gap-1.5">
-            {[...Array(moduleData.totalLessons)].map((_, i) => (
-              <div 
-                key={`progress-segment-${moduleId}-${i}`} 
-                className={`h-1.5 flex-1 rounded-full ${i < completedLessons.length ? 'bg-[#22C55E]' : 'bg-[#bbf7d0]'}`}
-              ></div>
-            ))}
+          {/* Meta row */}
+          <div className="flex items-center gap-6 mt-6 text-white/80 text-sm">
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4" />
+              <span className="font-semibold">Durasi: {totalDur}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-4 h-4" />
+              <span className="font-semibold">Pelajaran: {moduleData.totalLessons}</span>
+            </div>
+            {proficiency > 0 && (
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-green-300" />
+                <span className="font-semibold text-green-300">{proficiency}% Selesai</span>
+              </div>
+            )}
           </div>
         </div>
+      </div>
 
-        {/* Curriculum Path */}
-        <div>
-          <div className="flex justify-between items-end mb-6">
-            <div>
-              <h2 className="text-2xl font-black text-[#0D1F15] mb-1">Curriculum Path</h2>
-              <p className="text-[#4B6B57] text-sm">Sequential video lessons for deep mastery.</p>
+      {/* ── Main Content ── */}
+      <div className="max-w-[1240px] mx-auto px-6 md:px-10 py-8">
+
+        {/* Progress row */}
+        <div className="flex items-center justify-between gap-4 mb-8">
+          <div className="flex-1">
+            <div className="flex justify-between text-xs font-bold text-[#4B6B57] mb-2">
+              <span>{completedLessons.length} dari {moduleData.totalLessons} pelajaran selesai</span>
+              <span className="text-[#22C55E]">{proficiency}%</span>
+            </div>
+            <div className="flex gap-1">
+              {[...Array(moduleData.totalLessons)].map((_, i) => (
+                <div
+                  key={i}
+                  className={`h-1.5 flex-1 rounded-full transition-colors ${
+                    i < completedLessons.length ? 'bg-[#22C55E]' : 'bg-[#E2F0E8]'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+          {proficiency < 100 && (
+            <Link
+              href={`/learn/${moduleId}/${firstNext.id}`}
+              className="shrink-0 text-xs font-bold text-[#22C55E] border border-[#22C55E] px-3 py-2 rounded-lg hover:bg-[#DCFCE7] transition-colors whitespace-nowrap"
+            >
+              Selesaikan Kursus
+            </Link>
+          )}
+        </div>
+
+        {/* ── Lesson List ── */}
+        <h2 className="text-xl font-black text-[#0D1F15] mb-4">Pelajaran Kursus</h2>
+
+        <div className="border border-[#E2F0E8] rounded-2xl overflow-hidden bg-white shadow-sm">
+
+          {/* Module block header */}
+          <div className="flex items-center gap-4 px-5 py-4 bg-[#F7FEFB] border-b border-[#E2F0E8]">
+            <div className="w-9 h-9 rounded-full bg-[#22C55E] text-white flex items-center justify-center font-black text-sm shrink-0">
+              {moduleId}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-black text-[#0D1F15] text-sm leading-tight">{moduleData.title}</h3>
+              <p className="text-[#4B6B57] text-xs mt-0.5">{moduleData.description}</p>
+            </div>
+            <div className="text-right text-xs text-[#4B6B57] font-semibold shrink-0">
+              <div>{totalDur}</div>
+              <div>{moduleData.totalLessons} pelajaran</div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {moduleData.lessons.map((lesson) => {
+          {/* Lesson rows — each links to the full lesson page */}
+          <div className="divide-y divide-[#E2F0E8]">
+            {moduleData.lessons.map((lesson, i) => {
               const isCompleted = completedLessons.includes(lesson.id);
               return (
-                <div 
-                  key={`lesson-card-${moduleId}-${lesson.id}`}
-                  onClick={() => setSelectedVideo(lesson)}
-                  className="bg-white rounded-[2.5rem] overflow-hidden shadow-[0_20px_40px_rgba(19,27,46,0.06)] group cursor-pointer active:scale-[0.98] transition-all"
+                <div
+                  key={lesson.id}
+                  className="flex items-center gap-4 px-5 py-3.5 hover:bg-[#F7FEFB] transition-colors"
                 >
-                  <div className="h-40 bg-slate-200 relative overflow-hidden flex items-center justify-center">
-                    <Image 
-                      src={`https://img.youtube.com/vi/${lesson.videoId}/maxresdefault.jpg`} 
-                      alt={lesson.title} 
-                      fill
-                      referrerPolicy="no-referrer"
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                    />
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
-                    <div className="relative w-12 h-12 bg-white/30 backdrop-blur-md rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-                      {isCompleted ? <Check className="w-6 h-6 text-white" /> : <Play className="w-5 h-5 fill-white" />}
-                    </div>
-                    <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-2 py-1 rounded-md">{lesson.duration}</div>
+                  {/* Number / check */}
+                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
+                    isCompleted ? 'bg-[#22C55E] text-white' : 'bg-[#E2F0E8] text-[#4B6B57]'
+                  }`}>
+                    {isCompleted ? <Check className="w-3.5 h-3.5" /> : i + 1}
                   </div>
-                  <div className="p-6">
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="text-lg font-bold text-[#0D1F15]">{lesson.title}</h3>
-                      {isCompleted && <CheckCircle2 className="w-5 h-5 text-[#22C55E] shrink-0" />}
-                    </div>
-                    <p className="text-[#4B6B57] text-sm leading-relaxed mb-4 line-clamp-2">
-                      <MathRenderer text={lesson.description} />
+
+                  {/* Title + duration */}
+                  <div className="flex-1 min-w-0">
+                    <p className={`text-sm font-semibold leading-tight truncate ${
+                      isCompleted ? 'text-[#4B6B57]' : 'text-[#0D1F15]'
+                    }`}>
+                      {lesson.title}
                     </p>
-                    <div className="flex items-center gap-2 text-[#22C55E] font-bold text-sm">
-                      {isCompleted ? "Review Lesson" : "Watch Now"} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </div>
+                    <p className="text-[11px] text-[#9DBDAA] mt-0.5 font-medium">{lesson.duration}</p>
                   </div>
+
+                  {/* Supporting material indicator */}
+                  {lesson.content && (
+                    <div title="Materi pendukung tersedia" className="w-5 h-5 rounded-full bg-[#DCFCE7] flex items-center justify-center shrink-0">
+                      <Lightbulb className="w-3 h-3 text-[#22C55E]" />
+                    </div>
+                  )}
+
+                  {/* Action — navigate to lesson page */}
+                  <Link
+                    href={`/learn/${moduleId}/${lesson.id}`}
+                    className={`shrink-0 flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                      isCompleted
+                        ? 'border border-[#E2F0E8] text-[#4B6B57] hover:bg-[#E2F0E8]'
+                        : 'bg-[#22C55E] text-white hover:bg-[#16A34A]'
+                    }`}
+                  >
+                    <Play className={`w-3 h-3 ${isCompleted ? 'fill-current' : 'fill-white'}`} />
+                    {isCompleted ? 'Tonton Ulang' : 'Mulai'}
+                  </Link>
                 </div>
               );
             })}
           </div>
-        </div>
-      </main>
 
-      {/* Video Popup Modal */}
-      {selectedVideo && (
-        <div className="fixed inset-0 z-[100] bg-[#1A2E1F]/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-[2.5rem] w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl animate-in zoom-in-95 duration-300 overflow-hidden">
-            {/* Video — fixed, tidak ikut scroll */}
-            <div className="relative aspect-video bg-black shrink-0">
-              <iframe
-                className="w-full h-full"
-                src={`https://www.youtube.com/embed/${selectedVideo.videoId}?autoplay=1`}
-                title={selectedVideo.title}
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
-              <button
-                onClick={() => setSelectedVideo(null)}
-                className="absolute -top-12 right-0 w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/40 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Konten — scrollable */}
-            <div className="overflow-y-auto flex-1 p-8">
-              {/* Header: judul + tombol complete */}
-              <div className="flex justify-between items-start mb-3">
-                <div>
-                  <h3 className="text-2xl font-black text-[#0D1F15]">{selectedVideo.title}</h3>
-                  <p className="text-[#4B6B57] text-sm">
-                    Module {moduleId} • Lesson {selectedVideo.id}
-                  </p>
-                </div>
-                {completedLessons.includes(selectedVideo.id) ? (
-                  <div className="flex items-center gap-2 text-green-600 font-bold bg-green-50 px-4 py-2 rounded-full shrink-0">
-                    <CheckCircle2 className="w-5 h-5" /> Completed
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => handleCompleteLesson(selectedVideo.id)}
-                    className="bg-[#22C55E] text-white font-bold px-6 py-2 rounded-full hover:bg-[#16A34A] transition-colors flex items-center gap-2 shrink-0"
-                  >
-                    Mark as Complete
-                  </button>
-                )}
-              </div>
-
-              {/* Deskripsi singkat */}
-              <p className="text-[#4B6B57] text-sm leading-relaxed mb-6">
-                <MathRenderer text={selectedVideo.description} />
-              </p>
-
-              {/* Materi Pendukung — tampil jika ada field content */}
-              {selectedVideo.content && (
-                <>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="h-px flex-1 bg-slate-100" />
-                    <div className="flex items-center gap-2 px-3 py-1 bg-[#DCFCE7] rounded-full">
-                      <Lightbulb className="w-3.5 h-3.5 text-[#22C55E]" />
-                      <span className="text-xs font-bold text-[#22C55E] uppercase tracking-widest">Materi Pendukung</span>
-                    </div>
-                    <div className="h-px flex-1 bg-slate-100" />
-                  </div>
-                  <MathRenderer
-                    text={selectedVideo.content}
-                    block
-                    className="text-[#4B6B57] text-sm leading-relaxed"
-                  />
-                </>
-              )}
-
-              {/* Tombol tutup */}
-              <button
-                onClick={() => setSelectedVideo(null)}
-                className="w-full mt-6 bg-[#DCFCE7] text-[#22C55E] font-bold py-4 rounded-full hover:bg-[#bbf7d0] transition-colors active:scale-[0.98]"
-              >
-                Close Player
-              </button>
-            </div>
+          {/* Start / Continue CTA */}
+          <div className="px-5 py-4 border-t border-[#E2F0E8]">
+            <Link
+              href={`/learn/${moduleId}/${firstNext.id}`}
+              className="w-full flex items-center justify-center gap-2 border border-[#22C55E] text-[#22C55E] font-bold py-3 rounded-xl text-sm hover:bg-[#DCFCE7] transition-colors active:scale-[0.98]"
+            >
+              <Play className="w-4 h-4 fill-[#22C55E]" />
+              {completedLessons.length === 0
+                ? 'Mulai Pelajaran'
+                : proficiency === 100
+                ? 'Tonton Ulang'
+                : 'Lanjutkan Pelajaran'}
+            </Link>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
