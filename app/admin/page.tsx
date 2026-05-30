@@ -208,6 +208,7 @@ export default function AdminOverviewPage() {
 
   useEffect(() => {
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const ROLE_BADGE: Record<string, string> = {

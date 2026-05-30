@@ -130,6 +130,7 @@ export default function AdminQuestionsPage() {
 
   useEffect(() => {
     fetchQuestions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const filtered = questions.filter((q) => {

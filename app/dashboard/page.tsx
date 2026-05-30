@@ -427,7 +427,7 @@ export default function DashboardPage() {
   // Pre-compute for useMemo (before early return to fix hooks order)
   const accuracy = userProfile ? Math.round(userProfile.accuracy || 0) : 0;
   const totalQuestions = userProfile?.totalQuestionsDone || 0;
-  const domainProficiency = userProfile?.domainProficiency || {};
+  const domainProficiency = useMemo(() => userProfile?.domainProficiency || {}, [userProfile?.domainProficiency]);
 
   const displayProficiencies = useMemo(() => [
     { name: "P. Kuantitatif", key: "Pengetahuan Kuantitatif" },
@@ -821,7 +821,7 @@ export default function DashboardPage() {
           <span className="text-[#22C55E] font-black tracking-[0.2em] text-[10px] uppercase mb-1 block">Your Journey</span>
           <div className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-3xl font-black tracking-tight text-slate-900">Scholar's Path</h2>
+              <h2 className="text-3xl font-black tracking-tight text-slate-900">Scholar&apos;s Path</h2>
               <p className="text-slate-500 text-sm mt-1">Click any station to unlock its secrets</p>
             </div>
             {/* Compact progress pill */}
