@@ -92,7 +92,7 @@ export default function MasteryPage() {
   if (authLoading || !user) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <Loader2 className="w-8 h-8 text-[#22C55E] animate-spin mb-4" />
         <p className="text-slate-500 font-medium">Calibrating Analytics...</p>
       </div>
     );
@@ -135,7 +135,7 @@ export default function MasteryPage() {
           animate={{ opacity: 1, y: 0 }}
           className="max-w-2xl"
         >
-          <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-2">Scholar Analytics</p>
+          <p className="text-xs font-black tracking-[0.2em] text-[#22C55E] uppercase mb-2">Scholar Analytics</p>
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
             Knowledge {t('common.mastery')}
           </h1>
@@ -148,13 +148,13 @@ export default function MasteryPage() {
       {/* ── Key Stats ── */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
 
-        <Card className="p-5 sm:p-8 bg-gradient-to-br from-indigo-900 to-slate-900 text-white border-none shadow-2xl relative overflow-hidden group">
+        <Card className="p-5 sm:p-8 bg-gradient-to-br from-[#1A2E1F] to-[#0D1F15] text-white border-none shadow-2xl relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <Trophy className="w-24 h-24" />
           </div>
           <div className="relative z-10 flex flex-col h-full justify-between gap-6">
             <div>
-              <p className="text-indigo-300 text-[10px] font-black uppercase tracking-widest">Global Percentile</p>
+              <p className="text-green-300 text-[10px] font-black uppercase tracking-widest">Global Percentile</p>
               <h4 className="text-4xl font-black mt-1">{percentile}</h4>
             </div>
             <div className="pt-4 border-t border-white/10">
@@ -169,15 +169,15 @@ export default function MasteryPage() {
       {/* ── Core Insight Row ── */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Primary Domain", value: primaryDomain.name, sub: `${primaryDomain.val}% Mastery`, icon: Brain, color: "indigo" },
-          { label: "Stability", value: `${accuracy}%`, sub: "Accuracy Index", icon: ShieldCheck, color: "emerald" },
-          { label: "Focus Areas", value: weakTopics.length, sub: "Topics < 80%", icon: Target, color: "rose" },
-          { label: "Mastered", value: masteredTopics.length, sub: "100% Proficiency", icon: Award, color: "amber" },
+          { label: "Primary Domain", value: primaryDomain.name, sub: `${primaryDomain.val}% Mastery`, icon: Brain, iconBg: "bg-[#DCFCE7]", iconColor: "text-[#22C55E]" },
+          { label: "Stability", value: `${accuracy}%`, sub: "Accuracy Index", icon: ShieldCheck, iconBg: "bg-emerald-50", iconColor: "text-emerald-600" },
+          { label: "Focus Areas", value: weakTopics.length, sub: "Topics < 80%", icon: Target, iconBg: "bg-rose-50", iconColor: "text-rose-600" },
+          { label: "Mastered", value: masteredTopics.length, sub: "100% Proficiency", icon: Award, iconBg: "bg-amber-50", iconColor: "text-amber-600" },
         ].map((stat, i) => (
-          <Card key={i} className="p-5 border-slate-100 hover:border-indigo-200 transition-all hover:shadow-md">
+          <Card key={i} className="p-5 border-slate-100 hover:border-[#22C55E]/40 transition-all hover:shadow-md">
             <div className="flex items-start justify-between">
-              <div className={`w-10 h-10 rounded-xl bg-${stat.color}-50 flex items-center justify-center`}>
-                <stat.icon className={`w-5 h-5 text-${stat.color}-600`} />
+              <div className={`w-10 h-10 rounded-xl ${stat.iconBg} flex items-center justify-center`}>
+                <stat.icon className={`w-5 h-5 ${stat.iconColor}`} />
               </div>
               <ChevronRight className="w-4 h-4 text-slate-300" />
             </div>
@@ -204,7 +204,7 @@ export default function MasteryPage() {
               <button 
                 key={t} 
                 onClick={() => setTimeRange(t as '7D' | '14D')}
-                className={`px-4 py-1.5 rounded-lg text-xs font-black transition-all ${t === timeRange ? 'bg-white shadow-sm text-indigo-600' : 'text-slate-400 hover:text-slate-600'}`}
+                className={`px-4 py-1.5 rounded-lg text-xs font-black transition-all ${t === timeRange ? 'bg-white shadow-sm text-[#22C55E]' : 'text-slate-400 hover:text-slate-600'}`}
               >
                 {t}
               </button>
@@ -219,14 +219,14 @@ export default function MasteryPage() {
                 <motion.div
                   initial={{ height: 0 }}
                   animate={{ height: `${day.acc || (day.total > 0 ? 4 : 0)}%` }}
-                  className={`w-full rounded-t-lg transition-all cursor-pointer ${i === historyData.length - 1 ? "bg-indigo-600" : "bg-indigo-50 group-hover:bg-indigo-100"}`}
+                  className={`w-full rounded-t-lg transition-all cursor-pointer ${i === historyData.length - 1 ? "bg-[#22C55E]" : "bg-[#DCFCE7] group-hover:bg-[#bbf7d0]"}`}
                 >
                   <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] px-2 py-1.5 rounded-lg font-bold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-20 shadow-xl pointer-events-none">
                     {day.acc}% ({day.total} Qs)
                   </div>
                 </motion.div>
               </div>
-              <span className={`text-[9px] font-black ${i === historyData.length -1 ? "text-indigo-600" : "text-slate-300"}`}>
+              <span className={`text-[9px] font-black ${i === historyData.length -1 ? "text-[#22C55E]" : "text-slate-300"}`}>
                 {day.dayName}
               </span>
             </div>
@@ -266,7 +266,7 @@ export default function MasteryPage() {
                 <div className="space-y-3">
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{topic.name}</p>
                   <div className="flex items-baseline gap-1">
-                    <span className={`text-2xl font-black ${topic.val === 100 ? 'text-indigo-600' : 'text-slate-900'}`}>{topic.val}%</span>
+                    <span className={`text-2xl font-black ${topic.val === 100 ? 'text-[#22C55E]' : 'text-slate-900'}`}>{topic.val}%</span>
                     <span className="text-[10px] font-bold text-slate-400">{t('common.mastery')}</span>
                   </div>
                 </div>
@@ -276,10 +276,10 @@ export default function MasteryPage() {
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${topic.val}%` }}
-                      className={`h-full rounded-full ${topic.val === 100 ? 'bg-gradient-to-r from-indigo-500 to-indigo-700' : 'bg-slate-300'}`}
+                      className={`h-full rounded-full ${topic.val === 100 ? 'bg-gradient-to-r from-[#22C55E] to-[#16A34A]' : 'bg-slate-300'}`}
                     />
                   </div>
-                  <Link href={`/practice?topic=${encodeURIComponent(topic.name)}`} className="text-[9px] font-black text-indigo-600 flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Link href={`/practice?topic=${encodeURIComponent(topic.name)}`} className="text-[9px] font-black text-[#22C55E] flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     {t('common.practice').toUpperCase()} <ChevronRight className="w-3 h-3" />
                   </Link>
                 </div>
@@ -349,7 +349,7 @@ export default function MasteryPage() {
       {/* ── Enhanced Cosmic Voyage ── */}
       <section className="pt-20 pb-20">
         <div className="text-center mb-16">
-          <span className="text-indigo-600 font-black tracking-widest text-[10px] uppercase mb-2 block">{t('mastery.careerProjection')}</span>
+          <span className="text-[#22C55E] font-black tracking-widest text-[10px] uppercase mb-2 block">{t('mastery.careerProjection')}</span>
           <h2 className="text-4xl font-black tracking-tight text-slate-900">{t('mastery.cosmicVoyage')}</h2>
           <p className="text-slate-500 font-medium mt-2">{t('mastery.milestones')}</p>
         </div>
@@ -372,7 +372,7 @@ export default function MasteryPage() {
                 />
               ))}
             </div>
-            <div className="absolute top-20 left-10 w-96 h-96 bg-indigo-600/10 rounded-full blur-[120px]" />
+            <div className="absolute top-20 left-10 w-96 h-96 bg-[#22C55E]/10 rounded-full blur-[120px]" />
             <div className="absolute bottom-40 right-10 w-96 h-96 bg-purple-600/10 rounded-full blur-[150px]" />
           </div>
 
@@ -389,13 +389,13 @@ export default function MasteryPage() {
                     onClick={() => setSelectedLevel(levelObj)}
                     className={`w-20 h-20 sm:w-24 sm:h-24 rounded-[2rem] flex items-center justify-center border-4 transition-all duration-700 relative z-10 cursor-pointer ${
                       isUnlocked 
-                        ? 'bg-white border-indigo-500 shadow-[0_0_50px_rgba(79,70,229,0.3)]' 
+                        ? 'bg-white border-[#22C55E] shadow-[0_0_50px_rgba(34,197,94,0.3)]'
                         : 'bg-slate-900/60 border-slate-700 grayscale'
                     }`}
                   >
                     <span className="text-3xl sm:text-4xl">{levelObj.icon}</span>
                     {isCurrent && (
-                      <div className="absolute -top-10 bg-indigo-600 text-white px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl whitespace-nowrap">
+                      <div className="absolute -top-10 bg-[#22C55E] text-white px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl whitespace-nowrap">
                         {t('mastery.currentStation')}
                       </div>
                     )}
@@ -405,14 +405,14 @@ export default function MasteryPage() {
                     <h4 className={`text-xl sm:text-2xl font-black mb-1 ${isUnlocked ? 'text-white' : 'text-slate-600'}`}>
                       {levelObj.name}
                     </h4>
-                    <p className={`text-[10px] sm:text-xs font-bold leading-relaxed ${isUnlocked ? 'text-indigo-300' : 'text-slate-700'}`}>
+                    <p className={`text-[10px] sm:text-xs font-bold leading-relaxed ${isUnlocked ? 'text-green-300' : 'text-slate-700'}`}>
                       {isUnlocked ? levelObj.benefits : `${t('mastery.requiresLevel')} ${lvl}`}
                     </p>
                   </div>
 
                   {i < LEVELS.length - 1 && (
                     <div className={`absolute top-full left-1/2 -translate-x-1/2 w-1 h-32 -z-10 ${
-                      (userProfile?.currentLevel || 1) > lvl ? 'bg-gradient-to-b from-indigo-500 to-indigo-800 shadow-[0_0_20px_rgba(79,70,229,0.5)]' : 'bg-slate-800'
+                      (userProfile?.currentLevel || 1) > lvl ? 'bg-gradient-to-b from-[#22C55E] to-[#16A34A] shadow-[0_0_20px_rgba(34,197,94,0.5)]' : 'bg-slate-800'
                     }`} />
                   )}
                 </div>
@@ -442,11 +442,11 @@ export default function MasteryPage() {
               
               <div className="p-10">
                 <div className="flex items-center gap-6 mb-8">
-                  <div className="w-20 h-20 bg-indigo-50 rounded-3xl flex items-center justify-center text-5xl shadow-inner">
+                  <div className="w-20 h-20 bg-[#DCFCE7] rounded-3xl flex items-center justify-center text-5xl shadow-inner">
                     {selectedLevel.icon}
                   </div>
                   <div>
-                    <span className="text-indigo-600 font-black text-[10px] uppercase tracking-widest mb-1 block">Sector {selectedLevel.id}</span>
+                    <span className="text-[#22C55E] font-black text-[10px] uppercase tracking-widest mb-1 block">Sector {selectedLevel.id}</span>
                     <h3 className="text-3xl font-black text-slate-900">{selectedLevel.name}</h3>
                   </div>
                 </div>
@@ -459,18 +459,18 @@ export default function MasteryPage() {
                     </div>
                     <p className="text-slate-600 text-sm font-medium leading-relaxed">{selectedLevel.prerequisites}</p>
                   </div>
-                  <div className="p-5 bg-indigo-50 rounded-2xl border border-indigo-100">
+                  <div className="p-5 bg-[#DCFCE7] rounded-2xl border border-[#bbf7d0]">
                     <div className="flex items-center gap-3 mb-2">
-                       <CheckCircle2 className="w-4 h-4 text-indigo-600" />
-                       <h4 className="font-bold text-indigo-900 text-[10px] uppercase tracking-wider">Station Benefits</h4>
+                       <CheckCircle2 className="w-4 h-4 text-[#22C55E]" />
+                       <h4 className="font-bold text-[#0D1F15] text-[10px] uppercase tracking-wider">Station Benefits</h4>
                     </div>
-                    <p className="text-indigo-800 text-sm font-medium leading-relaxed">{selectedLevel.benefits}</p>
+                    <p className="text-[#16A34A] text-sm font-medium leading-relaxed">{selectedLevel.benefits}</p>
                   </div>
                 </div>
                 
                 <Button 
                   onClick={() => setSelectedLevel(null)}
-                  className="w-full py-6 rounded-2xl text-lg font-black shadow-lg shadow-indigo-200"
+                  className="w-full py-6 rounded-2xl text-lg font-black shadow-lg shadow-green-200"
                 >
                   Understood
                 </Button>

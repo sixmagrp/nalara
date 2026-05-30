@@ -94,7 +94,7 @@ export default function TryOutPage() {
   if (authLoading || !user) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-slate-500">
-        <Loader2 className="w-8 h-8 text-indigo-500 animate-spin" />
+        <Loader2 className="w-8 h-8 text-[#22C55E] animate-spin" />
         <p className="text-sm font-bold">Loading Try Out packages...</p>
       </div>
     );
@@ -106,7 +106,7 @@ export default function TryOutPage() {
       {/* Header */}
       <section className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
         <div>
-          <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-2">
+          <p className="text-xs font-black tracking-[0.2em] text-[#0EA5E9] uppercase mb-2">
             Simulations &amp; Tests
           </p>
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
@@ -119,13 +119,13 @@ export default function TryOutPage() {
         </div>
 
         {/* Gem balance */}
-        <div className="flex items-center gap-2.5 bg-indigo-50 border border-indigo-100 rounded-2xl px-5 py-3.5 self-start shrink-0">
+        <div className="flex items-center gap-2.5 bg-[#FEF3C7] border border-[#FEF3C7] rounded-2xl px-5 py-3.5 self-start shrink-0">
           <span className="text-xl">💎</span>
           <div>
-            <p className="font-black text-indigo-700 text-lg leading-none">
+            <p className="font-black text-[#d97706] text-lg leading-none">
               {gems.toLocaleString()}
             </p>
-            <p className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider mt-0.5">
+            <p className="text-[10px] font-bold text-[#F59E0B] uppercase tracking-wider mt-0.5">
               Gems
             </p>
           </div>
@@ -145,7 +145,7 @@ export default function TryOutPage() {
               className={`p-6 flex flex-col h-full rounded-2xl border transition-all group ${
                 !isUnlocked
                   ? "bg-slate-50 border-slate-200"
-                  : "bg-white border-slate-100 hover:border-indigo-200 hover:shadow-raised"
+                  : "bg-white border-slate-100 hover:border-[#0EA5E9]/40 hover:shadow-raised"
               }`}
             >
               {/* Card header */}
@@ -154,7 +154,7 @@ export default function TryOutPage() {
                   className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${
                     !isUnlocked
                       ? "bg-slate-200"
-                      : "bg-indigo-50 group-hover:bg-indigo-600"
+                      : "bg-[#E0F2FE] group-hover:bg-[#0EA5E9]"
                   }`}
                 >
                   {!isUnlocked ? (
@@ -163,14 +163,14 @@ export default function TryOutPage() {
                     <Target
                       className={`w-5 h-5 transition-colors ${
                         isUnlocked
-                          ? "text-indigo-600 group-hover:text-white"
+                          ? "text-[#0EA5E9] group-hover:text-white"
                           : "text-slate-400"
                       }`}
                     />
                   )}
                 </div>
                 {pkg.irtEnabled && (
-                  <span className="bg-indigo-50 text-indigo-600 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest border border-indigo-100">
+                  <span className="bg-[#E0F2FE] text-[#0EA5E9] text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest border border-[#bae6fd]">
                     IRT
                   </span>
                 )}
@@ -181,7 +181,7 @@ export default function TryOutPage() {
                 className={`text-lg font-black mb-2 leading-snug transition-colors ${
                   !isUnlocked
                     ? "text-slate-400"
-                    : "text-slate-900 group-hover:text-indigo-600"
+                    : "text-slate-900 group-hover:text-[#0EA5E9]"
                 }`}
               >
                 {pkg.title}
@@ -209,7 +209,7 @@ export default function TryOutPage() {
                   disabled={gems < pkg.price || unlocking === pkg.id}
                   className={`w-full font-bold flex items-center justify-center gap-2 transition-all ${
                     gems >= pkg.price
-                      ? "bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-indigo-200 hover:-translate-y-0.5"
+                      ? "bg-[#0EA5E9] hover:bg-[#0284c7] text-white shadow-md hover:shadow-sky-200 hover:-translate-y-0.5"
                       : "bg-slate-200 text-slate-400 cursor-not-allowed"
                   }`}
                 >
@@ -238,7 +238,7 @@ export default function TryOutPage() {
                   </Button>
                 </div>
               ) : (
-                <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-2 shadow-md hover:-translate-y-0.5 transition-all font-bold">
+                <Button className="w-full bg-[#0EA5E9] hover:bg-[#0284c7] text-white flex items-center justify-center gap-2 shadow-md hover:-translate-y-0.5 transition-all font-bold">
                   <PlayCircle className="w-4 h-4" />
                   Mulai Try Out
                 </Button>

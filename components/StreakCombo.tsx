@@ -16,7 +16,7 @@ export function getNextMilestone(streak: number): number | null {
 
 export function getStreakTier(streak: number): { label: string; color: string; emoji: string } {
   if (streak >= 100) return { label: "GODLIKE", color: "from-pink-500 to-purple-600", emoji: "👑" };
-  if (streak >= 50) return { label: "LEGENDARY", color: "from-purple-500 to-indigo-600", emoji: "💎" };
+  if (streak >= 50) return { label: "LEGENDARY", color: "from-purple-500 to-purple-700", emoji: "💎" };
   if (streak >= 30) return { label: "UNSTOPPABLE", color: "from-red-500 to-orange-500", emoji: "🚀" };
   if (streak >= 15) return { label: "ON FIRE", color: "from-orange-500 to-amber-500", emoji: "🔥" };
   if (streak >= 7) return { label: "HEATING UP", color: "from-amber-500 to-yellow-500", emoji: "⚡" };

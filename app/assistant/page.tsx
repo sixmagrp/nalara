@@ -75,7 +75,7 @@ export default function AssistantPage() {
   if (authLoading || (!user && !authLoading) || loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <Loader2 className="w-8 h-8 text-[#22C55E] animate-spin mb-4" />
         <p className="text-slate-500 font-medium">Initializing Connection...</p>
       </div>
     );
@@ -90,7 +90,7 @@ export default function AssistantPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-blue-600 text-white px-4 py-2 rounded-full font-bold shadow-lg flex items-center gap-2"
+            className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-[#F59E0B] text-white px-4 py-2 rounded-full font-bold shadow-lg flex items-center gap-2"
           >
             <span className="text-lg">💎</span> -{COST_PER_PROMPT} Gems
           </motion.div>
@@ -102,10 +102,10 @@ export default function AssistantPage() {
         <motion.div 
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="bg-white/90 p-8 rounded-[2.5rem] shadow-2xl border border-indigo-100 flex flex-col items-center text-center gap-4 max-w-sm mx-4"
+          className="bg-white/90 p-8 rounded-[2.5rem] shadow-2xl border border-[#bae6fd] flex flex-col items-center text-center gap-4 max-w-sm mx-4"
         >
-          <div className="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center mb-2">
-            <BrainCircuit className="w-8 h-8 text-indigo-600" />
+          <div className="w-16 h-16 bg-[#E0F2FE] rounded-2xl flex items-center justify-center mb-2">
+            <BrainCircuit className="w-8 h-8 text-[#0EA5E9]" />
           </div>
           <h3 className="text-2xl font-black text-slate-900">Coming Soon</h3>
           <p className="text-slate-500 font-medium text-sm leading-relaxed">
@@ -113,7 +113,7 @@ export default function AssistantPage() {
           </p>
           <button 
             onClick={() => router.push('/dashboard')}
-            className="mt-2 w-full py-3 bg-indigo-600 text-white font-black rounded-xl text-xs tracking-widest uppercase hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-100"
+            className="mt-2 w-full py-3 bg-[#0EA5E9] text-white font-black rounded-xl text-xs tracking-widest uppercase hover:bg-[#0284c7] transition-colors shadow-lg shadow-sky-100"
           >
             Back to Dashboard
           </button>
@@ -123,15 +123,15 @@ export default function AssistantPage() {
       <section className="mb-6 shrink-0 flex items-start justify-between">
         <div>
           <h2 className="text-3xl flex items-center gap-2 font-extrabold tracking-tight text-slate-900 mb-2">
-            AI Tutor <span className="text-[10px] font-black tracking-widest uppercase bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md align-middle mb-1">Coming Soon</span>
+            AI Tutor <span className="text-[10px] font-black tracking-widest uppercase bg-[#E0F2FE] text-[#0284c7] px-2 py-0.5 rounded-md align-middle mb-1">Coming Soon</span>
           </h2>
           <p className="text-slate-500 text-sm leading-relaxed max-w-md">
             Master calculus and algebra through guided discovery. Our next-gen AI mentor is almost ready.
           </p>
         </div>
-        <div className="flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-2xl px-4 py-2 shrink-0">
+        <div className="flex items-center gap-2 bg-[#FEF3C7] border border-[#FEF3C7] rounded-2xl px-4 py-2 shrink-0">
           <span className="text-lg">💎</span>
-          <span className="font-black text-blue-700 text-lg">{gems.toLocaleString()}</span>
+          <span className="font-black text-[#d97706] text-lg">{gems.toLocaleString()}</span>
         </div>
       </section>
 
@@ -139,7 +139,7 @@ export default function AssistantPage() {
       <div className="flex-1 overflow-y-auto space-y-6 pb-32 no-scrollbar">
         {/* User Message */}
         <div className="flex justify-end ml-12">
-          <div className="bg-indigo-600 text-white p-5 rounded-t-2xl rounded-bl-2xl shadow-sm">
+          <div className="bg-[#0EA5E9] text-white p-5 rounded-t-2xl rounded-bl-2xl shadow-sm">
             <p className="text-[15px] font-medium leading-relaxed">
               Can you help me understand the Power Rule in differentiation?
               I&apos;m stuck on why we subtract one from the exponent.
@@ -150,7 +150,7 @@ export default function AssistantPage() {
         {/* AI Response: Concept */}
         <div className="flex justify-start mr-8">
           <Card className="p-6 rounded-t-2xl rounded-br-2xl border-none shadow-sm space-y-4">
-            <div className="flex items-center gap-2 text-indigo-600">
+            <div className="flex items-center gap-2 text-[#0EA5E9]">
               <BrainCircuit className="w-5 h-5" />
               <span className="text-xs font-bold uppercase tracking-widest">
                 Mastery Concept
@@ -159,14 +159,14 @@ export default function AssistantPage() {
             <p className="text-slate-700 leading-relaxed text-[15px]">
               The Power Rule is a shortcut to find the derivative of functions
               like{" "}
-              <code className="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600 font-mono">
+              <code className="bg-slate-100 px-1.5 py-0.5 rounded text-[#0EA5E9] font-mono">
                 xⁿ
               </code>
               . Instead of using the long limit definition, we follow a specific
               pattern.
             </p>
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-              <p className="text-center font-mono text-indigo-600 font-bold text-lg leading-none">
+              <p className="text-center font-mono text-[#0EA5E9] font-bold text-lg leading-none">
                 d/dx [xⁿ] = n · xⁿ⁻¹
               </p>
             </div>
@@ -175,7 +175,7 @@ export default function AssistantPage() {
 
         {/* AI Response: Hint */}
         <div className="flex justify-start mr-8">
-          <Card className="p-6 rounded-r-2xl border-l-4 border-l-indigo-300 border-y-none border-r-none shadow-sm space-y-4 w-full">
+          <Card className="p-6 rounded-r-2xl border-l-4 border-l-[#7dd3fc] border-y-none border-r-none shadow-sm space-y-4 w-full">
             <div className="flex items-center gap-2 text-slate-500">
               <Lightbulb className="w-5 h-5" />
               <span className="text-xs font-bold uppercase tracking-widest">
@@ -192,7 +192,7 @@ export default function AssistantPage() {
             {!showHint ? (
               <button
                 onClick={() => setShowHint(true)}
-                className="w-full py-3 bg-indigo-50 text-indigo-600 font-bold rounded-xl text-sm tracking-wide transition-all active:scale-95 flex items-center justify-center gap-2 hover:bg-indigo-100"
+                className="w-full py-3 bg-[#E0F2FE] text-[#0EA5E9] font-bold rounded-xl text-sm tracking-wide transition-all active:scale-95 flex items-center justify-center gap-2 hover:bg-[#bae6fd]"
               >
                 <span>Next Hint</span>
                 <ArrowRight className="w-4 h-4" />
@@ -216,8 +216,8 @@ export default function AssistantPage() {
         {/* AI Response: Breakdown */}
         {showHint && (
           <div className="flex justify-start mr-8">
-            <Card className="p-6 rounded-xl border border-indigo-100 shadow-sm space-y-5">
-              <div className="flex items-center gap-2 text-indigo-600">
+            <Card className="p-6 rounded-xl border border-[#bae6fd] shadow-sm space-y-5">
+              <div className="flex items-center gap-2 text-[#0EA5E9]">
                 <Sparkles className="w-5 h-5" />
                 <span className="text-xs font-bold uppercase tracking-widest">
                   Logical Breakdown
@@ -225,7 +225,7 @@ export default function AssistantPage() {
               </div>
               <div className="space-y-4">
                 <div className="flex gap-4">
-                  <div className="flex-none w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-xs font-bold text-indigo-600">
+                  <div className="flex-none w-8 h-8 rounded-full bg-[#E0F2FE] flex items-center justify-center text-xs font-bold text-[#0EA5E9]">
                     1
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed">
@@ -234,7 +234,7 @@ export default function AssistantPage() {
                   </p>
                 </div>
                 <div className="flex gap-4">
-                  <div className="flex-none w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-xs font-bold text-indigo-600">
+                  <div className="flex-none w-8 h-8 rounded-full bg-[#E0F2FE] flex items-center justify-center text-xs font-bold text-[#0EA5E9]">
                     2
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed">
@@ -256,24 +256,24 @@ export default function AssistantPage() {
           <div className="flex flex-col gap-3">
             <button 
               onClick={() => setPrompt("Explain the Chain Rule visually")}
-              className="bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-sm text-slate-700 p-4 rounded-2xl text-left text-sm font-medium transition-all flex items-center justify-between group"
+              className="bg-white border border-slate-200 hover:border-[#0EA5E9]/40 hover:shadow-sm text-slate-700 p-4 rounded-2xl text-left text-sm font-medium transition-all flex items-center justify-between group"
             >
               <span>Explain the Chain Rule visually</span>
-              <ChevronRight className="w-5 h-5 text-indigo-400 group-hover:translate-x-1 transition-transform" />
+              <ChevronRight className="w-5 h-5 text-[#0EA5E9] group-hover:translate-x-1 transition-transform" />
             </button>
             <button 
               onClick={() => setPrompt("Why does the derivative of a constant equal zero?")}
-              className="bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-sm text-slate-700 p-4 rounded-2xl text-left text-sm font-medium transition-all flex items-center justify-between group"
+              className="bg-white border border-slate-200 hover:border-[#0EA5E9]/40 hover:shadow-sm text-slate-700 p-4 rounded-2xl text-left text-sm font-medium transition-all flex items-center justify-between group"
             >
               <span>Why does the derivative of a constant equal zero?</span>
-              <ChevronRight className="w-5 h-5 text-indigo-400 group-hover:translate-x-1 transition-transform" />
+              <ChevronRight className="w-5 h-5 text-[#0EA5E9] group-hover:translate-x-1 transition-transform" />
             </button>
           </div>
         </div>
       </div>
 
       {/* Input Area */}
-      <div className="sticky bottom-0 left-0 w-full bg-gradient-to-t from-[#faf8ff] via-[#faf8ff] to-transparent pt-6 pb-6 mt-auto">
+      <div className="sticky bottom-0 left-0 w-full bg-gradient-to-t from-[#F7FEFB] via-[#F7FEFB] to-transparent pt-6 pb-6 mt-auto">
         <div className="relative space-y-2">
           {errorMsg && (
             <div className="text-red-500 text-sm font-bold flex items-center gap-1.5 px-4 animate-in fade-in slide-in-from-bottom-2">
@@ -287,14 +287,14 @@ export default function AssistantPage() {
               onChange={(e) => setPrompt(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleAsk()}
               placeholder={`Ask a math concept... (${COST_PER_PROMPT} 💎)`}
-              className="w-full bg-white border border-slate-200 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded-full py-4 pl-6 pr-24 text-[15px] placeholder-slate-400 shadow-sm transition-all"
+              className="w-full bg-white border border-slate-200 focus:outline-none focus:border-[#0EA5E9] focus:ring-2 focus:ring-[#bae6fd] rounded-full py-4 pl-6 pr-24 text-[15px] placeholder-slate-400 shadow-sm transition-all"
             />
             <div className="absolute right-2 top-2 flex items-center gap-2 text-xs font-bold text-slate-400">
               <span className="hidden sm:inline-block">{COST_PER_PROMPT} 💎</span>
               <button 
                 onClick={handleAsk}
                 disabled={deducting || !prompt.trim()}
-                className={`w-10 h-10 ${gems >= COST_PER_PROMPT ? 'bg-indigo-600' : 'bg-slate-300'} text-white rounded-full flex items-center justify-center shadow-md active:scale-90 transition-transform hover:bg-indigo-700 disabled:opacity-50`}
+                className={`w-10 h-10 ${gems >= COST_PER_PROMPT ? 'bg-[#0EA5E9]' : 'bg-slate-300'} text-white rounded-full flex items-center justify-center shadow-md active:scale-90 transition-transform hover:bg-[#0284c7] disabled:opacity-50`}
               >
                 {deducting ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowUp className="w-5 h-5" />}
               </button>

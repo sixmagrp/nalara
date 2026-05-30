@@ -32,7 +32,7 @@ const PAGE_SIZE = 20;
 
 const ROLE_BADGE: Record<string, string> = {
   admin: "bg-red-500/20 text-red-400 border border-red-500/30",
-  scholar: "bg-indigo-500/20 text-indigo-400 border border-indigo-500/30",
+  scholar: "bg-[#22C55E]/20 text-[#22C55E] border border-[#22C55E]/30",
   user: "bg-slate-500/20 text-slate-400 border border-slate-500/30",
 };
 
@@ -228,7 +228,7 @@ export default function AdminUsersPage() {
       <main className="flex-1 overflow-y-auto p-8 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold tracking-widest text-indigo-400 uppercase mb-1">
+            <p className="text-xs font-bold tracking-widest text-[#22C55E] uppercase mb-1">
               Admin Panel
             </p>
             <h1 className="text-3xl font-black text-white tracking-tight">
@@ -256,7 +256,7 @@ export default function AdminUsersPage() {
               placeholder="Search by name or email..."
               value={search}
               onChange={(e) => handleSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+              className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#22C55E] transition-colors"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -264,7 +264,7 @@ export default function AdminUsersPage() {
             <select
               value={roleFilter}
               onChange={(e) => handleRoleFilter(e.target.value)}
-              className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors"
+              className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#22C55E] transition-colors"
             >
               <option value="all" className="bg-[#0a0b1e]">All Roles</option>
               <option value="admin" className="bg-[#0a0b1e]">Admin</option>
@@ -304,7 +304,7 @@ export default function AdminUsersPage() {
                     className="w-full grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] gap-4 items-center px-6 py-4 hover:bg-white/5 transition-colors text-left"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-sm shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#22C55E] to-[#16A34A] flex items-center justify-center text-white font-black text-sm shrink-0">
                         {(u.display_name || u.email || "U").charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0">

@@ -295,7 +295,7 @@ export default function AdminAnalyticsPage() {
       <main className="flex-1 overflow-y-auto p-8 space-y-8">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold tracking-widest text-indigo-400 uppercase mb-1">
+            <p className="text-xs font-bold tracking-widest text-[#22C55E] uppercase mb-1">
               Admin Panel
             </p>
             <h1 className="text-3xl font-black text-white tracking-tight">Analytics</h1>
@@ -323,11 +323,11 @@ export default function AdminAnalyticsPage() {
                     <div key={d.domain} className="space-y-1.5">
                       <div className="flex justify-between text-xs font-bold">
                         <span className="text-slate-300 truncate max-w-[70%]">{d.domain}</span>
-                        <span className="text-indigo-400">{d.avgProficiency}%</span>
+                        <span className="text-[#22C55E]">{d.avgProficiency}%</span>
                       </div>
                       <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-indigo-600 to-violet-600 rounded-full transition-all duration-1000"
+                          className="h-full bg-gradient-to-r from-[#22C55E] to-[#16A34A] rounded-full transition-all duration-1000"
                           style={{ width: `${(d.avgProficiency / 100) * 100}%` }}
                         />
                       </div>
@@ -350,11 +350,11 @@ export default function AdminAnalyticsPage() {
                     <div key={lvl} className="flex-1 flex flex-col items-center gap-1 h-full justify-end group">
                       <div className="relative w-full flex items-end justify-center h-full">
                         <div
-                          className="w-full bg-indigo-600/70 hover:bg-indigo-500 rounded-t-lg transition-all relative group"
+                          className="w-full bg-[#22C55E]/70 hover:bg-[#16A34A] rounded-t-lg transition-all relative group"
                           style={{ height: `${Math.max(heightPct, 4)}%` }}
                         >
                           {count > 0 && (
-                            <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-black text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                            <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-black text-[#22C55E] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                               {count}
                             </div>
                           )}
@@ -397,7 +397,7 @@ export default function AdminAnalyticsPage() {
                   >
                     {i + 1}
                   </span>
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-sm shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#22C55E] to-[#16A34A] flex items-center justify-center text-white font-black text-sm shrink-0">
                     {(u.display_name || u.email || "U").charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">

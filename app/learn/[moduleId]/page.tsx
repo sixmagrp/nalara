@@ -100,7 +100,7 @@ export default function ModuleDetailPage() {
   const avatarUrl = user?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}&backgroundColor=131b2e`;
 
   return (
-    <div className="min-h-screen bg-[#faf8ff] pb-24 font-sans">
+    <div className="min-h-screen bg-[#F7FEFB] pb-24 font-sans">
       {/* Points Gain Animation */}
       <AnimatePresence>
         {pointsGain && (
@@ -122,12 +122,12 @@ export default function ModuleDetailPage() {
       </AnimatePresence>
 
       {/* Header */}
-      <header className="sticky top-0 bg-[#faf8ff]/90 backdrop-blur-md z-50 px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
-        <Link href="/learn" className="p-2 -ml-2 text-[#131b2e] hover:bg-[#f2f3ff] rounded-full transition-colors active:scale-90 group">
+      <header className="sticky top-0 bg-[#F7FEFB]/90 backdrop-blur-md z-50 px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
+        <Link href="/learn" className="p-2 -ml-2 text-[#0D1F15] hover:bg-[#DCFCE7] rounded-full transition-colors active:scale-90 group">
           <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
         </Link>
-        <h1 className="text-lg font-bold text-[#131b2e]">Module Detail: {moduleData.title}</h1>
-        <div className="w-8 h-8 rounded-full bg-[#131b2e] overflow-hidden border-2 border-white shadow-sm flex items-center justify-center relative">
+        <h1 className="text-lg font-bold text-[#0D1F15]">Module Detail: {moduleData.title}</h1>
+        <div className="w-8 h-8 rounded-full bg-[#1A2E1F] overflow-hidden border-2 border-white shadow-sm flex items-center justify-center relative">
           <Image 
             src={avatarUrl} 
             alt="Profile" 
@@ -141,23 +141,23 @@ export default function ModuleDetailPage() {
       <main className="px-6 max-w-6xl mx-auto pt-6 space-y-10">
         {/* Title Section */}
         <div className="max-w-2xl">
-          <p className="text-[10px] font-bold tracking-widest text-[#2a14b4] uppercase mb-3">Core Curriculum</p>
-          <h1 className="text-[3rem] md:text-[3.5rem] font-black tracking-tighter text-[#131b2e] leading-[1.1] mb-6">
-            {moduleData.title.split(' ').slice(0, -1).join(' ')} <br /><span className="text-[#2a14b4]">{moduleData.title.split(' ').slice(-1)}</span>
+          <p className="text-[10px] font-bold tracking-widest text-[#22C55E] uppercase mb-3">Core Curriculum</p>
+          <h1 className="text-[3rem] md:text-[3.5rem] font-black tracking-tighter text-[#0D1F15] leading-[1.1] mb-6">
+            {moduleData.title.split(' ').slice(0, -1).join(' ')} <br /><span className="text-[#22C55E]">{moduleData.title.split(' ').slice(-1)}</span>
           </h1>
-          <p className="text-[#464554] text-lg leading-relaxed mb-8">
+          <p className="text-[#4B6B57] text-lg leading-relaxed mb-8">
             {moduleData.description}
           </p>
           
           <div className="flex items-center gap-2 text-xs font-bold mb-3">
-            <span className="text-[#2a14b4]">{proficiency}% Mastery</span>
-            <span className="text-[#464554]">• {completedLessons.length} of {moduleData.totalLessons} units finished</span>
+            <span className="text-[#22C55E]">{proficiency}% Mastery</span>
+            <span className="text-[#4B6B57]">• {completedLessons.length} of {moduleData.totalLessons} units finished</span>
           </div>
           <div className="flex gap-1.5">
             {[...Array(moduleData.totalLessons)].map((_, i) => (
               <div 
                 key={`progress-segment-${moduleId}-${i}`} 
-                className={`h-1.5 flex-1 rounded-full ${i < completedLessons.length ? 'bg-[#2a14b4]' : 'bg-[#e0e4ff]'}`}
+                className={`h-1.5 flex-1 rounded-full ${i < completedLessons.length ? 'bg-[#22C55E]' : 'bg-[#bbf7d0]'}`}
               ></div>
             ))}
           </div>
@@ -167,8 +167,8 @@ export default function ModuleDetailPage() {
         <div>
           <div className="flex justify-between items-end mb-6">
             <div>
-              <h2 className="text-2xl font-black text-[#131b2e] mb-1">Curriculum Path</h2>
-              <p className="text-[#464554] text-sm">Sequential video lessons for deep mastery.</p>
+              <h2 className="text-2xl font-black text-[#0D1F15] mb-1">Curriculum Path</h2>
+              <p className="text-[#4B6B57] text-sm">Sequential video lessons for deep mastery.</p>
             </div>
           </div>
 
@@ -197,13 +197,13 @@ export default function ModuleDetailPage() {
                   </div>
                   <div className="p-6">
                     <div className="flex justify-between items-start mb-2">
-                      <h3 className="text-lg font-bold text-[#131b2e]">{lesson.title}</h3>
-                      {isCompleted && <CheckCircle2 className="w-5 h-5 text-[#2a14b4] shrink-0" />}
+                      <h3 className="text-lg font-bold text-[#0D1F15]">{lesson.title}</h3>
+                      {isCompleted && <CheckCircle2 className="w-5 h-5 text-[#22C55E] shrink-0" />}
                     </div>
-                    <p className="text-[#464554] text-sm leading-relaxed mb-4 line-clamp-2">
+                    <p className="text-[#4B6B57] text-sm leading-relaxed mb-4 line-clamp-2">
                       <MathRenderer text={lesson.description} />
                     </p>
-                    <div className="flex items-center gap-2 text-[#2a14b4] font-bold text-sm">
+                    <div className="flex items-center gap-2 text-[#22C55E] font-bold text-sm">
                       {isCompleted ? "Review Lesson" : "Watch Now"} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </div>
@@ -216,7 +216,7 @@ export default function ModuleDetailPage() {
 
       {/* Video Popup Modal */}
       {selectedVideo && (
-        <div className="fixed inset-0 z-[100] bg-[#131b2e]/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[100] bg-[#1A2E1F]/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-[2.5rem] w-full max-w-2xl flex flex-col max-h-[90vh] shadow-2xl animate-in zoom-in-95 duration-300 overflow-hidden">
             {/* Video — fixed, tidak ikut scroll */}
             <div className="relative aspect-video bg-black shrink-0">
@@ -241,8 +241,8 @@ export default function ModuleDetailPage() {
               {/* Header: judul + tombol complete */}
               <div className="flex justify-between items-start mb-3">
                 <div>
-                  <h3 className="text-2xl font-black text-[#131b2e]">{selectedVideo.title}</h3>
-                  <p className="text-[#464554] text-sm">
+                  <h3 className="text-2xl font-black text-[#0D1F15]">{selectedVideo.title}</h3>
+                  <p className="text-[#4B6B57] text-sm">
                     Module {moduleId} • Lesson {selectedVideo.id}
                   </p>
                 </div>
@@ -253,7 +253,7 @@ export default function ModuleDetailPage() {
                 ) : (
                   <button
                     onClick={() => handleCompleteLesson(selectedVideo.id)}
-                    className="bg-[#2a14b4] text-white font-bold px-6 py-2 rounded-full hover:bg-[#1e0e8c] transition-colors flex items-center gap-2 shrink-0"
+                    className="bg-[#22C55E] text-white font-bold px-6 py-2 rounded-full hover:bg-[#16A34A] transition-colors flex items-center gap-2 shrink-0"
                   >
                     Mark as Complete
                   </button>
@@ -261,7 +261,7 @@ export default function ModuleDetailPage() {
               </div>
 
               {/* Deskripsi singkat */}
-              <p className="text-[#464554] text-sm leading-relaxed mb-6">
+              <p className="text-[#4B6B57] text-sm leading-relaxed mb-6">
                 <MathRenderer text={selectedVideo.description} />
               </p>
 
@@ -270,16 +270,16 @@ export default function ModuleDetailPage() {
                 <>
                   <div className="flex items-center gap-3 mb-4">
                     <div className="h-px flex-1 bg-slate-100" />
-                    <div className="flex items-center gap-2 px-3 py-1 bg-indigo-50 rounded-full">
-                      <Lightbulb className="w-3.5 h-3.5 text-[#2a14b4]" />
-                      <span className="text-xs font-bold text-[#2a14b4] uppercase tracking-widest">Materi Pendukung</span>
+                    <div className="flex items-center gap-2 px-3 py-1 bg-[#DCFCE7] rounded-full">
+                      <Lightbulb className="w-3.5 h-3.5 text-[#22C55E]" />
+                      <span className="text-xs font-bold text-[#22C55E] uppercase tracking-widest">Materi Pendukung</span>
                     </div>
                     <div className="h-px flex-1 bg-slate-100" />
                   </div>
                   <MathRenderer
                     text={selectedVideo.content}
                     block
-                    className="text-[#464554] text-sm leading-relaxed"
+                    className="text-[#4B6B57] text-sm leading-relaxed"
                   />
                 </>
               )}
@@ -287,7 +287,7 @@ export default function ModuleDetailPage() {
               {/* Tombol tutup */}
               <button
                 onClick={() => setSelectedVideo(null)}
-                className="w-full mt-6 bg-[#f2f3ff] text-[#2a14b4] font-bold py-4 rounded-full hover:bg-[#e0e4ff] transition-colors active:scale-[0.98]"
+                className="w-full mt-6 bg-[#DCFCE7] text-[#22C55E] font-bold py-4 rounded-full hover:bg-[#bbf7d0] transition-colors active:scale-[0.98]"
               >
                 Close Player
               </button>

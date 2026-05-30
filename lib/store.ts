@@ -10,11 +10,11 @@ export interface CardTheme {
 export const CARD_THEMES: CardTheme[] = [
   {
     id: "default",
-    name: "Deep Slate",
+    name: "Deep Forest",
     price: 0,
     description: "The classic Nalara look. Professional and focused.",
-    previewColor: "#131b2e",
-    className: "bg-[#131b2e]"
+    previewColor: "#1A2E1F",
+    className: "bg-[#1A2E1F]"
   },
   {
     id: "cosmic",
@@ -52,7 +52,7 @@ export const CARD_THEMES: CardTheme[] = [
 
 export const DIAMOND_PACKS = [
   { id: "pack_1", amount: 100, price: "$0.99", color: "blue" },
-  { id: "pack_2", amount: 500, price: "$3.99", color: "indigo" },
+  { id: "pack_2", amount: 500, price: "$3.99", color: "emerald" },
   { id: "pack_3", amount: 1200, price: "$7.99", color: "violet" },
   { id: "pack_4", amount: 3000, price: "$14.99", color: "amber" },
 ];

@@ -14,11 +14,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           "inline-flex items-center justify-center rounded-xl font-semibold transition-all active:scale-95",
           {
-            "bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200":
+            "bg-[#22C55E] text-white hover:bg-[#16A34A] shadow-lg shadow-green-200":
               variant === "primary",
             "bg-white text-slate-900 hover:bg-slate-50 shadow-sm border border-slate-200":
               variant === "secondary",
-            "border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50":
+            "border-2 border-[#22C55E] text-[#22C55E] hover:bg-[#DCFCE7]":
               variant === "outline",
             "text-slate-600 hover:bg-slate-100 hover:text-slate-900":
               variant === "ghost",

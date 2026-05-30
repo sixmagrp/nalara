@@ -23,8 +23,8 @@ export default function AdminLayout({
     return (
       <div className="min-h-screen bg-[#0a0b1e] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-10 h-10 text-indigo-400 animate-spin" />
-          <p className="text-indigo-300 font-semibold">Verifying access...</p>
+          <Loader2 className="w-10 h-10 text-[#22C55E] animate-spin" />
+          <p className="text-green-300 font-semibold">Verifying access...</p>
         </div>
       </div>
     );

@@ -111,7 +111,7 @@ export default function FollowListModal({
             <div className="overflow-y-auto flex-1 px-4 py-3">
               {loading ? (
                 <div className="flex justify-center py-12">
-                  <div className="w-6 h-6 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
+                  <div className="w-6 h-6 rounded-full border-4 border-[#22C55E] border-t-transparent animate-spin" />
                 </div>
               ) : items.length === 0 ? (
                 <div className="text-center py-12 text-slate-400">
@@ -162,7 +162,7 @@ export default function FollowListModal({
                           />
                         )}
                         {isMe && (
-                          <span className="text-[10px] bg-indigo-600 text-white px-2 py-0.5 rounded-full font-black shrink-0">
+                          <span className="text-[10px] bg-[#22C55E] text-white px-2 py-0.5 rounded-full font-black shrink-0">
                             YOU
                           </span>
                         )}

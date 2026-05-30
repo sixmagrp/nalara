@@ -155,7 +155,7 @@ export default function ProfilePage() {
   return (
     <div className="w-full max-w-[1240px] mx-auto px-4 py-6 sm:px-6 sm:py-8 md:px-10 lg:py-14 space-y-6 sm:space-y-10 font-sans">
         <section>
-          <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-2">Scholar Profile</p>
+          <p className="text-xs font-black tracking-[0.2em] text-[#22C55E] uppercase mb-2">Scholar Profile</p>
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
             Account Hub
           </h1>
@@ -164,7 +164,7 @@ export default function ProfilePage() {
           </p>
         </section>
         {/* Profile Card */}
-        <div className="bg-gradient-to-b from-indigo-100/60 to-white rounded-3xl sm:rounded-3xl p-5 sm:p-8 flex flex-col items-center text-center shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-white">
+        <div className="bg-gradient-to-b from-[#DCFCE7]/60 to-white rounded-3xl sm:rounded-3xl p-5 sm:p-8 flex flex-col items-center text-center shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-white">
           <div className="relative mb-4">
             <div className="w-24 h-24 rounded-full bg-slate-900 overflow-hidden border-4 border-white shadow-md relative">
               <Image 
@@ -177,7 +177,7 @@ export default function ProfilePage() {
                 referrerPolicy="no-referrer"
               />
             </div>
-            <Link href="/profile/edit" className="absolute bottom-0 right-0 w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center border-4 border-white shadow-md hover:bg-indigo-700 hover:scale-110 active:scale-95 transition-all duration-300 group">
+            <Link href="/profile/edit" className="absolute bottom-0 right-0 w-10 h-10 bg-[#22C55E] text-white rounded-full flex items-center justify-center border-4 border-white shadow-md hover:bg-[#16A34A] hover:scale-110 active:scale-95 transition-all duration-300 group">
               <Pencil className="w-4 h-4 group-hover:rotate-12 transition-transform duration-300" />
             </Link>
           </div>
@@ -187,7 +187,7 @@ export default function ProfilePage() {
           <div className="flex items-center gap-1 mt-1 mb-4 text-sm font-medium text-slate-500">
             <button
               onClick={() => setFollowListModal({ mode: "followers" })}
-              className="hover:text-indigo-600 transition-colors px-2 py-1 rounded-xl hover:bg-indigo-50"
+              className="hover:text-[#22C55E] transition-colors px-2 py-1 rounded-xl hover:bg-[#DCFCE7]"
             >
               <span className="text-slate-900 font-bold">{followCounts.followers.toLocaleString()}</span>
               {" Followers"}
@@ -195,7 +195,7 @@ export default function ProfilePage() {
             <span className="text-slate-300">·</span>
             <button
               onClick={() => setFollowListModal({ mode: "following" })}
-              className="hover:text-indigo-600 transition-colors px-2 py-1 rounded-xl hover:bg-indigo-50"
+              className="hover:text-[#22C55E] transition-colors px-2 py-1 rounded-xl hover:bg-[#DCFCE7]"
             >
               <span className="text-slate-900 font-bold">{followCounts.following.toLocaleString()}</span>
               {" Following"}
@@ -203,7 +203,7 @@ export default function ProfilePage() {
           </div>
           
           <div className="flex flex-col gap-2 w-full max-w-[240px]">
-            <div className="bg-indigo-600 text-white p-3 rounded-2xl flex items-center justify-between shadow-lg">
+            <div className="bg-[#1A2E1F] text-white p-3 rounded-2xl flex items-center justify-between shadow-lg">
               <div className="flex flex-col items-start">
                 <span className="text-[10px] font-black uppercase tracking-widest opacity-70">Level {profileData.currentLevel}</span>
                 <span className="text-lg font-black tracking-tighter">{profileData.totalPoints.toLocaleString()} PTS</span>
@@ -212,11 +212,11 @@ export default function ProfilePage() {
             </div>
             <button
               onClick={() => window.dispatchEvent(new Event("open-store"))}
-              className="w-full bg-indigo-50 border border-indigo-100 text-slate-900 p-3 rounded-2xl flex items-center justify-between shadow-sm hover:bg-indigo-100 transition-colors active:scale-95 text-left"
+              className="w-full bg-[#FEF3C7] border border-[#FEF3C7] text-slate-900 p-3 rounded-2xl flex items-center justify-between shadow-sm hover:bg-[#fde68a] transition-colors active:scale-95 text-left"
             >
               <div className="flex flex-col items-start">
-                <span className="text-[10px] font-black uppercase tracking-widest opacity-70 text-indigo-500">Gems Balance</span>
-                <span className="text-lg font-black tracking-tighter text-indigo-700">{profileData.gems.toLocaleString()}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest opacity-70 text-[#F59E0B]">Gems Balance</span>
+                <span className="text-lg font-black tracking-tighter text-[#d97706]">{profileData.gems.toLocaleString()}</span>
               </div>
               <span className="text-2xl">💎</span>
             </button>
@@ -229,7 +229,7 @@ export default function ProfilePage() {
             <h3 className="text-slate-900 font-black text-xl tracking-tight">Scholar Identity</h3>
             <Link 
               href="/profile/card" 
-              className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full hover:bg-indigo-100 transition-colors flex items-center gap-1"
+              className="text-xs font-bold text-[#22C55E] bg-[#DCFCE7] px-3 py-1.5 rounded-full hover:bg-[#bbf7d0] transition-colors flex items-center gap-1"
             >
               <Palette className="w-3 h-3" /> Customize Card
             </Link>
@@ -250,7 +250,7 @@ export default function ProfilePage() {
               aria-label={profileData.isPublicCard ? "Sembunyikan profil dari publik" : "Tampilkan profil ke publik"}
               className="p-2 -m-2 rounded-xl touch-tap"
             >
-              <div className={`w-14 h-7 rounded-full relative transition-colors duration-300 ${profileData.isPublicCard ? 'bg-indigo-600' : 'bg-slate-300'}`}>
+              <div className={`w-14 h-7 rounded-full relative transition-colors duration-300 ${profileData.isPublicCard ? 'bg-[#22C55E]' : 'bg-slate-300'}`}>
                 <div className={`absolute top-1 w-5 h-5 bg-white rounded-full shadow-sm transition-all duration-300 ${profileData.isPublicCard ? 'left-8' : 'left-1'}`} />
               </div>
             </button>
@@ -267,7 +267,7 @@ export default function ProfilePage() {
         </section>
 
         {/* Shop / Inventory Section */}
-        <Card className="p-5 sm:p-6 border-none shadow-card bg-gradient-to-br from-indigo-50/50 to-white overflow-hidden relative rounded-3xl">
+        <Card className="p-5 sm:p-6 border-none shadow-card bg-gradient-to-br from-[#DCFCE7]/30 to-white overflow-hidden relative rounded-3xl">
           <div className="absolute -top-10 -right-10 w-32 h-32 bg-blue-100 rounded-full blur-2xl opacity-50 pointer-events-none" />
           <h3 className="text-slate-800 font-black flex items-center gap-2 mb-5 text-base tracking-tight relative z-10">
             <span className="text-lg">🏪</span> Store &amp; Inventory
@@ -314,31 +314,31 @@ export default function ProfilePage() {
             <User className="w-5 h-5" /> Account
           </h3>
           <div className="space-y-2">
-            <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
+            <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-[#DCFCE7]/40 active:scale-[0.98] transition-all duration-300">
               <div>
                 <p className="text-[10px] font-bold text-slate-900 uppercase tracking-widest mb-1">Email</p>
-                <p className="text-slate-700 font-medium group-hover:text-indigo-900 transition-colors">{user.email}</p>
+                <p className="text-slate-700 font-medium group-hover:text-[#0D1F15] transition-colors">{user.email}</p>
               </div>
               <div className="w-8 h-8 rounded-full bg-transparent group-hover:bg-white flex items-center justify-center transition-all duration-300 group-hover:shadow-sm">
-                <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all duration-300" />
+                <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-[#22C55E] group-hover:translate-x-0.5 transition-all duration-300" />
               </div>
             </Link>
-            <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
+            <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-[#DCFCE7]/40 active:scale-[0.98] transition-all duration-300">
               <div>
                 <p className="text-[10px] font-bold text-slate-900 uppercase tracking-widest mb-1">Password</p>
-                <p className="text-slate-700 font-black tracking-widest mt-1 group-hover:text-indigo-900 transition-colors">••••••••••••</p>
+                <p className="text-slate-700 font-black tracking-widest mt-1 group-hover:text-[#0D1F15] transition-colors">••••••••••••</p>
               </div>
               <div className="w-8 h-8 rounded-full bg-transparent group-hover:bg-white flex items-center justify-center transition-all duration-300 group-hover:shadow-sm">
-                <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all duration-300" />
+                <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-[#22C55E] group-hover:translate-x-0.5 transition-all duration-300" />
               </div>
             </Link>
-            <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
+            <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-[#DCFCE7]/40 active:scale-[0.98] transition-all duration-300">
               <div>
                 <p className="text-[10px] font-bold text-slate-900 uppercase tracking-widest mb-1">Subscription</p>
-                <p className="text-indigo-700 font-bold group-hover:text-indigo-900 transition-colors">Nalara Pro Scholar</p>
+                <p className="text-[#22C55E] font-bold group-hover:text-[#0D1F15] transition-colors">Nalara Pro Scholar</p>
               </div>
               <div className="w-8 h-8 rounded-full bg-transparent group-hover:bg-white flex items-center justify-center transition-all duration-300 group-hover:shadow-sm">
-                <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all duration-300" />
+                <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-[#22C55E] group-hover:translate-x-0.5 transition-all duration-300" />
               </div>
             </Link>
           </div>
@@ -351,30 +351,30 @@ export default function ProfilePage() {
           </h3>
           <div className="space-y-2">
             {/* Language Toggle */}
-            <div className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
+            <div className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-[#DCFCE7]/40 active:scale-[0.98] transition-all duration-300">
               <div className="flex-1">
-                <p className="font-bold text-slate-900 group-hover:text-indigo-900 transition-colors">{t('profile.language')}</p>
+                <p className="font-bold text-slate-900 group-hover:text-[#0D1F15] transition-colors">{t('profile.language')}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{lang === 'id' ? 'Bahasa Indonesia' : 'English'}</p>
               </div>
               <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
                 <button 
                   onClick={() => setLang('id')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${lang === 'id' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${lang === 'id' ? 'bg-white text-[#22C55E] shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
                 >
                   ID
                 </button>
                 <button 
                   onClick={() => setLang('en')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${lang === 'en' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${lang === 'en' ? 'bg-white text-[#22C55E] shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
                 >
                   EN
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
+            <div className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-[#DCFCE7]/40 active:scale-[0.98] transition-all duration-300">
               <div onClick={handleToggleThinkMode} className="flex-1">
-                <p className="font-bold text-slate-900 group-hover:text-indigo-900 transition-colors">{t('profile.thinkMode')}</p>
+                <p className="font-bold text-slate-900 group-hover:text-[#0D1F15] transition-colors">{t('profile.thinkMode')}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{t('profile.thinkModeDesc')}</p>
               </div>
               {/* Toggle Switch */}
@@ -383,18 +383,18 @@ export default function ProfilePage() {
                 aria-label={profileData.thinkMode ? "Nonaktifkan Think Mode" : "Aktifkan Think Mode"}
                 className="p-2 -m-2 rounded-xl touch-tap"
               >
-                <div className={`w-14 h-7 rounded-full relative group-hover:shadow-md transition-all duration-300 ${profileData.thinkMode ? "bg-indigo-600 group-hover:bg-indigo-500" : "bg-slate-300 group-hover:bg-slate-400"}`}>
+                <div className={`w-14 h-7 rounded-full relative group-hover:shadow-md transition-all duration-300 ${profileData.thinkMode ? "bg-[#22C55E] group-hover:bg-[#16A34A]" : "bg-slate-300 group-hover:bg-slate-400"}`}>
                   <div className={`absolute top-1 w-5 h-5 bg-white rounded-full shadow-sm transition-all duration-300 ${profileData.thinkMode ? "left-8" : "left-1"}`} />
                 </div>
               </button>
             </div>
-            <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-indigo-50/50 active:scale-[0.98] transition-all duration-300">
+            <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-[#DCFCE7]/40 active:scale-[0.98] transition-all duration-300">
               <div>
-                <p className="font-bold text-slate-900 group-hover:text-indigo-900 transition-colors">{t('profile.difficultyDefault')}</p>
+                <p className="font-bold text-slate-900 group-hover:text-[#0D1F15] transition-colors">{t('profile.difficultyDefault')}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{profileData.difficultyDefault}</p>
               </div>
               <div className="w-8 h-8 rounded-full bg-transparent group-hover:bg-white flex items-center justify-center transition-all duration-300 group-hover:shadow-sm">
-                <SlidersHorizontal className="w-5 h-5 text-slate-300 group-hover:text-indigo-600 group-hover:rotate-12 transition-all duration-300" />
+                <SlidersHorizontal className="w-5 h-5 text-slate-300 group-hover:text-[#22C55E] group-hover:rotate-12 transition-all duration-300" />
               </div>
             </Link>
           </div>
@@ -412,14 +412,14 @@ export default function ProfilePage() {
               <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">Day Streak</span>
             </div>
             <div className="bg-slate-50 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
-              <Award className="w-6 h-6 text-indigo-700 fill-indigo-700 mb-2" />
+              <Award className="w-6 h-6 text-[#22C55E] fill-[#22C55E] mb-2" />
               <span className="text-2xl font-black text-slate-900">{evaluateUnlockedBadges(profileData).length}</span>
               <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">Badges</span>
             </div>
           </div>
           <Link 
             href="/badges"
-            className="w-full block text-center text-sm font-bold text-indigo-700 bg-indigo-50/50 hover:bg-indigo-100/80 py-3.5 rounded-xl active:scale-[0.98] hover:shadow-sm transition-all duration-300"
+            className="w-full block text-center text-sm font-bold text-[#22C55E] bg-[#DCFCE7]/50 hover:bg-[#DCFCE7]/80 py-3.5 rounded-xl active:scale-[0.98] hover:shadow-sm transition-all duration-300"
           >
             View Badge Almanac
           </Link>
@@ -428,12 +428,12 @@ export default function ProfilePage() {
         {/* Notifications Section */}
         <Card className="p-6 rounded-3xl border-none shadow-card">
           <h3 className="text-slate-800 font-black flex items-center gap-2 mb-5 text-base tracking-tight">
-            <Bell className="w-5 h-5 fill-indigo-700" /> Notifications
+            <Bell className="w-5 h-5 fill-[#22C55E]" /> Notifications
           </h3>
           <div className="space-y-6 mb-6">
             {profileData.pushNotifications ? (
               <div className="flex gap-3 relative">
-                <div className="w-2 h-2 bg-indigo-600 rounded-full mt-1.5 shrink-0"></div>
+                <div className="w-2 h-2 bg-[#22C55E] rounded-full mt-1.5 shrink-0"></div>
                 <div className="flex-1">
                   <div className="flex justify-between items-start mb-1">
                     <p className="font-bold text-slate-900 text-sm">Push Notifications</p>
@@ -454,7 +454,7 @@ export default function ProfilePage() {
             )}
             {profileData.emailDigest ? (
               <div className="flex gap-3 relative">
-                <div className="w-2 h-2 bg-indigo-600 rounded-full mt-1.5 shrink-0"></div>
+                <div className="w-2 h-2 bg-[#22C55E] rounded-full mt-1.5 shrink-0"></div>
                 <div className="flex-1">
                   <div className="flex justify-between items-start mb-1">
                     <p className="font-bold text-slate-900 text-sm">Email Digest</p>
@@ -474,7 +474,7 @@ export default function ProfilePage() {
               </div>
             )}
           </div>
-          <Link href="/profile/edit" className="w-full block text-center text-sm font-bold text-slate-700 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 py-3.5 rounded-xl active:scale-[0.98] hover:shadow-sm transition-all duration-300">
+          <Link href="/profile/edit" className="w-full block text-center text-sm font-bold text-slate-700 bg-slate-50 hover:bg-[#DCFCE7] hover:text-[#22C55E] py-3.5 rounded-xl active:scale-[0.98] hover:shadow-sm transition-all duration-300">
             Manage Alerts
           </Link>
         </Card>

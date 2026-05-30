@@ -86,7 +86,7 @@ export default function LeaderboardPage() {
   if (authLoading || !user) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <BrainCircuit className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <BrainCircuit className="w-8 h-8 text-[#22C55E] animate-spin mb-4" />
         <p className="text-slate-500 font-medium">Loading Hall of Fame...</p>
       </div>
     );
@@ -95,7 +95,7 @@ export default function LeaderboardPage() {
   return (
     <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10 font-sans pb-20">
       <section className="mb-6">
-        <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-2">Hall of Fame</p>
+        <p className="text-xs font-black tracking-[0.2em] text-[#22C55E] uppercase mb-2">Hall of Fame</p>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
@@ -126,7 +126,7 @@ export default function LeaderboardPage() {
               }}
               className={`whitespace-nowrap px-6 py-2.5 rounded-full text-xs font-black tracking-wide transition-all ${
                 isActive 
-                  ? "bg-indigo-600 text-white shadow-lg shadow-indigo-200 transform scale-105 z-10" 
+                  ? "bg-[#22C55E] text-white shadow-lg shadow-green-200 transform scale-105 z-10"
                   : "bg-white text-slate-500 hover:bg-slate-50 border border-slate-100"
               }`}
             >
@@ -138,7 +138,7 @@ export default function LeaderboardPage() {
 
       {loading ? (
         <div className="flex justify-center py-20">
-          <BrainCircuit className="w-8 h-8 text-indigo-300 animate-spin" />
+          <BrainCircuit className="w-8 h-8 text-[#22C55E]/50 animate-spin" />
         </div>
       ) : (
         <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-raised border border-slate-100">
@@ -164,7 +164,7 @@ export default function LeaderboardPage() {
                     key={leader.id} 
                     onClick={() => handleUserClick(leader)}
                     className={`w-full flex items-center gap-4 p-4 rounded-2xl transition-all text-left group ${
-                      isCurrentUser ? 'bg-indigo-50 border border-indigo-200 ring-1 ring-indigo-500 shadow-sm' : 'hover:bg-slate-50 border border-transparent'
+                      isCurrentUser ? 'bg-[#DCFCE7] border border-[#22C55E]/30 ring-1 ring-[#22C55E]/50 shadow-sm' : 'hover:bg-slate-50 border border-transparent'
                     }`}
                   >
                     <div className={`w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center text-xs sm:text-sm ${rankColor}`}>
@@ -182,7 +182,7 @@ export default function LeaderboardPage() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-white font-bold text-lg bg-gradient-to-br from-indigo-500 to-purple-600">
+                        <div className="w-full h-full flex items-center justify-center text-white font-bold text-lg bg-gradient-to-br from-[#22C55E] to-[#16A34A]">
                           {(leader.name || "S").charAt(0).toUpperCase()}
                         </div>
                       )}
@@ -191,7 +191,7 @@ export default function LeaderboardPage() {
                     <div className="flex-1 min-w-0">
                       <h4 className="font-bold text-slate-900 text-sm sm:text-base truncate flex items-center gap-2">
                         {leader.name} 
-                        {isCurrentUser && <span className="text-[9px] bg-indigo-600 text-white px-2 py-0.5 rounded-full font-black">YOU</span>}
+                        {isCurrentUser && <span className="text-[9px] bg-[#22C55E] text-white px-2 py-0.5 rounded-full font-black">YOU</span>}
                       </h4>
                       <div className="flex items-center gap-3 mt-0.5">
                         <span className="text-[10px] text-slate-400 font-black tracking-widest uppercase">
@@ -207,7 +207,7 @@ export default function LeaderboardPage() {
 
                     <div className="text-right flex items-center gap-4">
                       <div className="shrink-0 min-w-[60px]">
-                        <p className="font-black text-indigo-600 text-base sm:text-lg tracking-tight">
+                        <p className="font-black text-[#22C55E] text-base sm:text-lg tracking-tight">
                           {selectedCategory.id === "all" 
                             ? leader.points.toLocaleString() 
                             : `${leader.points}%`}
@@ -216,7 +216,7 @@ export default function LeaderboardPage() {
                           {selectedCategory.id === "all" ? "PTS" : "MASTERY"}
                         </p>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-400 transition-colors" />
+                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#22C55E] transition-colors" />
                     </div>
                   </motion.button>
                 );

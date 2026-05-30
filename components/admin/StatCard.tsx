@@ -4,17 +4,17 @@ interface StatCardProps {
   label: string;
   value: string | number;
   icon: LucideIcon;
-  color: "indigo" | "emerald" | "amber" | "red" | "violet" | "cyan";
+  color: "green" | "emerald" | "amber" | "red" | "violet" | "cyan";
   trend?: string;
   trendUp?: boolean;
 }
 
 const COLOR_MAP = {
-  indigo: {
-    bg: "bg-indigo-500/10",
-    icon: "text-indigo-400",
-    border: "border-indigo-500/20",
-    glow: "shadow-indigo-900/30",
+  green: {
+    bg: "bg-[#22C55E]/10",
+    icon: "text-[#22C55E]",
+    border: "border-[#22C55E]/20",
+    glow: "shadow-green-900/30",
   },
   emerald: {
     bg: "bg-emerald-500/10",

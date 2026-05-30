@@ -30,15 +30,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const avatarUrl = user?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}&backgroundColor=1e293b`;
 
   return (
-    <div className="min-h-screen bg-[#faf8ff] text-slate-900 pb-32 md:pb-12 md:pl-64">
+    <div className="min-h-screen bg-[#F7FEFB] text-slate-900 pb-32 md:pb-12 md:pl-64">
       {/* Mobile Header */}
       <header className="md:hidden fixed top-0 w-full px-6 py-3 flex justify-between items-center bg-white/80 backdrop-blur-xl z-50 shadow-sm">
         <div className="flex items-center gap-4">
-          <span className="text-2xl font-black tracking-tighter text-indigo-600">
+          <span className="text-2xl font-black tracking-tighter text-[#22C55E]">
             NALARA
           </span>
         </div>
-        <Link href="/profile" className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 hover:bg-indigo-200 transition-colors overflow-hidden relative">
+        <Link href="/profile" className="w-9 h-9 rounded-full bg-[#DCFCE7] flex items-center justify-center text-[#22C55E] hover:bg-[#bbf7d0] transition-colors overflow-hidden relative">
           {user?.photoURL ? (
             <Image 
               src={user.photoURL} 
@@ -58,7 +58,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="p-6">
           <Link
             href="/dashboard"
-            className="text-3xl font-black tracking-tighter text-indigo-600"
+            className="text-3xl font-black tracking-tighter text-[#22C55E]"
           >
             NALARA
           </Link>
@@ -74,7 +74,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition-all",
                   isActive
-                    ? "bg-indigo-50 text-indigo-600"
+                    ? "bg-[#DCFCE7] text-[#22C55E]"
                     : "text-slate-500 hover:bg-slate-50 hover:text-slate-900",
                 )}
               >
@@ -86,7 +86,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="p-4 border-t border-slate-100">
           <Link href="/profile" className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer">
-            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 shrink-0 overflow-hidden relative">
+            <div className="w-10 h-10 rounded-full bg-[#DCFCE7] flex items-center justify-center text-[#22C55E] shrink-0 overflow-hidden relative">
               {user?.photoURL ? (
                 <Image 
                   src={user.photoURL} 
@@ -123,8 +123,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "flex flex-col items-center justify-center px-3 py-2 rounded-2xl transition-all active:scale-95 min-w-[72px] flex-shrink-0",
                   isActive
-                    ? "bg-indigo-50 text-indigo-600"
-                    : "text-slate-400 hover:text-indigo-500 hover:bg-slate-50",
+                    ? "bg-[#DCFCE7] text-[#22C55E]"
+                    : "text-slate-400 hover:text-[#22C55E] hover:bg-slate-50",
                 )}
               >
                 <Icon className="w-6 h-6 mb-1" />

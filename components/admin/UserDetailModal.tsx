@@ -91,10 +91,10 @@ export default function UserDetailModal({
         onClick={onClose}
       />
 
-      <div className="relative bg-[#131b2e] border border-white/10 rounded-3xl w-full max-w-lg mx-4 shadow-2xl overflow-hidden">
+      <div className="relative bg-[#1A2E1F] border border-white/10 rounded-3xl w-full max-w-lg mx-4 shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-lg">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#22C55E] to-[#16A34A] flex items-center justify-center text-white font-black text-lg">
               {(user.display_name || user.email || "U").charAt(0).toUpperCase()}
             </div>
             <div>
@@ -138,11 +138,11 @@ export default function UserDetailModal({
             <select
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm font-semibold focus:outline-none focus:border-indigo-500 transition-colors"
+              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm font-semibold focus:outline-none focus:border-[#22C55E] transition-colors"
             >
-              <option value="scholar" className="bg-[#131b2e]">Scholar (student)</option>
-              <option value="user" className="bg-[#131b2e]">User (basic)</option>
-              <option value="admin" className="bg-[#131b2e]">Admin</option>
+              <option value="scholar" className="bg-[#1A2E1F]">Scholar (student)</option>
+              <option value="user" className="bg-[#1A2E1F]">User (basic)</option>
+              <option value="admin" className="bg-[#1A2E1F]">Admin</option>
             </select>
           </div>
 
@@ -156,7 +156,7 @@ export default function UserDetailModal({
                 value={gems}
                 onChange={(e) => setGems(Number(e.target.value))}
                 min={0}
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm font-semibold focus:outline-none focus:border-indigo-500 transition-colors"
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm font-semibold focus:outline-none focus:border-[#22C55E] transition-colors"
               />
             </div>
             <div>
@@ -168,7 +168,7 @@ export default function UserDetailModal({
                 value={streakCount}
                 onChange={(e) => setStreakCount(Number(e.target.value))}
                 min={0}
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm font-semibold focus:outline-none focus:border-indigo-500 transition-colors"
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm font-semibold focus:outline-none focus:border-[#22C55E] transition-colors"
               />
             </div>
           </div>
@@ -202,7 +202,7 @@ export default function UserDetailModal({
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-900/40 disabled:opacity-50 ml-auto"
+            className="flex items-center gap-2 px-5 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-green-900/40 disabled:opacity-50 ml-auto"
           >
             {saving ? (
               <Loader2 className="w-4 h-4 animate-spin" />

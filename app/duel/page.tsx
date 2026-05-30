@@ -215,7 +215,7 @@ export default function DuelHubPage() {
   if (authLoading || loadingHistory) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-slate-500">
-        <Swords className="w-10 h-10 animate-bounce text-indigo-500" />
+        <Swords className="w-10 h-10 animate-bounce text-[#22C55E]" />
         <p className="text-sm font-bold">Menyiapkan arena duel...</p>
       </div>
     );

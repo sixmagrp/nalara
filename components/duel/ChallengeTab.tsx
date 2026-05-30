@@ -106,7 +106,7 @@ export default function ChallengeTab() {
   if (loading) {
     return (
       <div className="flex justify-center py-20">
-        <div className="w-8 h-8 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
+        <div className="w-8 h-8 rounded-full border-4 border-[#22C55E] border-t-transparent animate-spin" />
       </div>
     );
   }
@@ -139,12 +139,12 @@ export default function ChallengeTab() {
       {/* ── Incoming challenges ─────────────────────────────────────────── */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <BellRing className="w-4 h-4 text-indigo-600" />
+          <BellRing className="w-4 h-4 text-[#22C55E]" />
           <h3 className="font-black text-slate-900 text-sm uppercase tracking-widest">
             Tantangan Masuk
           </h3>
           {incoming.length > 0 && (
-            <span className="ml-1 min-w-5 h-5 px-1.5 bg-indigo-600 text-white text-[10px] font-black rounded-full flex items-center justify-center">
+            <span className="ml-1 min-w-5 h-5 px-1.5 bg-[#22C55E] text-white text-[10px] font-black rounded-full flex items-center justify-center">
               {incoming.length}
             </span>
           )}
@@ -165,7 +165,7 @@ export default function ChallengeTab() {
               return (
                 <li
                   key={challenge.id}
-                  className="flex items-center gap-4 p-4 bg-indigo-50 border border-indigo-100 rounded-2xl"
+                  className="flex items-center gap-4 p-4 bg-[#DCFCE7] border border-[#bbf7d0] rounded-2xl"
                 >
                   <div className="w-12 h-12 rounded-full bg-slate-900 overflow-hidden border-2 border-white shadow-sm shrink-0">
                     <Image src={avatar} alt={name} width={48} height={48} unoptimized
@@ -173,7 +173,7 @@ export default function ChallengeTab() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-slate-900 text-sm truncate">{name}</p>
-                    <p className="text-[11px] text-indigo-500 font-medium flex items-center gap-1 mt-0.5">
+                    <p className="text-[11px] text-[#22C55E] font-medium flex items-center gap-1 mt-0.5">
                       <Clock className="w-3 h-3" />
                       {timeLeft(challenge.expires_at)}
                     </p>
@@ -189,7 +189,7 @@ export default function ChallengeTab() {
                     <button
                       onClick={() => handleAccept(challenge)}
                       disabled={isPending}
-                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                      className="px-4 py-2 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-white font-bold text-sm flex items-center gap-1.5 transition-colors disabled:opacity-50"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       Terima
@@ -205,7 +205,7 @@ export default function ChallengeTab() {
       {/* ── Sent challenges (pending + accepted) ────────────────────────── */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Send className="w-4 h-4 text-indigo-600" />
+          <Send className="w-4 h-4 text-[#22C55E]" />
           <h3 className="font-black text-slate-900 text-sm uppercase tracking-widest">
             Tantangan Dikirim
           </h3>
@@ -263,7 +263,7 @@ export default function ChallengeTab() {
                       onClick={() => router.push(`/duel/${c.duel_id}`)}
                       className={`px-3 py-2 rounded-xl text-white text-xs font-bold flex items-center gap-1 transition-colors shrink-0 ${
                         isDuelFinished
-                          ? "bg-indigo-600 hover:bg-indigo-700"
+                          ? "bg-[#22C55E] hover:bg-[#16A34A]"
                           : "bg-green-600 hover:bg-green-700"
                       }`}
                     >
@@ -290,7 +290,7 @@ export default function ChallengeTab() {
       {/* ── Following list — send new challenge ─────────────────────────── */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Users className="w-4 h-4 text-indigo-600" />
+          <Users className="w-4 h-4 text-[#22C55E]" />
           <h3 className="font-black text-slate-900 text-sm uppercase tracking-widest">
             Tantang Following
           </h3>
@@ -311,7 +311,7 @@ export default function ChallengeTab() {
               return (
                 <li
                   key={u.id}
-                  className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-2xl hover:border-indigo-100 transition-colors"
+                  className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-2xl hover:border-[#22C55E]/30 transition-colors"
                 >
                   <div className="w-11 h-11 rounded-full bg-slate-900 overflow-hidden border-2 border-white shadow-sm shrink-0">
                     <Image src={avatar} alt={name} width={44} height={44} unoptimized
@@ -329,7 +329,7 @@ export default function ChallengeTab() {
                     className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all shrink-0 ${
                       u.hasPendingChallenge
                         ? "bg-slate-100 text-slate-400 cursor-default"
-                        : "bg-slate-900 hover:bg-indigo-700 text-white active:scale-95"
+                        : "bg-[#1A2E1F] hover:bg-[#22C55E] text-white active:scale-95"
                     } disabled:opacity-60`}
                   >
                     <Swords className="w-4 h-4" />

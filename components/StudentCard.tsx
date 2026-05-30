@@ -30,7 +30,7 @@ export default function StudentCard({ user, userProfile, themeId = "default", se
       {/* Decorative Overlays */}
       <div className="absolute inset-0 opacity-10 pointer-events-none">
         <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-400 rounded-full translate-y-1/2 -translate-x-1/2 blur-2xl" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#22C55E] rounded-full translate-y-1/2 -translate-x-1/2 blur-2xl" />
       </div>
 
       <div className="relative h-full flex flex-col p-4 sm:p-5">
@@ -46,7 +46,7 @@ export default function StudentCard({ user, userProfile, themeId = "default", se
             </div>
           </div>
           <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
-            <ShieldCheck className="w-3 h-3 text-indigo-300" />
+            <ShieldCheck className="w-3 h-3 text-green-300" />
             <span className="text-[10px] font-black tracking-widest uppercase">Verified Scholar</span>
           </div>
         </div>

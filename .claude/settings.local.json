@@ -39,7 +39,12 @@
       "Bash(dir /s /b)",
       "Bash(findstr framer *)",
       "mcp__Claude_in_Chrome__navigate",
-      "mcp__Claude_in_Chrome__computer"
+      "mcp__Claude_in_Chrome__computer",
+      "Read(//c/Users/ASUS/AppData/Roaming/Claude/local-agent-mode-sessions/skills-plugin/5589708f-9edc-4a13-b9c4-40e4f6095fb0/c54201e8-0212-4d96-abeb-badaa63e2419/skills/docx/**)",
+      "Bash(python scripts/office/unpack.py \"D:\\\\nalara\\\\Nalara_Design_System_v2_PRD.docx\" \"D:\\\\nalara\\\\prd_unpacked_v2/\")",
+      "Bash(pandoc \"D:\\\\nalara\\\\Nalara_Design_System_v2_PRD.docx\" -t markdown)",
+      "Bash(py -3 -c ' *)",
+      "Bash(dir D:\\\\nalara /b)"
     ]
   }
 }

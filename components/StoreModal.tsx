@@ -87,12 +87,12 @@ export default function StoreModal({ isOpen, onClose, userProfile, uid }: StoreM
             className="relative w-full max-w-2xl bg-white rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
           >
             {/* Header */}
-            <div className="p-8 bg-indigo-600 text-white flex items-center justify-between shrink-0">
+            <div className="p-8 bg-[#22C55E] text-white flex items-center justify-between shrink-0">
               <div>
                 <h2 className="text-3xl font-black tracking-tight flex items-center gap-3">
                   <ShoppingBag className="w-8 h-8" /> Scholar Store
                 </h2>
-                <div className="flex items-center gap-2 mt-1 text-indigo-100 font-bold">
+                <div className="flex items-center gap-2 mt-1 text-green-100 font-bold">
                   <span className="text-xl">💎</span>
                   <span className="text-lg">{gems.toLocaleString()} Diamonds</span>
                 </div>
@@ -106,13 +106,13 @@ export default function StoreModal({ isOpen, onClose, userProfile, uid }: StoreM
             <div className="flex p-2 bg-slate-100 mx-8 mt-6 rounded-2xl shrink-0">
               <button
                 onClick={() => setActiveTab("topup")}
-                className={`flex-1 py-3 rounded-xl font-bold text-sm transition-all ${activeTab === "topup" ? "bg-white text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+                className={`flex-1 py-3 rounded-xl font-bold text-sm transition-all ${activeTab === "topup" ? "bg-white text-[#22C55E] shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
               >
                 Diamond Top-Up
               </button>
               <button
                 onClick={() => setActiveTab("themes")}
-                className={`flex-1 py-3 rounded-xl font-bold text-sm transition-all ${activeTab === "themes" ? "bg-white text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+                className={`flex-1 py-3 rounded-xl font-bold text-sm transition-all ${activeTab === "themes" ? "bg-white text-[#22C55E] shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
               >
                 Card Themes
               </button>
@@ -138,8 +138,8 @@ export default function StoreModal({ isOpen, onClose, userProfile, uid }: StoreM
               {activeTab === "topup" ? (
                 <div className="relative">
                   <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-                    <div className="bg-white/80 backdrop-blur-sm px-6 py-3 rounded-full border border-indigo-100 shadow-xl self-start mt-20">
-                      <p className="text-xs font-black text-indigo-600 uppercase tracking-widest flex items-center gap-2">
+                    <div className="bg-white/80 backdrop-blur-sm px-6 py-3 rounded-full border border-[#bbf7d0] shadow-xl self-start mt-20">
+                      <p className="text-xs font-black text-[#22C55E] uppercase tracking-widest flex items-center gap-2">
                         <Zap className="w-4 h-4 animate-pulse" /> Integration in Progress
                       </p>
                     </div>
@@ -156,7 +156,7 @@ export default function StoreModal({ isOpen, onClose, userProfile, uid }: StoreM
                           <p className="text-xs font-bold text-slate-400">Diamonds</p>
                         </div>
                       </div>
-                      <div className="text-[10px] font-black text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full uppercase tracking-widest border border-indigo-100">
+                      <div className="text-[10px] font-black text-[#22C55E] bg-[#DCFCE7] px-3 py-1.5 rounded-full uppercase tracking-widest border border-[#bbf7d0]">
                         Coming Soon
                       </div>
                     </div>

@@ -37,13 +37,13 @@ export default function ActivityFeed({ userId }: ActivityFeedProps) {
     <section className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Users className="w-4 h-4 text-indigo-600" />
+          <Users className="w-4 h-4 text-[#22C55E]" />
           <h3 className="text-xl font-bold tracking-tight text-slate-900">Aktivitas Teman</h3>
         </div>
         <button
           onClick={load}
           disabled={loading}
-          className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors disabled:opacity-40"
+          className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#22C55E] transition-colors disabled:opacity-40"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -52,7 +52,7 @@ export default function ActivityFeed({ userId }: ActivityFeedProps) {
 
       {loading && (
         <div className="flex justify-center py-10">
-          <div className="w-7 h-7 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
+          <div className="w-7 h-7 rounded-full border-4 border-[#22C55E] border-t-transparent animate-spin" />
         </div>
       )}
 
@@ -80,7 +80,7 @@ export default function ActivityFeed({ userId }: ActivityFeedProps) {
             return (
               <li
                 key={item.id}
-                className="flex items-start gap-3 p-3 bg-white border border-slate-100 rounded-2xl hover:border-indigo-100 transition-colors"
+                className="flex items-start gap-3 p-3 bg-white border border-slate-100 rounded-2xl hover:border-[#22C55E]/30 transition-colors"
               >
                 <Link href={`/profile/${item.actor_id}`} className="shrink-0">
                   <div className="w-10 h-10 rounded-full bg-slate-900 overflow-hidden border-2 border-white shadow-sm">

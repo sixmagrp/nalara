@@ -585,7 +585,7 @@ function PracticeContent() {
   if (authLoading || !user) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <Loader2 className="w-8 h-8 text-[#22C55E] animate-spin mb-4" />
         <p className="text-slate-500 font-medium">Loading your sanctuary...</p>
       </div>
     );
@@ -636,11 +636,11 @@ function PracticeContent() {
                 exit={{ opacity: 0, y: 20, scale: 0.9 }}
                 className="bg-slate-900 border border-slate-700 text-white p-4 rounded-2xl shadow-2xl flex items-center gap-4 w-full max-w-sm md:min-w-[280px]"
               >
-                <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-2xl shadow-inner border border-white/20">
+                <div className="w-12 h-12 bg-gradient-to-br from-[#22C55E] to-[#16A34A] rounded-xl flex items-center justify-center text-2xl shadow-inner border border-white/20">
                   {config.icon}
                 </div>
                 <div>
-                  <p className="text-[10px] font-black tracking-widest text-indigo-400 uppercase">New Badge Unlocked!</p>
+                  <p className="text-[10px] font-black tracking-widest text-[#22C55E] uppercase">New Badge Unlocked!</p>
                   <h4 className="font-bold text-sm leading-tight text-white">{config.title}</h4>
                   <p className="text-xs text-slate-400 mt-0.5">{config.tier} Tier</p>
                 </div>
@@ -656,7 +656,7 @@ function PracticeContent() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-2">Practice Session</p>
+          <p className="text-xs font-black tracking-[0.2em] text-[#22C55E] uppercase mb-2">Practice Session</p>
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
             Think Mode
           </h1>
@@ -669,11 +669,11 @@ function PracticeContent() {
           <div onClick={() => setIsTopicModalOpen(true)} className="flex items-center justify-between p-6 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors active:scale-[0.98] group">
             <div className="flex flex-col">
               <span className="text-slate-500 text-xs font-medium">TOPIC</span>
-              <span className="text-slate-900 font-bold text-lg group-hover:text-indigo-600 transition-colors">{selectedTopic}</span>
+              <span className="text-slate-900 font-bold text-lg group-hover:text-[#22C55E] transition-colors">{selectedTopic}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity">Change Topic</span>
-              <ChevronDown className="w-5 h-5 text-indigo-600 group-hover:-rotate-90 transition-transform" />
+              <span className="text-xs font-bold text-[#22C55E] opacity-0 group-hover:opacity-100 transition-opacity">Change Topic</span>
+              <ChevronDown className="w-5 h-5 text-[#22C55E] group-hover:-rotate-90 transition-transform" />
             </div>
           </div>
           <div onClick={() => setIsDiffModalOpen(true)} className="flex items-center justify-between p-6 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors active:scale-[0.98] group">
@@ -681,11 +681,11 @@ function PracticeContent() {
               <span className="text-slate-500 text-xs font-medium">
                 DIFFICULTY
               </span>
-              <span className="text-slate-900 font-bold text-lg group-hover:text-indigo-600 transition-colors">{selectedDifficulty}</span>
+              <span className="text-slate-900 font-bold text-lg group-hover:text-[#22C55E] transition-colors">{selectedDifficulty}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity">Change Difficulty</span>
-              <SlidersHorizontal className="w-5 h-5 text-indigo-600 group-hover:scale-110 transition-transform" />
+              <span className="text-xs font-bold text-[#22C55E] opacity-0 group-hover:opacity-100 transition-opacity">Change Difficulty</span>
+              <SlidersHorizontal className="w-5 h-5 text-[#22C55E] group-hover:scale-110 transition-transform" />
             </div>
           </div>
         </div>
@@ -704,7 +704,7 @@ function PracticeContent() {
             <Card className="p-5 sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
                 <div className="flex items-center gap-2">
-                  <div className="h-1.5 w-8 bg-indigo-600 rounded-full"></div>
+                  <div className="h-1.5 w-8 bg-[#22C55E] rounded-full"></div>
                   <div className="h-1.5 w-4 bg-slate-200 rounded-full"></div>
                   <div className="h-1.5 w-4 bg-slate-200 rounded-full"></div>
                   {streak > 0 && (
@@ -719,9 +719,9 @@ function PracticeContent() {
                     variant="secondary"
                     size="sm"
                     onClick={() => router.push('/assistant')}
-                    className="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border-none rounded-xl gap-1.5 px-3 py-1.5 transition-all active:scale-95"
+                    className="text-xs font-bold text-[#0EA5E9] bg-[#E0F2FE] hover:bg-[#bae6fd] border-none rounded-xl gap-1.5 px-3 py-1.5 transition-all active:scale-95"
                   >
-                    <BrainCircuit className="w-3.5 h-3.5 text-indigo-600" />
+                    <BrainCircuit className="w-3.5 h-3.5 text-[#0EA5E9]" />
                     Ask AI
                   </Button>
                   <span className="text-xs font-bold text-slate-500">
@@ -737,16 +737,16 @@ function PracticeContent() {
                     {passage && (
                       <div className="mb-8 bg-slate-50/80 border border-slate-100 rounded-[2rem] p-4 sm:p-8 relative overflow-hidden group">
                         <div className="flex items-center gap-2 mb-4">
-                          <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
-                            <BookOpenCheck className="w-4 h-4 text-indigo-600" />
+                          <div className="w-8 h-8 bg-[#DCFCE7] rounded-lg flex items-center justify-center">
+                            <BookOpenCheck className="w-4 h-4 text-[#22C55E]" />
                           </div>
-                          <span className="text-[10px] font-black tracking-widest text-indigo-600 uppercase">Reading Material</span>
+                          <span className="text-[10px] font-black tracking-widest text-[#22C55E] uppercase">Reading Material</span>
                         </div>
                         <div className="text-slate-700 leading-relaxed text-lg font-medium">
                           <MathRenderer text={passage} />
                         </div>
                         <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                          <FileText className="w-24 h-24 text-indigo-900" />
+                          <FileText className="w-24 h-24 text-[#16A34A]" />
                         </div>
                       </div>
                     )}
@@ -771,11 +771,11 @@ function PracticeContent() {
                   let stateClass =
                     "bg-slate-50 hover:bg-slate-100 border-transparent";
                   let letterClass =
-                    "bg-white text-slate-500 group-hover:bg-indigo-600 group-hover:text-white";
+                    "bg-white text-slate-500 group-hover:bg-[#22C55E] group-hover:text-white";
 
                   if (isSelected && !showFeedback) {
-                    stateClass = "bg-indigo-50 border-indigo-600";
-                    letterClass = "bg-indigo-600 text-white";
+                    stateClass = "bg-[#DCFCE7] border-[#22C55E]";
+                    letterClass = "bg-[#22C55E] text-white";
                   } else if (showFeedback) {
                     if (isCorrect) {
                       stateClass = "bg-green-50 border-green-500";
@@ -830,7 +830,7 @@ function PracticeContent() {
                 className="mt-8 space-y-6"
               >
                 {difficultyChangeMsg && (
-                  <div className="mb-4 p-3 bg-indigo-600 text-white text-center rounded-xl font-bold text-sm animate-bounce">
+                  <div className="mb-4 p-3 bg-[#1A2E1F] text-white text-center rounded-xl font-bold text-sm animate-bounce">
                     {difficultyChangeMsg}
                   </div>
                 )}
@@ -860,14 +860,14 @@ function PracticeContent() {
                 {/* Bar Tombol Next & Toggle Pembahasan */}
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Button 
-                    className="flex-1 py-4 text-base font-bold shadow-lg shadow-indigo-100" 
+                    className="flex-1 py-4 text-base font-bold shadow-lg shadow-green-100" 
                     onClick={handleNextQuestion}
                   >
                     Next Question 🚀
                   </Button>
                   <Button 
                     variant="outline" 
-                    className="py-4 text-base font-bold border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50"
+                    className="py-4 text-base font-bold border-2 border-[#22C55E] text-[#22C55E] hover:bg-[#DCFCE7]"
                     onClick={() => setShowBreakdown(prev => !prev)}
                   >
                     {showBreakdown ? "Sembunyikan Pembahasan 📖" : "Lihat Pembahasan 📖"}
@@ -885,7 +885,7 @@ function PracticeContent() {
                       transition={{ duration: 0.25, ease: "easeInOut" }}
                       className="overflow-hidden"
                     >
-                      <Card className="p-6 bg-indigo-50 border-none mt-2">
+                      <Card className="p-6 bg-[#DCFCE7] border-none mt-2">
                         <h4 className="font-black text-lg text-slate-900 mb-4">
                           Logical Breakdown
                         </h4>
@@ -904,9 +904,9 @@ function PracticeContent() {
               </motion.div>
             ) : (
               userThinkMode && (
-                <motion.div className="bg-indigo-50/50 p-6 rounded-xl flex items-center gap-4 mt-8">
-                  <BrainCircuit className="w-6 h-6 text-indigo-600 shrink-0" />
-                  <p className="text-sm font-medium text-indigo-800">
+                <motion.div className="bg-[#DCFCE7]/60 p-6 rounded-xl flex items-center gap-4 mt-8">
+                  <BrainCircuit className="w-6 h-6 text-[#22C55E] shrink-0" />
+                  <p className="text-sm font-medium text-[#16A34A]">
                     Think Mode is active. Instant reveals are disabled to help you
                     master the logic.
                   </p>
@@ -962,7 +962,7 @@ function PracticeContent() {
 
       {/* Level Up Modal */}
       {showLevelUpPopup && (
-        <div className="fixed inset-0 z-[120] bg-[#131b2e]/90 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in duration-500">
+        <div className="fixed inset-0 z-[120] bg-[#1A2E1F]/90 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in duration-500">
           <motion.div 
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -974,9 +974,9 @@ function PracticeContent() {
               <Trophy className="w-12 h-12 text-yellow-600 animate-bounce" />
             </div>
             
-            <h3 className="text-3xl font-black text-[#131b2e] mb-2 uppercase tracking-tighter">Level Up!</h3>
+            <h3 className="text-3xl font-black text-[#0D1F15] mb-2 uppercase tracking-tighter">Level Up!</h3>
             <p className="text-slate-500 font-bold mb-8">
-              You&apos;ve reached <span className="text-indigo-600 text-xl">Level {levelUpData.new}</span>
+              You&apos;ve reached <span className="text-[#22C55E] text-xl">Level {levelUpData.new}</span>
             </p>
             
             <div className="bg-slate-50 rounded-2xl p-6 mb-8 border border-slate-100">
@@ -986,7 +986,7 @@ function PracticeContent() {
             </div>
 
             <Button 
-              className="w-full py-5 text-lg shadow-lg shadow-indigo-200" 
+              className="w-full py-5 text-lg shadow-lg shadow-green-200"
               onClick={() => setShowLevelUpPopup(false)}
             >
               Continue Journey 🚀
@@ -1007,11 +1007,11 @@ function PracticeContent() {
 
       {/* Topic Selection Modal */}
       {isTopicModalOpen && (
-        <div className="fixed inset-0 z-[100] bg-[#131b2e]/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[100] bg-[#1A2E1F]/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-[2.5rem] w-full max-w-md max-h-[80vh] overflow-hidden shadow-[0_20px_40px_rgba(19,27,46,0.12)] flex flex-col animate-in zoom-in-95 duration-300">
             <div className="p-6 border-b border-slate-100 flex justify-between items-center shrink-0">
-              <h3 className="text-xl font-bold text-[#131b2e]">Select Topic</h3>
-              <button onClick={() => setIsTopicModalOpen(false)} className="w-8 h-8 bg-[#f2f3ff] rounded-full flex items-center justify-center text-[#464554] hover:bg-[#e0e4ff] transition-colors">
+              <h3 className="text-xl font-bold text-[#0D1F15]">Select Topic</h3>
+              <button onClick={() => setIsTopicModalOpen(false)} className="w-8 h-8 bg-[#DCFCE7] rounded-full flex items-center justify-center text-[#4B6B57] hover:bg-[#bbf7d0] transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1026,7 +1026,7 @@ function PracticeContent() {
                     setShowFeedback(false);
                     setAnimationKey(prev => prev + 1);
                   }} 
-                  className={`w-full text-left p-4 rounded-xl transition-colors active:scale-[0.98] ${selectedTopic === mod ? 'bg-[#2a14b4] text-white' : 'bg-slate-50 hover:bg-slate-100 text-[#131b2e]'}`}
+                  className={`w-full text-left p-4 rounded-xl transition-colors active:scale-[0.98] ${selectedTopic === mod ? 'bg-[#22C55E] text-white' : 'bg-slate-50 hover:bg-slate-100 text-[#0D1F15]'}`}
                 >
                   <span className="font-bold">{mod}</span>
                 </button>
@@ -1037,11 +1037,11 @@ function PracticeContent() {
       )}
       {/* Difficulty Selection Modal */}
       {isDiffModalOpen && (
-        <div className="fixed inset-0 z-[100] bg-[#131b2e]/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[100] bg-[#1A2E1F]/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-[2.5rem] w-full max-w-sm overflow-hidden shadow-[0_20px_40px_rgba(19,27,46,0.12)] flex flex-col animate-in zoom-in-95 duration-300">
             <div className="p-6 border-b border-slate-100 flex justify-between items-center shrink-0">
-              <h3 className="text-xl font-bold text-[#131b2e]">Select Difficulty</h3>
-              <button onClick={() => setIsDiffModalOpen(false)} className="w-8 h-8 bg-[#f2f3ff] rounded-full flex items-center justify-center text-[#464554] hover:bg-[#e0e4ff] transition-colors">
+              <h3 className="text-xl font-bold text-[#0D1F15]">Select Difficulty</h3>
+              <button onClick={() => setIsDiffModalOpen(false)} className="w-8 h-8 bg-[#DCFCE7] rounded-full flex items-center justify-center text-[#4B6B57] hover:bg-[#bbf7d0] transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1056,7 +1056,7 @@ function PracticeContent() {
                     setShowFeedback(false);
                     setAnimationKey(prev => prev + 1);
                   }} 
-                  className={`w-full text-left p-4 rounded-xl transition-colors active:scale-[0.98] flex justify-between items-center ${selectedDifficulty === diff ? 'bg-[#2a14b4] text-white' : 'bg-slate-50 hover:bg-slate-100 text-[#131b2e]'}`}
+                  className={`w-full text-left p-4 rounded-xl transition-colors active:scale-[0.98] flex justify-between items-center ${selectedDifficulty === diff ? 'bg-[#22C55E] text-white' : 'bg-slate-50 hover:bg-slate-100 text-[#0D1F15]'}`}
                 >
                   <span className="font-bold">{diff}</span>
                   {selectedDifficulty === diff && <div className="w-2 h-2 rounded-full bg-white"></div>}
@@ -1074,7 +1074,7 @@ export default function PracticePage() {
   return (
     <Suspense fallback={
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <Loader2 className="w-8 h-8 text-[#22C55E] animate-spin mb-4" />
         <p className="text-slate-500 font-medium">Loading practice environment...</p>
       </div>
     }>

@@ -58,23 +58,23 @@ export default function GlobalNav({
                 w-10 h-10 flex items-center justify-center rounded-2xl transition-all duration-200
                 ${item.highlight
                   ? isActive
-                    ? "bg-indigo-600 shadow-[0_0_20px_rgba(79,70,229,0.55)]"
-                    : "bg-indigo-600/25"
+                    ? "bg-[#22C55E] shadow-[0_0_20px_rgba(34,197,94,0.5)]"
+                    : "bg-[#22C55E]/25"
                   : isActive
-                  ? "bg-white/10"
+                  ? "bg-white/15"
                   : ""}
                 ${isActive ? "scale-105" : ""}
               `}>
                 <Icon className={`w-5 h-5 transition-colors ${
                   item.highlight
-                    ? "text-indigo-300"
+                    ? "text-green-200"
                     : isActive
-                    ? "text-indigo-400 drop-shadow-[0_0_6px_rgba(129,140,248,0.7)]"
-                    : "text-indigo-200/45"
+                    ? "text-[#22C55E] drop-shadow-[0_0_6px_rgba(34,197,94,0.7)]"
+                    : "text-white/40"
                 }`} />
               </div>
               <span className={`text-[10px] font-bold leading-none transition-colors ${
-                isActive ? "text-indigo-400" : "text-indigo-200/40"
+                isActive ? "text-[#22C55E]" : "text-white/35"
               }`}>
                 {item.name}
               </span>
@@ -99,7 +99,7 @@ export default function GlobalNav({
               isCollapsed ? "justify-center px-0 py-3.5" : "gap-3.5 px-4 py-3"
             } ${
               isActive
-                ? "bg-indigo-600 shadow-[0_0_18px_rgba(79,70,229,0.40)] text-white"
+                ? "bg-[#22C55E] shadow-[0_0_18px_rgba(34,197,94,0.35)] text-white"
                 : "text-slate-400 hover:bg-white/8 hover:text-slate-200"
             }`}
           >

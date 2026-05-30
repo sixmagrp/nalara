@@ -151,7 +151,7 @@ export default function DuelRoomPage() {
   if (authLoading || loadingSession) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-slate-500">
-        <Swords className="w-10 h-10 animate-bounce text-indigo-500" />
+        <Swords className="w-10 h-10 animate-bounce text-[#22C55E]" />
         <p className="text-sm font-bold">Menghubungkan ke server duel...</p>
       </div>
     );
@@ -221,7 +221,7 @@ export default function DuelRoomPage() {
               <p className="text-slate-500 text-sm max-w-sm font-medium">
                 {oppName} punya waktu hingga{" "}
                 {deadlineStr ? (
-                  <span className="font-bold text-indigo-600">{deadlineStr}</span>
+                  <span className="font-bold text-[#22C55E]">{deadlineStr}</span>
                 ) : (
                   "24 jam"
                 )}{" "}
@@ -237,8 +237,8 @@ export default function DuelRoomPage() {
       return (
         <div className="flex flex-col items-center justify-center min-h-[80vh] text-center gap-6 px-6 font-sans">
           <div className="relative">
-            <div className="w-20 h-20 rounded-full border-4 border-indigo-500/20 flex items-center justify-center bg-indigo-50 animate-pulse">
-              <Swords className="w-10 h-10 text-indigo-600 animate-spin" style={{ animationDuration: "3s" }} />
+            <div className="w-20 h-20 rounded-full border-4 border-[#22C55E]/20 flex items-center justify-center bg-[#DCFCE7] animate-pulse">
+              <Swords className="w-10 h-10 text-[#22C55E] animate-spin" style={{ animationDuration: "3s" }} />
             </div>
           </div>
           <div className="space-y-2">
@@ -289,7 +289,7 @@ export default function DuelRoomPage() {
         </p>
         <button
           onClick={() => router.push("/duel")}
-          className="px-6 py-3 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-500 active:scale-95 transition-all shadow-lg"
+          className="px-6 py-3 rounded-full bg-[#22C55E] text-white font-bold hover:bg-[#16A34A] active:scale-95 transition-all shadow-lg"
         >
           Kembali ke Arena Hub
         </button>

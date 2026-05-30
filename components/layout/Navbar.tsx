@@ -17,22 +17,22 @@ export function Navbar() {
     <header className="fixed top-0 w-full px-6 py-4 flex justify-between items-center bg-white/80 backdrop-blur-xl z-50 border-b border-slate-100">
       <Link
         href="/"
-        className="text-2xl font-black tracking-tighter text-indigo-600"
+        className="text-2xl font-black tracking-tighter text-[#22C55E]"
       >
         NALARA
       </Link>
       {user && (
         <nav className="hidden md:flex items-center gap-8 font-medium text-slate-600">
-          <Link href="/dashboard" className="hover:text-indigo-600 transition-colors">
+          <Link href="/dashboard" className="hover:text-[#22C55E] transition-colors">
             {t('common.dashboard')}
           </Link>
-          <Link href="/practice" className="hover:text-indigo-600 transition-colors">
+          <Link href="/practice" className="hover:text-[#22C55E] transition-colors">
             {t('common.practice')}
           </Link>
-          <Link href="/tryout" className="hover:text-indigo-600 transition-colors">
+          <Link href="/tryout" className="hover:text-[#22C55E] transition-colors">
             {t('common.tryout')}
           </Link>
-          <Link href="/mastery" className="hover:text-indigo-600 transition-colors">
+          <Link href="/mastery" className="hover:text-[#22C55E] transition-colors">
             {t('common.mastery')}
           </Link>
         </nav>
@@ -46,7 +46,7 @@ export function Navbar() {
                 <span className="text-sm font-black text-orange-700">{streak}</span>
               </div>
             )}
-            <Link href="/profile" className="hidden md:inline-block text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">
+            <Link href="/profile" className="hidden md:inline-block text-sm font-medium text-slate-600 hover:text-[#22C55E] transition-colors">
               {user.displayName || user.email?.split('@')[0]}
             </Link>
             <Button variant="ghost" onClick={logout} className="flex items-center gap-2 text-slate-500 hover:text-red-600">

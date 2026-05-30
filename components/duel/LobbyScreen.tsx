@@ -39,15 +39,15 @@ export default function LobbyScreen({
     <div className="w-full max-w-4xl mx-auto px-4 py-6 space-y-5">
 
       {/* ── Hero Banner ──────────────────────────────────────── */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#131b2e] border border-white/[0.07] p-8 md:p-10">
+      <section className="relative overflow-hidden rounded-3xl bg-[#1A2E1F] border border-white/[0.07] p-8 md:p-10">
         {/* Radial glow overlay */}
-        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_50%_60%_at_20%_0%,rgba(79,70,229,0.20),transparent)]" />
-        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_40%_50%_at_80%_100%,rgba(79,70,229,0.10),transparent)]" />
+        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_50%_60%_at_20%_0%,rgba(34,197,94,0.20),transparent)]" />
+        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_40%_50%_at_80%_100%,rgba(34,197,94,0.10),transparent)]" />
 
         <div className="relative z-10 space-y-6">
           {/* Label pill */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/20 text-indigo-300 text-[11px] font-bold uppercase tracking-wider">
-            <Zap className="w-3 h-3 fill-indigo-400 text-indigo-400" />
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#22C55E]/15 border border-[#22C55E]/20 text-green-300 text-[11px] font-bold uppercase tracking-wider">
+            <Zap className="w-3 h-3 fill-[#22C55E] text-[#22C55E]" />
             1v1 Real-time
           </div>
 
@@ -72,7 +72,7 @@ export default function LobbyScreen({
                   onClick={() => setSelectedSubtest(item.id)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 active:scale-95 ${
                     isSelected
-                      ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30"
+                      ? "bg-[#22C55E] text-white shadow-lg shadow-[#22C55E]/30"
                       : "bg-white/[0.07] text-slate-300 hover:bg-white/[0.14] hover:text-white border border-white/10"
                   }`}
                 >
@@ -87,7 +87,7 @@ export default function LobbyScreen({
           <div className="flex items-center gap-5 flex-wrap">
             <button
               onClick={() => onStartMatchmaking(selectedSubtest)}
-              className="flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-black text-sm shadow-lg shadow-indigo-600/30 active:scale-95 transition-all duration-150"
+              className="flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-[#22C55E] hover:bg-[#16A34A] active:bg-[#15803d] text-white font-black text-sm shadow-lg shadow-[#22C55E]/30 active:scale-95 transition-all duration-150"
             >
               <Zap className="w-4 h-4 fill-white text-white" />
               Mulai Duel
@@ -138,7 +138,7 @@ export default function LobbyScreen({
 
         {/* Total Duels */}
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-card flex flex-col items-center text-center">
-          <span className="text-[22px] font-black text-indigo-600 leading-tight">
+          <span className="text-[22px] font-black text-[#22C55E] leading-tight">
             {stats.total}
           </span>
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1.5">
@@ -199,7 +199,7 @@ export default function LobbyScreen({
                       />
                     </div>
                     <div>
-                      <p className="font-bold text-slate-800 text-sm truncate max-w-[120px] sm:max-w-[200px] group-hover:text-indigo-600 transition-colors">
+                      <p className="font-bold text-slate-800 text-sm truncate max-w-[120px] sm:max-w-[200px] group-hover:text-[#22C55E] transition-colors">
                         {opponentName}
                       </p>
                       <p className="text-[10px] font-medium text-slate-400">
@@ -217,7 +217,7 @@ export default function LobbyScreen({
                     {isWin  && <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100">WIN</span>}
                     {isLoss && <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-rose-50 text-rose-500 border border-rose-100">LOSS</span>}
                     {isDraw && <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-slate-50 text-slate-500 border border-slate-100">DRAW</span>}
-                    <UserCircle className="w-4 h-4 text-slate-300 group-hover:text-indigo-400 transition-colors" />
+                    <UserCircle className="w-4 h-4 text-slate-300 group-hover:text-[#22C55E] transition-colors" />
                   </div>
                 </button>
               );

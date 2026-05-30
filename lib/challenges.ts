@@ -114,14 +114,62 @@ export async function sendChallenge(challengedId: string): Promise<void> {
   } = await supabase.auth.getUser();
   if (!user) throw new Error("UNAUTHENTICATED");
 
+  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
   const { error } = await supabase
     .from("duel_challenges")
-    .insert({ challenger_id: user.id, challenged_id: challengedId });
+    .insert({ challenger_id: user.id, challenged_id: challengedId, expires_at: expiresAt });
 
-  if (error) {
-    if (error.code === "23505") throw new Error("ALREADY_PENDING");
-    throw error;
+  // No conflict — done.
+  if (!error) return;
+
+  // Unique constraint violation: a row already exists for this pair.
+  // Re-challenge is allowed if the previous challenge is in a terminal state:
+  //   - status "declined"
+  //   - expired by time
+  //   - status "accepted" and the linked duel session is "finished"
+  if (error.code === "23505") {
+    const { data: existing } = await supabase
+      .from("duel_challenges")
+      .select("id, status, duel_id, expires_at")
+      .eq("challenger_id", user.id)
+      .eq("challenged_id", challengedId)
+      .single();
+
+    if (!existing) throw new Error("ALREADY_PENDING");
+
+    const isExpiredByTime = new Date(existing.expires_at) < new Date();
+    const isDeclined = existing.status === "declined";
+
+    let isDuelFinished = false;
+    if (existing.status === "accepted" && existing.duel_id) {
+      const { data: session } = await supabase
+        .from("duel_sessions")
+        .select("status")
+        .eq("id", existing.duel_id)
+        .single();
+      isDuelFinished = session?.status === "finished";
+    }
+
+    const canRechallenge = isDeclined || isExpiredByTime || isDuelFinished;
+    if (!canRechallenge) throw new Error("ALREADY_PENDING");
+
+    // Re-use the existing row — reset to pending with fresh expiry
+    const { error: updateError } = await supabase
+      .from("duel_challenges")
+      .update({
+        status: "pending",
+        duel_id: null,
+        expires_at: expiresAt,
+        created_at: new Date().toISOString(),
+      })
+      .eq("id", existing.id);
+
+    if (updateError) throw updateError;
+    return;
   }
+
+  throw error;
 }
 
 /**
@@ -267,12 +315,37 @@ export async function getSentPendingIds(userId: string): Promise<Set<string>> {
 
   const { data } = await supabase
     .from("duel_challenges")
-    .select("challenged_id")
+    .select("challenged_id, status, duel_id")
     .eq("challenger_id", userId)
     .in("status", ["pending", "accepted"])
     .gt("expires_at", new Date().toISOString());
 
-  return new Set((data ?? []).map((r) => r.challenged_id));
+  if (!data || data.length === 0) return new Set();
+
+  // For accepted challenges, check if the linked duel is already finished.
+  // If finished, the challenger is free to send a new challenge.
+  const acceptedDuelIds = data
+    .filter((c) => c.status === "accepted" && c.duel_id)
+    .map((c) => c.duel_id as string);
+
+  let finishedDuelIds = new Set<string>();
+  if (acceptedDuelIds.length > 0) {
+    const { data: sessions } = await supabase
+      .from("duel_sessions")
+      .select("id")
+      .in("id", acceptedDuelIds)
+      .eq("status", "finished");
+    finishedDuelIds = new Set((sessions ?? []).map((s) => s.id));
+  }
+
+  return new Set(
+    data
+      .filter(
+        (c) =>
+          !(c.status === "accepted" && c.duel_id && finishedDuelIds.has(c.duel_id))
+      )
+      .map((c) => c.challenged_id)
+  );
 }
 
 /** Following list enriched with pending-challenge status. */

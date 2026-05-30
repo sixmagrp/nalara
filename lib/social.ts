@@ -153,9 +153,9 @@ export async function searchUsers(query: string): Promise<FollowListItem[]> {
   return (data ?? []) as FollowListItem[];
 }
 
-/** Derive the Nalara display ID from a UUID (client-only, never persisted). */
+/** Derive the Nalara display ID from a UUID — matches the Scholar ID on the card. */
 export function toNalaraId(uuid: string): string {
-  return "nal-" + uuid.replace(/-/g, "").slice(0, 6).toLowerCase();
+  return "NAL-" + uuid.substring(0, 8).toUpperCase();
 }
 
 /** Profiles of users that `profileId` follows. */

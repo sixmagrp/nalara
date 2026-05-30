@@ -5,7 +5,7 @@ import { PlayCircle, FileText } from "lucide-react";
 
 export default function ResourcesPage() {
   return (
-    <div className="min-h-screen bg-[#faf8ff]">
+    <div className="min-h-screen bg-[#F7FEFB]">
       <Navbar />
       <main className="pt-32 pb-20 px-6 max-w-5xl mx-auto">
         <div className="text-center mb-16">
@@ -20,7 +20,7 @@ export default function ResourcesPage() {
 
         <div className="grid md:grid-cols-2 gap-8 mb-16">
           <Card className="p-5 sm:p-8">
-            <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 mb-6">
+            <div className="w-12 h-12 bg-[#DCFCE7] rounded-xl flex items-center justify-center text-[#22C55E] mb-6">
               <FileText className="w-6 h-6" />
             </div>
             <h3 className="text-2xl font-bold mb-4 text-slate-900">
@@ -58,7 +58,7 @@ export default function ResourcesPage() {
           </h2>
           <Card className="p-5 sm:p-8">
             <div className="mb-6 pb-6 border-b border-slate-100">
-              <span className="text-sm font-bold text-indigo-600 uppercase tracking-widest mb-2 block">
+              <span className="text-sm font-bold text-[#22C55E] uppercase tracking-widest mb-2 block">
                 Question
               </span>
               <p className="text-lg font-medium text-slate-900">
@@ -86,7 +86,7 @@ export default function ResourcesPage() {
                 </p>
               </div>
               <div className="flex gap-4">
-                <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center font-bold text-indigo-600 shrink-0">
+                <div className="w-8 h-8 rounded-full bg-[#DCFCE7] flex items-center justify-center font-bold text-[#22C55E] shrink-0">
                   3
                 </div>
                 <p className="text-slate-900 font-medium">

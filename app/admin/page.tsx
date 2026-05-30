@@ -212,7 +212,7 @@ export default function AdminOverviewPage() {
 
   const ROLE_BADGE: Record<string, string> = {
     admin: "bg-red-500/20 text-red-400 border-red-500/30",
-    scholar: "bg-indigo-500/20 text-indigo-400 border-indigo-500/30",
+    scholar: "bg-[#22C55E]/20 text-[#22C55E] border-[#22C55E]/30",
     user: "bg-slate-500/20 text-slate-400 border-slate-500/30",
   };
 
@@ -223,7 +223,7 @@ export default function AdminOverviewPage() {
       <main className="flex-1 overflow-y-auto p-8 space-y-8">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold tracking-widest text-indigo-400 uppercase mb-1">
+            <p className="text-xs font-bold tracking-widest text-[#22C55E] uppercase mb-1">
               Admin Panel
             </p>
             <h1 className="text-3xl font-black text-white tracking-tight">
@@ -241,7 +241,7 @@ export default function AdminOverviewPage() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard label="Total Users" value={stats.totalUsers} icon={Users} color="indigo" />
+          <StatCard label="Total Users" value={stats.totalUsers} icon={Users} color="green" />
           <StatCard label="Questions Answered" value={stats.totalQuestionsAnswered} icon={BookOpen} color="emerald" />
           <StatCard label="Active Streaks" value={stats.activeStreaks} icon={Flame} color="amber" />
           <StatCard label="Total Points" value={stats.totalPoints} icon={Trophy} color="violet" />
@@ -254,7 +254,7 @@ export default function AdminOverviewPage() {
         <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
           <div className="px-6 py-5 border-b border-white/10 flex items-center justify-between">
             <h2 className="font-bold text-white">Recent Registrations</h2>
-            <a href="/admin/users" className="text-xs font-bold text-indigo-400 hover:underline">
+            <a href="/admin/users" className="text-xs font-bold text-[#22C55E] hover:underline">
               View All →
             </a>
           </div>
@@ -278,7 +278,7 @@ export default function AdminOverviewPage() {
                     className="flex items-center justify-between px-6 py-4 hover:bg-white/5 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-sm shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#22C55E] to-[#16A34A] flex items-center justify-center text-white font-black text-sm shrink-0">
                         {(u.display_name || u.email || "U").charAt(0).toUpperCase()}
                       </div>
                       <div>

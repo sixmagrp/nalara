@@ -87,7 +87,7 @@ export default function PublicProfilePage() {
   if (loading) {
     return (
       <div className="w-full max-w-[680px] mx-auto px-4 py-16 flex items-center justify-center">
-        <div className="w-8 h-8 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
+        <div className="w-8 h-8 rounded-full border-4 border-[#22C55E] border-t-transparent animate-spin" />
       </div>
     );
   }
@@ -96,7 +96,7 @@ export default function PublicProfilePage() {
     return (
       <div className="w-full max-w-[680px] mx-auto px-4 py-16 text-center space-y-4">
         <p className="text-slate-500 font-medium">Profil tidak ditemukan.</p>
-        <Link href="/" className="text-indigo-600 font-bold text-sm hover:underline">
+        <Link href="/" className="text-[#22C55E] font-bold text-sm hover:underline">
           Kembali ke beranda
         </Link>
       </div>
@@ -113,7 +113,7 @@ export default function PublicProfilePage() {
         <p className="text-slate-500 text-sm max-w-xs">
           Scholar ini mengatur profilnya sebagai privat.
         </p>
-        <Link href="/" className="mt-2 text-indigo-600 font-bold text-sm hover:underline">
+        <Link href="/" className="mt-2 text-[#22C55E] font-bold text-sm hover:underline">
           Kembali ke beranda
         </Link>
       </div>
@@ -146,7 +146,7 @@ export default function PublicProfilePage() {
       </Link>
 
       {/* Header card */}
-      <div className="bg-gradient-to-b from-indigo-100/60 to-white rounded-[2rem] p-6 flex flex-col items-center text-center gap-4 border border-white shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
+      <div className="bg-gradient-to-b from-[#DCFCE7]/60 to-white rounded-[2rem] p-6 flex flex-col items-center text-center gap-4 border border-white shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
         {/* Avatar */}
         <div className="w-24 h-24 rounded-full bg-slate-900 overflow-hidden border-4 border-white shadow-md">
           <Image
@@ -175,7 +175,7 @@ export default function PublicProfilePage() {
 
         {/* Stats row */}
         <div className="flex gap-3">
-          <div className="bg-indigo-600 text-white px-4 py-2 rounded-xl flex items-center gap-2 text-sm font-bold shadow-sm">
+          <div className="bg-[#1A2E1F] text-white px-4 py-2 rounded-xl flex items-center gap-2 text-sm font-bold shadow-sm">
             <Award className="w-4 h-4 text-yellow-400" />
             Lv.{profile.current_level} · {profile.total_points.toLocaleString()} pts
           </div>
@@ -214,7 +214,7 @@ export default function PublicProfilePage() {
 
       {/* Student Card */}
       <section>
-        <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-3">Scholar Card</p>
+        <p className="text-xs font-black tracking-[0.2em] text-[#22C55E] uppercase mb-3">Scholar Card</p>
         <div className="flex justify-center">
           <StudentCard
             user={cardUser}

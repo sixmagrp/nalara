@@ -66,13 +66,13 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#faf8ff] font-sans">
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F7FEFB] font-sans">
       <div className="mb-8 text-center">
         <Link href="/">
           <motion.h1
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-4xl font-black tracking-tighter text-indigo-600 uppercase mb-2"
+            className="text-4xl font-black tracking-tighter text-[#22C55E] uppercase mb-2"
           >
             NALARA
           </motion.h1>
@@ -86,7 +86,7 @@ export default function AuthPage() {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.4 }}
-        className="w-full max-w-md bg-white p-8 rounded-2xl border border-slate-100 shadow-2xl shadow-indigo-100/50"
+        className="w-full max-w-md bg-white p-8 rounded-2xl border border-slate-100 shadow-2xl shadow-green-100/50"
       >
         <h2 className="text-2xl font-bold text-slate-900 mb-1">
           {mode === "signin" && "Welcome back"}
@@ -128,7 +128,7 @@ export default function AuthPage() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-[#22C55E]/20 focus:border-[#22C55E] outline-none"
                 placeholder="Nama lengkap"
               />
             </div>
@@ -143,7 +143,7 @@ export default function AuthPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-[#22C55E]/20 focus:border-[#22C55E] outline-none"
               placeholder="you@example.com"
             />
           </div>
@@ -159,7 +159,7 @@ export default function AuthPage() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:ring-2 focus:ring-[#22C55E]/20 focus:border-[#22C55E] outline-none"
                 placeholder="••••••••"
               />
             </div>
@@ -179,7 +179,7 @@ export default function AuthPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200 text-white font-bold py-3 rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full bg-[#22C55E] hover:bg-[#16A34A] shadow-lg shadow-green-200 text-white font-bold py-3 rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             {mode === "signin" && "Sign In"}
@@ -193,14 +193,14 @@ export default function AuthPage() {
             <>
               <button
                 onClick={() => { setMode("signup"); setError(null); setInfo(null); }}
-                className="text-indigo-600 font-bold hover:text-indigo-700"
+                className="text-[#22C55E] font-bold hover:text-[#16A34A]"
               >
                 Sign up
               </button>
               <span>·</span>
               <button
                 onClick={() => { setMode("reset"); setError(null); setInfo(null); }}
-                className="text-indigo-600 font-bold hover:text-indigo-700"
+                className="text-[#22C55E] font-bold hover:text-[#16A34A]"
               >
                 Forgot password?
               </button>
@@ -209,7 +209,7 @@ export default function AuthPage() {
           {mode === "signup" && (
             <button
               onClick={() => { setMode("signin"); setError(null); setInfo(null); }}
-              className="text-indigo-600 font-bold hover:text-indigo-700"
+              className="text-[#22C55E] font-bold hover:text-[#16A34A]"
             >
               Already have an account? Sign in
             </button>
@@ -217,7 +217,7 @@ export default function AuthPage() {
           {mode === "reset" && (
             <button
               onClick={() => { setMode("signin"); setError(null); setInfo(null); }}
-              className="text-indigo-600 font-bold hover:text-indigo-700"
+              className="text-[#22C55E] font-bold hover:text-[#16A34A]"
             >
               Back to sign in
             </button>

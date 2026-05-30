@@ -87,14 +87,14 @@ export default function FindPeopleTab() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari nama atau ID nal-xxxxxx"
-          className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-shadow"
+          className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent transition-shadow"
         />
       </div>
 
       {/* States */}
       {isSearching && (
         <div className="flex justify-center py-10">
-          <Loader2 className="w-7 h-7 text-indigo-500 animate-spin" />
+          <Loader2 className="w-7 h-7 text-[#22C55E] animate-spin" />
         </div>
       )}
 
@@ -127,11 +127,11 @@ export default function FindPeopleTab() {
             return (
               <li
                 key={u.id}
-                className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-2xl hover:border-indigo-100 transition-colors"
+                className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-2xl hover:border-[#22C55E]/30 transition-colors"
               >
                 <button
                   onClick={() => setProfileModal({ userId: u.id, profile: u })}
-                  className="w-11 h-11 rounded-full bg-slate-900 overflow-hidden border-2 border-white shadow-sm shrink-0 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-11 h-11 rounded-full bg-slate-900 overflow-hidden border-2 border-white shadow-sm shrink-0 focus:outline-none focus:ring-2 focus:ring-[#22C55E]"
                 >
                   <Image
                     src={avatar}
@@ -163,7 +163,7 @@ export default function FindPeopleTab() {
                     className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all shrink-0 ${
                       u.hasPendingChallenge
                         ? "bg-slate-100 text-slate-400 cursor-default"
-                        : "bg-slate-900 hover:bg-indigo-700 text-white active:scale-95"
+                        : "bg-[#1A2E1F] hover:bg-[#22C55E] text-white active:scale-95"
                     } disabled:opacity-60`}
                   >
                     <Swords className="w-4 h-4" />
@@ -173,7 +173,7 @@ export default function FindPeopleTab() {
                   <button
                     onClick={() => handleFollow(u.id)}
                     disabled={isPending}
-                    className="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95 transition-all shrink-0 disabled:opacity-60"
+                    className="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 bg-[#22C55E] hover:bg-[#16A34A] text-white active:scale-95 transition-all shrink-0 disabled:opacity-60"
                   >
                     <UserPlus className="w-4 h-4" />
                     Follow

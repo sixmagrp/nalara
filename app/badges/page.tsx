@@ -19,8 +19,8 @@ export default function BadgesPage() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen bg-[#faf8ff] flex flex-col items-center justify-center">
-        <Loader2 className="w-10 h-10 text-indigo-600 animate-spin mb-4" />
+      <div className="min-h-screen bg-[#F7FEFB] flex flex-col items-center justify-center">
+        <Loader2 className="w-10 h-10 text-[#22C55E] animate-spin mb-4" />
         <p className="text-slate-500 font-bold uppercase tracking-widest text-sm">Opening Almanac...</p>
       </div>
     );
@@ -49,16 +49,16 @@ export default function BadgesPage() {
       case 'Gold': return { bg: 'bg-gradient-to-br from-yellow-400 to-orange-500', border: 'border-yellow-300/50', text: 'text-yellow-950', iconBg: 'bg-white/40', glow: '0 0 25px rgba(234, 179, 8, 0.6)' };
       case 'Platinum': return { bg: 'bg-gradient-to-br from-cyan-200 to-blue-400', border: 'border-white/60', text: 'text-blue-950', iconBg: 'bg-white/50', glow: '0 0 30px rgba(56, 189, 248, 0.7)' };
       case 'Cosmic': return { bg: 'bg-gradient-to-br from-indigo-900 via-purple-900 to-black', border: 'border-purple-500/50', text: 'text-purple-100', iconBg: 'bg-purple-500/30', glow: '0 0 40px rgba(168, 85, 247, 0.8)' };
-      default: return { bg: 'bg-indigo-600', border: 'border-indigo-400', text: 'text-white', iconBg: 'bg-white/20', glow: 'none' };
+      default: return { bg: 'bg-[#22C55E]', border: 'border-[#22C55E]/60', text: 'text-white', iconBg: 'bg-white/20', glow: 'none' };
     }
   };
 
   return (
-    <div className="min-h-full bg-[#0b0f19] text-slate-200 pb-20 selection:bg-indigo-500/30">
+    <div className="min-h-full bg-[#0b0f19] text-slate-200 pb-20 selection:bg-[#22C55E]/30">
       <div className="w-full max-w-[1240px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10">
         
         <header className="mb-12">
-          <p className="text-xs font-black tracking-[0.2em] text-indigo-400 uppercase mb-2">Supreme Trophies</p>
+          <p className="text-xs font-black tracking-[0.2em] text-[#22C55E] uppercase mb-2">Supreme Trophies</p>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-white tracking-tight flex items-center gap-3">
@@ -70,7 +70,7 @@ export default function BadgesPage() {
             </div>
             <div className="text-left md:text-right shrink-0">
                <div className="text-4xl font-black text-white tracking-tighter">{unlockedIds.length} <span className="text-slate-500 text-2xl font-bold">/ 33</span></div>
-               <div className="text-[10px] font-black tracking-[0.2em] text-indigo-400 uppercase mt-1">Unlocked Trophies</div>
+               <div className="text-[10px] font-black tracking-[0.2em] text-[#22C55E] uppercase mt-1">Unlocked Trophies</div>
             </div>
           </div>
         </header>
@@ -83,9 +83,9 @@ export default function BadgesPage() {
             return (
               <section key={category}>
                 <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-3">
-                  <span className="w-8 h-[2px] bg-indigo-500/50 block"></span>
+                  <span className="w-8 h-[2px] bg-[#22C55E]/50 block"></span>
                   {category} Evolution
-                  <span className="w-full h-[1px] bg-gradient-to-r from-indigo-500/50 to-transparent block flex-1"></span>
+                  <span className="w-full h-[1px] bg-gradient-to-r from-[#22C55E]/50 to-transparent block flex-1"></span>
                 </h2>
                 
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">

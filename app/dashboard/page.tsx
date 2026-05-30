@@ -115,7 +115,7 @@ function VideoSection() {
     <>
       <section className="space-y-4 relative group">
         <div>
-          <p className="text-xs font-bold tracking-widest text-indigo-500 uppercase">{t('dashboard.watchAndLearn')}</p>
+          <p className="text-xs font-bold tracking-widest text-[#22C55E] uppercase">{t('dashboard.watchAndLearn')}</p>
           <h3 className="text-xl font-bold text-slate-900 mt-0.5">{t('dashboard.recommendedForYou')}</h3>
         </div>
 
@@ -129,8 +129,8 @@ function VideoSection() {
               exit={{ opacity: 0, x: -10 }}
               className="absolute left-0 bottom-[100px] z-20 pointer-events-none"
             >
-              <div className="bg-white/40 backdrop-blur-md p-3 rounded-r-2xl border-y border-r border-white/20 shadow-xl shadow-indigo-100/20">
-                <ChevronLeft className="w-6 h-6 text-indigo-400 opacity-60 flex-shrink-0" />
+              <div className="bg-white/40 backdrop-blur-md p-3 rounded-r-2xl border-y border-r border-white/20 shadow-xl shadow-green-100/20">
+                <ChevronLeft className="w-6 h-6 text-[#22C55E] opacity-60 flex-shrink-0" />
               </div>
             </motion.div>
           )}
@@ -142,8 +142,8 @@ function VideoSection() {
               exit={{ opacity: 0, x: 10 }}
               className="absolute right-0 bottom-[100px] z-20 pointer-events-none"
             >
-              <div className="bg-white/40 backdrop-blur-md p-3 rounded-l-2xl border-y border-l border-white/20 shadow-xl shadow-indigo-100/20">
-                <ChevronRight className="w-6 h-6 text-indigo-400 opacity-60 flex-shrink-0" />
+              <div className="bg-white/40 backdrop-blur-md p-3 rounded-l-2xl border-y border-l border-white/20 shadow-xl shadow-green-100/20">
+                <ChevronRight className="w-6 h-6 text-[#22C55E] opacity-60 flex-shrink-0" />
               </div>
             </motion.div>
           )}
@@ -164,7 +164,7 @@ function VideoSection() {
             <div
               key={i}
               onClick={() => handleCardClick(video)}
-              className="min-w-[300px] sm:min-w-[340px] bg-white rounded-2xl border border-slate-100 overflow-hidden group hover:shadow-xl hover:border-indigo-200 transition-all flex-shrink-0 cursor-pointer"
+              className="min-w-[300px] sm:min-w-[340px] bg-white rounded-2xl border border-[#E2F0E8] overflow-hidden group hover:shadow-xl hover:border-[#22C55E]/40 transition-all flex-shrink-0 cursor-pointer"
             >
               <div className="relative h-52 bg-slate-100 overflow-hidden">
                 <Image
@@ -178,18 +178,18 @@ function VideoSection() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="w-14 h-14 bg-white/90 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                    <PlayCircle className="w-8 h-8 text-indigo-600" />
+                    <PlayCircle className="w-8 h-8 text-[#22C55E]" />
                   </div>
                 </div>
                 <div className="absolute bottom-3 right-3 bg-black/80 text-white text-[10px] font-bold px-2 py-1 rounded-md">
                   {video.duration}
                 </div>
-                <div className="absolute top-3 left-3 bg-indigo-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+                <div className="absolute top-3 left-3 bg-[#22C55E] text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
                   {video.subject}
                 </div>
               </div>
               <div className="p-5">
-                <h4 className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors mb-1">
+                <h4 className="font-bold text-slate-900 group-hover:text-[#22C55E] transition-colors mb-1">
                   {video.title}
                 </h4>
                 <p className="text-xs text-slate-400 font-medium">{video.views} views · 2 days ago</p>
@@ -328,8 +328,8 @@ function QuickActionsSection() {
             exit={{ opacity: 0, scale: 0.8 }}
             className="absolute left-0 top-1/2 -translate-y-1/2 z-20 pointer-events-none"
           >
-            <div className="bg-white/40 backdrop-blur-md p-2 rounded-r-xl border-y border-r border-white/20 shadow-lg shadow-indigo-100/10">
-              <ChevronLeft className="w-5 h-5 text-indigo-400 opacity-50" />
+            <div className="bg-white/40 backdrop-blur-md p-2 rounded-r-xl border-y border-r border-white/20 shadow-lg shadow-green-100/10">
+              <ChevronLeft className="w-5 h-5 text-[#22C55E] opacity-50" />
             </div>
           </motion.div>
         )}
@@ -341,8 +341,8 @@ function QuickActionsSection() {
             exit={{ opacity: 0, scale: 0.8 }}
             className="absolute right-0 top-1/2 -translate-y-1/2 z-20 pointer-events-none"
           >
-            <div className="bg-white/40 backdrop-blur-md p-2 rounded-l-xl border-y border-l border-white/20 shadow-lg shadow-indigo-100/10">
-              <ChevronRight className="w-5 h-5 text-indigo-400 opacity-50" />
+            <div className="bg-white/40 backdrop-blur-md p-2 rounded-l-xl border-y border-l border-white/20 shadow-lg shadow-green-100/10">
+              <ChevronRight className="w-5 h-5 text-[#22C55E] opacity-50" />
             </div>
           </motion.div>
         )}
@@ -359,11 +359,11 @@ function QuickActionsSection() {
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {[
-          { href: "/practice",    icon: BrainCircuit, label: t('common.practice'),    sub: t('dashboard.jumpIn'),       iconBg: "bg-indigo-50",      iconColor: "text-indigo-600", featured: false },
-          { href: "/tryout",      icon: Target,       label: t('common.tryout'),       sub: t('dashboard.irtSystem'),    iconBg: "bg-violet-50",      iconColor: "text-violet-600", featured: false },
+          { href: "/practice",    icon: BrainCircuit, label: t('common.practice'),    sub: t('dashboard.jumpIn'),       iconBg: "bg-[#DCFCE7]",      iconColor: "text-[#22C55E]", featured: false },
+          { href: "/tryout",      icon: Target,       label: t('common.tryout'),       sub: t('dashboard.irtSystem'),    iconBg: "bg-[#E0F2FE]",      iconColor: "text-[#0EA5E9]", featured: false },
           { href: "/leaderboard", icon: Trophy,       label: t('common.leaderboard'),  sub: t('dashboard.globalRanking'),iconBg: "bg-amber-50",       iconColor: "text-amber-500",  featured: false },
-          { href: "/duel",        icon: Zap,          label: "Duel 1v1",               sub: "Tantang siswa lain",         iconBg: "bg-indigo-500/20",  iconColor: "text-indigo-300", featured: true  },
-          { href: "/mastery",     icon: BarChart3,    label: t('common.mastery'),      sub: t('dashboard.trackProgress'),iconBg: "bg-teal-50",        iconColor: "text-teal-600",   featured: false },
+          { href: "/duel",        icon: Zap,          label: "Duel 1v1",               sub: "Tantang siswa lain",         iconBg: "bg-[#22C55E]/20",   iconColor: "text-green-300",  featured: true  },
+          { href: "/mastery",     icon: BarChart3,    label: t('common.mastery'),      sub: t('dashboard.trackProgress'),iconBg: "bg-[#DCFCE7]",      iconColor: "text-[#22C55E]", featured: false },
         ].map(({ href, icon: Icon, label, sub, iconBg, iconColor, featured }, i) => (
           <motion.a
             key={href}
@@ -375,8 +375,8 @@ function QuickActionsSection() {
             whileHover={{ y: -3, transition: { duration: 0.18 } }}
             className={`min-w-[140px] flex-1 flex flex-col gap-3 p-4 rounded-2xl border transition-shadow cursor-pointer select-none ${
               featured
-                ? "bg-[#131b2e] border-white/10 hover:shadow-[0_8px_24px_rgba(79,70,229,0.3)]"
-                : "bg-white border-slate-100 hover:border-indigo-200 hover:shadow-raised"
+                ? "bg-[#1A2E1F] border-white/10 hover:shadow-[0_8px_24px_rgba(26,46,31,0.4)]"
+                : "bg-white border-[#E2F0E8] hover:border-[#22C55E]/40 hover:shadow-raised"
             }`}
           >
             <div className={`w-10 h-10 ${iconBg} rounded-xl flex items-center justify-center`}>
@@ -384,9 +384,9 @@ function QuickActionsSection() {
             </div>
             <div>
               <p className={`font-bold text-sm ${featured ? "text-white" : "text-slate-900"}`}>{label}</p>
-              <p className={`text-xs mt-0.5 ${featured ? "text-indigo-300/60" : "text-slate-400"}`}>{sub}</p>
+              <p className={`text-xs mt-0.5 ${featured ? "text-green-300/60" : "text-slate-400"}`}>{sub}</p>
             </div>
-            <ArrowUpRight className={`w-4 h-4 mt-auto self-end ${featured ? "text-indigo-400" : "text-slate-300"}`} />
+            <ArrowUpRight className={`w-4 h-4 mt-auto self-end ${featured ? "text-[#22C55E]" : "text-slate-300"}`} />
           </motion.a>
         ))}
       </div>
@@ -440,8 +440,8 @@ export default function DashboardPage() {
       name: p.name,
       score: score === 100 ? "Mastered" : `${score}%`,
       val: score,
-      color: score === 100 ? "bg-gradient-to-r from-indigo-600 to-purple-600" : "bg-indigo-600",
-      textClass: score === 100 ? "text-indigo-600" : "text-slate-900"
+      color: score === 100 ? "bg-gradient-to-r from-[#22C55E] to-[#16A34A]" : "bg-[#22C55E]",
+      textClass: score === 100 ? "text-[#22C55E]" : "text-[#0D1F15]"
     };
   }), [domainProficiency]);
 
@@ -501,7 +501,7 @@ export default function DashboardPage() {
   if (loading || !user) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <Loader2 className="w-8 h-8 text-[#22C55E] animate-spin mb-4" />
         <p className="text-slate-500 font-medium">Entering Command Center...</p>
       </div>
     );
@@ -561,7 +561,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-5">
             <Link
               href="/profile"
-              className="w-16 h-16 md:w-20 md:h-20 rounded-full border-4 border-white shadow-xl overflow-hidden shrink-0 relative bg-gradient-to-br from-indigo-100 to-purple-100 cursor-pointer hover:scale-105 active:scale-95 transition-all block"
+              className="w-16 h-16 md:w-20 md:h-20 rounded-full border-4 border-white shadow-xl overflow-hidden shrink-0 relative bg-gradient-to-br from-[#DCFCE7] to-[#bbf7d0] cursor-pointer hover:scale-105 active:scale-95 transition-all block"
             >
                {user.photoURL ? (
                  <Image 
@@ -573,13 +573,13 @@ export default function DashboardPage() {
                    unoptimized
                  />
                ) : (
-                 <div className="w-full h-full flex items-center justify-center text-indigo-600 font-bold text-3xl">
+                 <div className="w-full h-full flex items-center justify-center text-[#22C55E] font-bold text-3xl">
                    {(displayName || "S").charAt(0).toUpperCase()}
                  </div>
                )}
             </Link>
             <div>
-              <p className="text-xs font-black tracking-[0.2em] text-indigo-600 uppercase mb-1">{t('profile.scholarLevel')} {level}</p>
+              <p className="text-xs font-black tracking-[0.2em] text-[#22C55E] uppercase mb-1">{t('profile.scholarLevel')} {level}</p>
               <h1 className="text-3xl md:text-5xl font-black tracking-tight text-slate-900 leading-tight">
                 {t('dashboard.welcomeBack')}, {displayName}!
               </h1>
@@ -592,7 +592,7 @@ export default function DashboardPage() {
               </div>
               <button
                 onClick={() => window.dispatchEvent(new Event("open-store"))}
-                className="flex items-center gap-1.5 bg-white rounded-full px-4 py-2 text-slate-700 shadow-sm hover:bg-indigo-50 hover:text-indigo-700 transition-colors active:scale-95"
+                className="flex items-center gap-1.5 bg-white rounded-full px-4 py-2 text-slate-700 shadow-sm hover:bg-[#DCFCE7] hover:text-[#16A34A] transition-colors active:scale-95"
               >
                  <span className="text-sm leading-none">💎</span>
                  <span className="font-black text-[10px] sm:text-xs whitespace-nowrap">{gems} {t('common.gems')}</span>
@@ -604,7 +604,7 @@ export default function DashboardPage() {
 
       {/* ── Daily Briefing & Core Stats ── */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-1 p-5 sm:p-7 bg-gradient-to-br from-indigo-600 to-violet-700 text-white border-none shadow-xl shadow-indigo-200 relative overflow-hidden flex flex-col justify-between">
+        <Card className="lg:col-span-1 p-5 sm:p-7 bg-gradient-to-br from-[#1A2E1F] to-[#16A34A] text-white border-none shadow-xl shadow-green-200 relative overflow-hidden flex flex-col justify-between">
           <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
           <div className="relative z-10 flex flex-col gap-6 h-full">
             <div className="flex items-center justify-between">
@@ -614,7 +614,7 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <h4 className="text-xl font-black">{isDailyGoalMet ? "Goal Completed!" : "Daily Goal"}</h4>
-                  <p className="text-indigo-200 text-xs font-bold tracking-wider uppercase mt-0.5">
+                  <p className="text-green-200 text-xs font-bold tracking-wider uppercase mt-0.5">
                     {isDailyGoalMet ? "Streak Extended" : `${10 - Math.min(10, dailyDone)} Questions Left`}
                   </p>
                 </div>
@@ -651,14 +651,14 @@ export default function DashboardPage() {
 
         <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            { label: "Points", value: points.toLocaleString(), icon: Trophy, color: "indigo" },
-            { label: "Solved", value: totalQuestions.toLocaleString(), icon: TrendingUp, color: "violet" },
-            { label: "Accuracy", value: `${accuracy}%`, icon: Target, color: "emerald" },
-            { label: "Level", value: level, icon: Award, color: "amber" },
-          ].map(({ label, value, icon: Icon, color }) => (
-            <Card key={label} className={`p-5 flex flex-col items-center justify-center text-center gap-3 border-slate-100 hover:border-${color}-200 hover:shadow-md transition-all group`}>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center bg-${color}-50 group-hover:scale-110 transition-transform`}>
-                <Icon className={`w-5 h-5 text-${color}-600`} />
+            { label: "Points",   value: points.toLocaleString(),      icon: Trophy,     iconBg: "bg-[#FEF3C7]", iconColor: "text-[#F59E0B]", hoverBorder: "hover:border-[#FEF3C7]" },
+            { label: "Solved",   value: totalQuestions.toLocaleString(), icon: TrendingUp, iconBg: "bg-[#DCFCE7]", iconColor: "text-[#22C55E]", hoverBorder: "hover:border-[#DCFCE7]" },
+            { label: "Accuracy", value: `${accuracy}%`,               icon: Target,     iconBg: "bg-[#E0F2FE]", iconColor: "text-[#0EA5E9]", hoverBorder: "hover:border-[#E0F2FE]" },
+            { label: "Level",    value: level,                         icon: Award,      iconBg: "bg-[#DCFCE7]", iconColor: "text-[#22C55E]", hoverBorder: "hover:border-[#DCFCE7]" },
+          ].map(({ label, value, icon: Icon, iconBg, iconColor, hoverBorder }) => (
+            <Card key={label} className={`p-5 flex flex-col items-center justify-center text-center gap-3 border-[#E2F0E8] ${hoverBorder} hover:shadow-md transition-all group`}>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${iconBg} group-hover:scale-110 transition-transform`}>
+                <Icon className={`w-5 h-5 ${iconColor}`} />
               </div>
               <div>
                 <p className="text-2xl font-black text-slate-900 leading-none mb-1">{value}</p>
@@ -676,9 +676,9 @@ export default function DashboardPage() {
             <h3 className="text-xl font-bold tracking-tight text-slate-900">
               {t('dashboard.improvementOptions')}
             </h3>
-            <span className="px-2 py-0.5 bg-indigo-100 text-indigo-600 text-[10px] font-black rounded-full uppercase tracking-tighter">{t('dashboard.aiRecommended')}</span>
+            <span className="px-2 py-0.5 bg-[#DCFCE7] text-[#22C55E] text-[10px] font-black rounded-full uppercase tracking-tighter">{t('dashboard.aiRecommended')}</span>
           </div>
-          <Link href="/mastery" className="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1">
+          <Link href="/mastery" className="text-xs font-bold text-[#22C55E] hover:underline flex items-center gap-1">
             {t('dashboard.fullReport')} <ChevronRight className="w-3 h-3" />
           </Link>
         </div>
@@ -711,32 +711,65 @@ export default function DashboardPage() {
               <p className="text-sm text-slate-500 font-medium italic">{t('dashboard.historyOfPrecision')}</p>
             </div>
             <div className="text-right">
-              <span className="text-3xl font-black text-indigo-600">{accuracy}%</span>
-              <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mt-1">{t('dashboard.averageAcc')}</p>
+              <span className="text-3xl font-black text-[#22C55E]">{accuracy}%</span>
+              <p className="text-[10px] font-black text-[#16A34A] uppercase tracking-widest mt-1">{t('dashboard.averageAcc')}</p>
             </div>
           </div>
-          <div className="relative h-48 flex items-end justify-between gap-1 sm:gap-2 px-1">
-            {accuracyTrend.map((day, i) => (
-              <div key={day.key} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
-                <div className="relative w-full h-full flex items-end">
-                  <motion.div
-                    initial={{ height: 0 }}
-                    animate={{ height: `${day.acc === 0 && day.total > 0 ? 4 : day.acc}%` }}
-                    className={`w-full rounded-t-xl relative transition-all duration-700 cursor-pointer ${i === 6 ? "bg-indigo-600 shadow-lg shadow-indigo-100" : "bg-indigo-100 hover:bg-indigo-200"}`}
-                  >
-                    {day.total > 0 && (
-                      <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-slate-950 text-white text-[10px] px-2.5 py-1.5 rounded-lg font-bold opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap z-20 shadow-xl border border-white/10 scale-90 group-hover:scale-100">
-                        {day.acc}% Accuracy ({day.total} Qs)
+          {(() => {
+            // Normalize bar heights against the highest value this week
+            // so bars are always visually distinct. Min rendered height = 6% for
+            // days that have data (so they never disappear), 0 for truly no-data days.
+            const maxAcc = Math.max(...accuracyTrend.map((d) => d.acc), 1);
+            const MIN_BAR_PCT = 6; // minimum visible height for days with data
+            return (
+              <div className="relative h-48 flex items-end justify-between gap-1 sm:gap-2 px-1">
+                {accuracyTrend.map((day, i) => {
+                  const hasData = day.total > 0;
+                  const normalizedPct = hasData
+                    ? Math.max(MIN_BAR_PCT, Math.round((day.acc / maxAcc) * 100))
+                    : 0;
+                  const isToday = day.isToday;
+
+                  return (
+                    <div key={day.key} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+                      <div className="relative w-full h-full flex items-end">
+                        {/* No-data placeholder — thin dotted line so column isn't blank */}
+                        {!hasData && (
+                          <div
+                            className={`w-full rounded-t-xl border-2 border-dashed ${
+                              isToday ? "border-[#22C55E]" : "border-slate-200"
+                            }`}
+                            style={{ height: "6%" }}
+                          />
+                        )}
+
+                        {hasData && (
+                          <motion.div
+                            initial={{ height: 0 }}
+                            animate={{ height: `${normalizedPct}%` }}
+                            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                            className={`w-full rounded-t-xl relative cursor-pointer ${
+                              isToday
+                                ? "bg-[#22C55E] shadow-lg shadow-green-100"
+                                : "bg-[#DCFCE7] hover:bg-[#22C55E]/40"
+                            }`}
+                          >
+                            {/* Tooltip */}
+                            <div className="absolute -top-11 left-1/2 -translate-x-1/2 bg-slate-950 text-white text-[10px] px-2.5 py-1.5 rounded-lg font-bold opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap z-20 shadow-xl border border-white/10">
+                              {day.acc}% · {day.total} soal
+                            </div>
+                          </motion.div>
+                        )}
                       </div>
-                    )}
-                  </motion.div>
-                </div>
-                <span className={`text-[10px] font-black tracking-widest transition-colors ${day.isToday ? "text-indigo-600" : "text-slate-400"}`}>
-                  {day.dayName}
-                </span>
+                      <span className={`text-[10px] font-black tracking-widest transition-colors ${isToday ? "text-[#22C55E]" : "text-slate-400"}`}>
+                        {day.dayName}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
+            );
+          })()}
         </Card>
 
         {/* Domain Proficiency */}
@@ -785,7 +818,7 @@ export default function DashboardPage() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="text-indigo-600 font-bold tracking-widest text-xs uppercase mb-2 block">Your Journey</span>
+          <span className="text-[#22C55E] font-bold tracking-widest text-xs uppercase mb-2 block">Your Journey</span>
           <h2 className="text-4xl font-black tracking-tight text-slate-900">Cosmic Voyage</h2>
           <p className="text-slate-500 mt-2">Progress through levels to unlock new mathematical dimensions</p>
         </motion.div>
@@ -809,14 +842,14 @@ export default function DashboardPage() {
                 />
               ))}
             </div>
-            <div className="absolute top-20 left-10 w-64 h-64 bg-indigo-600/20 rounded-full blur-[100px]" />
+            <div className="absolute top-20 left-10 w-64 h-64 bg-[#22C55E]/20 rounded-full blur-[100px]" />
             <div className="absolute bottom-40 right-10 w-80 h-80 bg-purple-600/20 rounded-full blur-[120px]" />
             
             {/* Scroll animated space elements */}
             <motion.div
               animate={{ y: [0, -30, 0], scale: [1, 1.1, 1] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute top-[20%] right-[15%] w-32 h-32 rounded-full bg-gradient-to-br from-indigo-500/10 to-purple-600/10 border border-indigo-400/20 shadow-[0_0_30px_rgba(79,70,229,0.2)] backdrop-blur-sm"
+              className="absolute top-[20%] right-[15%] w-32 h-32 rounded-full bg-gradient-to-br from-[#22C55E]/10 to-purple-600/10 border border-[#22C55E]/20 shadow-[0_0_30px_rgba(34,197,94,0.2)] backdrop-blur-sm"
             />
             <motion.div
               animate={{ x: [0, 20, 0], y: [0, -20, 0] }}
@@ -826,7 +859,7 @@ export default function DashboardPage() {
             <motion.div
               animate={{ rotate: 360, scale: [1, 1.05, 1] }}
               transition={{ rotate: { duration: 20, repeat: Infinity, ease: "linear" }, scale: { duration: 4, repeat: Infinity, ease: "easeInOut" } }}
-              className="absolute top-[50%] right-[10%] w-48 h-48 rounded-full border-[1px] border-indigo-300/20 border-dashed"
+              className="absolute top-[50%] right-[10%] w-48 h-48 rounded-full border-[1px] border-[#22C55E]/20 border-dashed"
             />
           </div>
 
@@ -848,7 +881,7 @@ export default function DashboardPage() {
                   <div className={`relative group/node w-1/2 flex ${i % 2 === 0 ? "justify-end" : "justify-start"}`}>
                     {isCurrent && (
                       <motion.div
-                        className="absolute inset-0 bg-indigo-500 rounded-full z-0"
+                        className="absolute inset-0 bg-[#22C55E] rounded-full z-0"
                         animate={{ scale: [1, 1.4], opacity: [0.6, 0] }}
                         transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
                       />
@@ -858,18 +891,18 @@ export default function DashboardPage() {
                       onClick={() => setSelectedLevel(levelObj)}
                       className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-4 transition-all duration-500 relative z-10 cursor-pointer ${
                         isUnlocked
-                          ? "bg-white border-indigo-500 shadow-[0_0_40px_rgba(79,70,229,0.4)]"
+                          ? "bg-white border-[#22C55E] shadow-[0_0_40px_rgba(34,197,94,0.4)]"
                           : "bg-slate-900/80 border-slate-700 grayscale opacity-50"
                       }`}
                     >
                       <span className={`text-2xl sm:text-3xl ${isUnlocked ? "" : "opacity-50"}`}>{levelObj.icon}</span>
                       {isCurrent && (
-                        <div className="absolute -top-8 sm:-top-10 bg-white text-indigo-600 px-2 sm:px-3 py-1 rounded-full text-[8px] sm:text-[10px] font-black uppercase tracking-widest shadow-xl whitespace-nowrap">
+                        <div className="absolute -top-8 sm:-top-10 bg-white text-[#22C55E] px-2 sm:px-3 py-1 rounded-full text-[8px] sm:text-[10px] font-black uppercase tracking-widest shadow-xl whitespace-nowrap">
                           You are here
                         </div>
                       )}
                       <div className={`absolute -right-1 -bottom-1 sm:-right-2 sm:-bottom-2 w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-lg border-2 ${
-                        isUnlocked ? "bg-indigo-600 border-white text-white" : "bg-slate-800 border-slate-700 text-slate-500"
+                        isUnlocked ? "bg-[#22C55E] border-white text-white" : "bg-slate-800 border-slate-700 text-slate-500"
                       }`}>
                         <Flag className="w-3 h-3 sm:w-4 sm:h-4" />
                       </div>
@@ -882,7 +915,7 @@ export default function DashboardPage() {
                         viewport={{ once: true, margin: "-100px" }}
                         transition={{ duration: 1, delay: 0.2 }}
                         className={`absolute top-full w-1 -z-10 ${i % 2 === 0 ? "right-8 sm:right-10" : "left-8 sm:left-10"} ${
-                        (userProfile?.currentLevel || 1) > lvl ? "bg-indigo-500 shadow-[0_0_15px_rgba(79,70,229,0.5)]" : "bg-slate-800"
+                        (userProfile?.currentLevel || 1) > lvl ? "bg-[#22C55E] shadow-[0_0_15px_rgba(34,197,94,0.5)]" : "bg-slate-800"
                       }`} />
                     )}
                   </div>
@@ -891,7 +924,7 @@ export default function DashboardPage() {
                     <h4 className={`text-lg sm:text-2xl font-black mb-1 ${isUnlocked ? "text-white" : "text-slate-500"}`}>
                       {levelObj.name}
                     </h4>
-                    <p className={`text-[10px] sm:text-xs font-bold uppercase tracking-widest ${isUnlocked ? "text-indigo-400" : "text-slate-600"}`}>
+                    <p className={`text-[10px] sm:text-xs font-bold uppercase tracking-widest ${isUnlocked ? "text-green-300" : "text-slate-600"}`}>
                       {isUnlocked ? (isCurrent ? "Active Station" : "Mission Complete") : "Locked Sector"}
                     </p>
                   </div>
@@ -915,11 +948,11 @@ export default function DashboardPage() {
 
             <div className="p-10">
               <div className="flex items-center gap-6 mb-8">
-                <div className="w-20 h-20 bg-indigo-50 rounded-3xl flex items-center justify-center text-5xl shadow-inner">
+                <div className="w-20 h-20 bg-[#DCFCE7] rounded-3xl flex items-center justify-center text-5xl shadow-inner">
                   {selectedLevel.icon}
                 </div>
                 <div>
-                  <span className="text-indigo-600 font-black text-xs uppercase tracking-widest mb-1 block">
+                  <span className="text-[#22C55E] font-black text-xs uppercase tracking-widest mb-1 block">
                     Level {selectedLevel.id}
                   </span>
                   <h3 className="text-3xl font-black text-slate-900">{selectedLevel.name}</h3>
@@ -934,16 +967,16 @@ export default function DashboardPage() {
                   </div>
                   <p className="text-slate-600 text-sm font-medium leading-relaxed">{selectedLevel.prerequisites}</p>
                 </div>
-                <div className="p-5 bg-indigo-50 rounded-2xl border border-indigo-100">
+                <div className="p-5 bg-[#DCFCE7] rounded-2xl border border-[#DCFCE7]">
                   <div className="flex items-center gap-3 mb-2">
-                    <CheckCircle2 className="w-4 h-4 text-indigo-600" />
-                    <h4 className="font-bold text-indigo-900 text-sm uppercase tracking-wider">Mission Benefits</h4>
+                    <CheckCircle2 className="w-4 h-4 text-[#22C55E]" />
+                    <h4 className="font-bold text-[#0D1F15] text-sm uppercase tracking-wider">Mission Benefits</h4>
                   </div>
-                  <p className="text-indigo-800 text-sm font-medium leading-relaxed">{selectedLevel.benefits}</p>
+                  <p className="text-[#16A34A] text-sm font-medium leading-relaxed">{selectedLevel.benefits}</p>
                 </div>
               </div>
 
-              <Button onClick={() => setSelectedLevel(null)} className="w-full py-6 rounded-2xl text-lg font-black shadow-lg shadow-indigo-200">
+              <Button onClick={() => setSelectedLevel(null)} className="w-full py-6 rounded-2xl text-lg font-black shadow-lg shadow-green-200">
                 Understood
               </Button>
             </div>

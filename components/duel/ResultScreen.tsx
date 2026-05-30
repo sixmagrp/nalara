@@ -41,7 +41,7 @@ export default function ResultScreen({
   useEffect(() => {
     if (!isWin) return;
 
-    const colors = ["#4f46e5", "#8b5cf6", "#10b981", "#f59e0b", "#ffffff"];
+    const colors = ["#22C55E", "#16A34A", "#10b981", "#f59e0b", "#ffffff"];
     const confettiContainer = document.createElement("div");
     confettiContainer.style.position = "fixed";
     confettiContainer.style.top = "0";
@@ -93,13 +93,13 @@ export default function ResultScreen({
   };
 
   // Determine Title Banner styling
-  let bannerBg = "from-indigo-600 via-indigo-700 to-purple-800";
+  let bannerBg = "from-[#1A2E1F] via-[#22C55E] to-[#16A34A]";
   let resultTitle = "Hasil Seri! 🤝";
   if (isWin) {
-    bannerBg = "from-indigo-600 via-indigo-700 to-emerald-500";
+    bannerBg = "from-[#22C55E] via-[#16A34A] to-[#15803d]";
     resultTitle = "Kamu Menang! 🏆";
   } else if (isLoss) {
-    bannerBg = "from-slate-800 via-slate-900 to-indigo-950 border border-slate-700";
+    bannerBg = "from-slate-800 via-slate-900 to-[#1A2E1F] border border-slate-700";
     resultTitle = "Tetap Semangat! 💪";
   }
 
@@ -151,7 +151,7 @@ export default function ResultScreen({
           <span className="text-slate-400 font-bold text-xs uppercase tracking-wider">Akurasi</span>
           <h3 className="text-2xl font-black text-slate-800 mt-2 mb-3">{myAccuracy}%</h3>
           <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${myAccuracy}%` }} />
+            <div className="h-full bg-[#22C55E] rounded-full" style={{ width: `${myAccuracy}%` }} />
           </div>
         </div>
 
@@ -203,7 +203,7 @@ export default function ResultScreen({
                   myIsCorrect && oppIsCorrect
                     ? "bg-emerald-50/20 border-emerald-100"
                     : myIsCorrect
-                    ? "bg-indigo-50/20 border-indigo-100"
+                    ? "bg-[#DCFCE7]/20 border-[#22C55E]/20"
                     : "bg-rose-50/10 border-rose-100"
                 }`}
               >
@@ -214,7 +214,7 @@ export default function ResultScreen({
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <span
                       className={`w-7 h-7 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${
-                        myIsCorrect ? "bg-indigo-600 text-white" : "bg-rose-500 text-white"
+                        myIsCorrect ? "bg-[#22C55E] text-white" : "bg-rose-500 text-white"
                       }`}
                     >
                       {idx + 1}
@@ -227,14 +227,14 @@ export default function ResultScreen({
                   <div className="flex items-center gap-4 shrink-0">
                     <div className="flex flex-col items-center">
                       <span className="text-[8px] uppercase font-bold text-slate-400">Kamu</span>
-                      <span className={`text-xs font-black flex items-center ${myIsCorrect ? "text-indigo-600" : "text-rose-500"}`}>
+                      <span className={`text-xs font-black flex items-center ${myIsCorrect ? "text-[#22C55E]" : "text-rose-500"}`}>
                         {myAns || "-"} {myIsCorrect ? <Check className="w-3 h-3 ml-0.5 stroke-[3]" /> : <CloseIcon className="w-3 h-3 ml-0.5 stroke-[3]" />}
                       </span>
                     </div>
                     
                     <div className="flex flex-col items-center">
                       <span className="text-[8px] uppercase font-bold text-slate-400">{opponentName}</span>
-                      <span className={`text-xs font-black flex items-center ${oppIsCorrect ? "text-indigo-600" : "text-rose-500"}`}>
+                      <span className={`text-xs font-black flex items-center ${oppIsCorrect ? "text-[#22C55E]" : "text-rose-500"}`}>
                         {oppAns || "-"} {oppIsCorrect ? <Check className="w-3 h-3 ml-0.5 stroke-[3]" /> : <CloseIcon className="w-3 h-3 ml-0.5 stroke-[3]" />}
                       </span>
                     </div>
@@ -250,7 +250,7 @@ export default function ResultScreen({
                 {isExpanded && (
                   <div className="px-5 pb-5 border-t border-slate-100/50 pt-4 space-y-4">
                     <div className="bg-white rounded-2xl p-4 border border-slate-100 text-slate-700 text-sm leading-relaxed space-y-3">
-                      <div className="font-bold text-indigo-600 flex items-center gap-1.5">
+                      <div className="font-bold text-[#22C55E] flex items-center gap-1.5">
                         <Award className="w-4 h-4" />
                         Soal Lengkap:
                       </div>
@@ -258,29 +258,29 @@ export default function ResultScreen({
                         <MathRenderer text={q.question} />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 text-xs">
-                        <div className={`p-2 rounded-xl border ${correctAns === "A" ? "bg-indigo-50 border-indigo-200 font-bold" : "border-slate-100"}`}>
+                        <div className={`p-2 rounded-xl border ${correctAns === "A" ? "bg-[#DCFCE7] border-[#22C55E]/30 font-bold" : "border-slate-100"}`}>
                           A. <MathRenderer text={q.optA} />
                         </div>
-                        <div className={`p-2 rounded-xl border ${correctAns === "B" ? "bg-indigo-50 border-indigo-200 font-bold" : "border-slate-100"}`}>
+                        <div className={`p-2 rounded-xl border ${correctAns === "B" ? "bg-[#DCFCE7] border-[#22C55E]/30 font-bold" : "border-slate-100"}`}>
                           B. <MathRenderer text={q.optB} />
                         </div>
-                        <div className={`p-2 rounded-xl border ${correctAns === "C" ? "bg-indigo-50 border-indigo-200 font-bold" : "border-slate-100"}`}>
+                        <div className={`p-2 rounded-xl border ${correctAns === "C" ? "bg-[#DCFCE7] border-[#22C55E]/30 font-bold" : "border-slate-100"}`}>
                           C. <MathRenderer text={q.optC} />
                         </div>
-                        <div className={`p-2 rounded-xl border ${correctAns === "D" ? "bg-indigo-50 border-indigo-200 font-bold" : "border-slate-100"}`}>
+                        <div className={`p-2 rounded-xl border ${correctAns === "D" ? "bg-[#DCFCE7] border-[#22C55E]/30 font-bold" : "border-slate-100"}`}>
                           D. <MathRenderer text={q.optD} />
                         </div>
                         {q.optE && (
-                          <div className={`p-2 rounded-xl border ${correctAns === "E" ? "bg-indigo-50 border-indigo-200 font-bold" : "border-slate-100"} sm:col-span-2`}>
+                          <div className={`p-2 rounded-xl border ${correctAns === "E" ? "bg-[#DCFCE7] border-[#22C55E]/30 font-bold" : "border-slate-100"} sm:col-span-2`}>
                             E. <MathRenderer text={q.optE} />
                           </div>
                         )}
                       </div>
                     </div>
 
-                    <div className="bg-indigo-50/50 rounded-2xl p-4 border border-indigo-100/50 text-slate-700 text-xs leading-relaxed">
-                      <p className="font-bold text-indigo-600 mb-1">Pembahasan Ringkas:</p>
-                      Pilihan yang benar adalah <span className="font-bold text-indigo-700">{correctAns}</span>. Berdasarkan analisis logika dan pemecahan matematika di atas, pilihan ini terbukti valid.
+                    <div className="bg-[#DCFCE7]/50 rounded-2xl p-4 border border-[#22C55E]/20 text-slate-700 text-xs leading-relaxed">
+                      <p className="font-bold text-[#22C55E] mb-1">Pembahasan Ringkas:</p>
+                      Pilihan yang benar adalah <span className="font-bold text-[#16A34A]">{correctAns}</span>. Berdasarkan analisis logika dan pemecahan matematika di atas, pilihan ini terbukti valid.
                     </div>
                   </div>
                 )}
@@ -295,7 +295,7 @@ export default function ResultScreen({
         <div className="flex flex-col sm:flex-row gap-3 w-full justify-center">
           <button
             onClick={onPlayAgain}
-            className="flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white px-8 py-4 rounded-full font-black text-base shadow-lg shadow-indigo-500/20 active:scale-95 transition-all w-full sm:w-auto"
+            className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#22C55E] to-[#16A34A] hover:from-[#16A34A] hover:to-[#15803d] text-white px-8 py-4 rounded-full font-black text-base shadow-lg shadow-green-500/20 active:scale-95 transition-all w-full sm:w-auto"
           >
             <RotateCcw className="w-4 h-4" />
             Main Lagi ⚡

@@ -1,6 +1,31 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* ─── Design System v2.0 Tokens ───────────────────────────
+   Brand: emerald-anchor palette
+   Energy: amber streak/reward
+   Calm: sky-blue info/focus
+   Neutral: green-tinted surfaces
+──────────────────────────────────────────────────────────── */
+:root {
+  --brand-primary: #22C55E;
+  --brand-deep: #16A34A;
+  --brand-surface: #DCFCE7;
+  --brand-anchor: #1A2E1F;
+  --energy-fire: #F59E0B;
+  --energy-surface: #FEF3C7;
+  --calm-blue: #0EA5E9;
+  --calm-surface: #E0F2FE;
+  --feedback-danger: #F43F5E;
+  --feedback-warning: #FB923C;
+  --surface-page: #F7FEFB;
+  --surface-card: #FFFFFF;
+  --text-primary: #0D1F15;
+  --text-secondary: #4B6B57;
+  --text-muted: #9DBDAA;
+  --border-default: #E2F0E8;
+}
+
 @theme {
   --font-sans:
     var(--font-sans), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",

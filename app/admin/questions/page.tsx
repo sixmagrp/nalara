@@ -238,7 +238,7 @@ export default function AdminQuestionsPage() {
       <main className="flex-1 overflow-y-auto p-8 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold tracking-widest text-indigo-400 uppercase mb-1">
+            <p className="text-xs font-bold tracking-widest text-[#22C55E] uppercase mb-1">
               Admin Panel
             </p>
             <h1 className="text-3xl font-black text-white tracking-tight">
@@ -246,7 +246,7 @@ export default function AdminQuestionsPage() {
             </h1>
             <p className="text-sm text-slate-500 mt-1">
               {filtered.length} questions · Supabase table:{" "}
-              <code className="text-indigo-400">questions</code>
+              <code className="text-[#22C55E]">questions</code>
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -260,7 +260,7 @@ export default function AdminQuestionsPage() {
             </button>
             <button
               onClick={openCreate}
-              className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-900/40"
+              className="flex items-center gap-2 px-5 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-green-900/40"
             >
               <Plus className="w-4 h-4" />
               Add Question
@@ -272,7 +272,7 @@ export default function AdminQuestionsPage() {
           <select
             value={topicFilter}
             onChange={(e) => { setTopicFilter(e.target.value); setPage(1); }}
-            className="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors"
+            className="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#22C55E] transition-colors"
           >
             <option value="all" className="bg-[#0a0b1e]">All Topics</option>
             {TOPICS.map((t) => (
@@ -282,7 +282,7 @@ export default function AdminQuestionsPage() {
           <select
             value={diffFilter}
             onChange={(e) => { setDiffFilter(e.target.value); setPage(1); }}
-            className="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors"
+            className="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#22C55E] transition-colors"
           >
             <option value="all" className="bg-[#0a0b1e]">All Difficulties</option>
             {DIFFICULTIES.map((d) => (
@@ -339,7 +339,7 @@ export default function AdminQuestionsPage() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => openEdit(q)}
-                      className="w-8 h-8 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 flex items-center justify-center text-indigo-400 transition-colors"
+                      className="w-8 h-8 rounded-lg bg-[#22C55E]/10 hover:bg-[#22C55E]/20 flex items-center justify-center text-[#22C55E] transition-colors"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -387,7 +387,7 @@ export default function AdminQuestionsPage() {
       {isFormOpen && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setIsFormOpen(false)} />
-          <div className="relative bg-[#131b2e] border border-white/10 rounded-3xl w-full max-w-2xl mx-4 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+          <div className="relative bg-[#1A2E1F] border border-white/10 rounded-3xl w-full max-w-2xl mx-4 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between px-6 py-5 border-b border-white/10 shrink-0">
               <h2 className="font-black text-white text-lg">
                 {editingQ ? "Edit Question" : "Add New Question"}
@@ -409,10 +409,10 @@ export default function AdminQuestionsPage() {
                   <select
                     value={form.topic}
                     onChange={(e) => setForm((f) => ({ ...f, topic: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#22C55E]"
                   >
                     {TOPICS.map((t) => (
-                      <option key={t} value={t} className="bg-[#131b2e]">{t}</option>
+                      <option key={t} value={t} className="bg-[#1A2E1F]">{t}</option>
                     ))}
                   </select>
                 </div>
@@ -423,10 +423,10 @@ export default function AdminQuestionsPage() {
                   <select
                     value={form.difficulty}
                     onChange={(e) => setForm((f) => ({ ...f, difficulty: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#22C55E]"
                   >
                     {DIFFICULTIES.map((d) => (
-                      <option key={d} value={d} className="bg-[#131b2e]">{d}</option>
+                      <option key={d} value={d} className="bg-[#1A2E1F]">{d}</option>
                     ))}
                   </select>
                 </div>
@@ -440,7 +440,7 @@ export default function AdminQuestionsPage() {
                   value={form.question}
                   onChange={(e) => setForm((f) => ({ ...f, question: e.target.value }))}
                   rows={3}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 resize-none"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#22C55E] resize-none"
                   placeholder="Enter question text (supports LaTeX: $formula$)"
                 />
               </div>
@@ -457,7 +457,7 @@ export default function AdminQuestionsPage() {
                       onChange={(e) =>
                         setForm((f) => ({ ...f, [`opt_${opt}`]: e.target.value }))
                       }
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#22C55E]"
                       placeholder={`Option ${opt.toUpperCase()}`}
                     />
                   </div>
@@ -469,10 +469,10 @@ export default function AdminQuestionsPage() {
                   <select
                     value={form.correct}
                     onChange={(e) => setForm((f) => ({ ...f, correct: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#22C55E]"
                   >
                     {["A", "B", "C", "D", "E"].map((o) => (
-                      <option key={o} value={o} className="bg-[#131b2e]">{o}</option>
+                      <option key={o} value={o} className="bg-[#1A2E1F]">{o}</option>
                     ))}
                   </select>
                 </div>
@@ -486,7 +486,7 @@ export default function AdminQuestionsPage() {
                   type="text"
                   value={form.exp1}
                   onChange={(e) => setForm((f) => ({ ...f, exp1: e.target.value }))}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#22C55E]"
                   placeholder="First step of explanation"
                 />
               </div>
@@ -498,7 +498,7 @@ export default function AdminQuestionsPage() {
                   type="text"
                   value={form.exp2}
                   onChange={(e) => setForm((f) => ({ ...f, exp2: e.target.value }))}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#22C55E]"
                   placeholder="Second step / conclusion"
                 />
               </div>
@@ -514,7 +514,7 @@ export default function AdminQuestionsPage() {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-900/40 disabled:opacity-50"
+                className="flex items-center gap-2 px-5 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-green-900/40 disabled:opacity-50"
               >
                 {saving ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

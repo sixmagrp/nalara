@@ -76,7 +76,7 @@ function FadeIn({
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#faf8ff] font-sans selection:bg-indigo-100 selection:text-indigo-900">
+    <div className="min-h-screen bg-[#F7FEFB] font-sans selection:bg-[#DCFCE7] selection:text-[#0D1F15]">
 
       <Navbar />
 
@@ -89,7 +89,7 @@ export default function AboutPage() {
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1.4, ease: "easeOut" }}
-              className="absolute -top-32 -right-32 w-[600px] h-[600px] bg-indigo-100/60 rounded-full blur-[160px]"
+              className="absolute -top-32 -right-32 w-[600px] h-[600px] bg-[#DCFCE7]/60 rounded-full blur-[160px]"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
@@ -106,7 +106,7 @@ export default function AboutPage() {
               transition={{ duration: 0.5 }}
               className="mb-6"
             >
-              <span className="inline-block px-4 py-2 bg-indigo-50 text-indigo-600 text-xs font-bold tracking-widest uppercase rounded-full border border-indigo-100">
+              <span className="inline-block px-4 py-2 bg-[#DCFCE7] text-[#16A34A] text-xs font-bold tracking-widest uppercase rounded-full border border-[#bbf7d0]">
                 Tentang Kami
               </span>
             </motion.div>
@@ -115,10 +115,10 @@ export default function AboutPage() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="text-[3.5rem] md:text-[5.5rem] font-black tracking-tighter text-[#131b2e] leading-[0.88] mb-6"
+              className="text-[3.5rem] md:text-[5.5rem] font-black tracking-tighter text-[#0D1F15] leading-[0.88] mb-6"
             >
               Bukan Sekadar<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#22C55E] via-emerald-500 to-[#16A34A]">
                 Platform Soal.
               </span>
             </motion.h1>
@@ -127,11 +127,11 @@ export default function AboutPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.25, ease: "easeOut" }}
-              className="text-[#5a5875] text-xl leading-relaxed max-w-2xl"
+              className="text-[#4B6B57] text-xl leading-relaxed max-w-2xl"
             >
               NALARA lahir dari keyakinan bahwa setiap pelajar bisa lolos UTBK —
               bukan dengan menghafal lebih banyak, tapi dengan{" "}
-              <strong className="text-[#131b2e]">berpikir lebih dalam</strong>.
+              <strong className="text-[#0D1F15]">berpikir lebih dalam</strong>.
             </motion.p>
           </div>
         </section>
@@ -140,7 +140,7 @@ export default function AboutPage() {
         <section className="py-20 px-6 bg-white">
           <div className="max-w-5xl mx-auto">
             <FadeUp>
-              <div className="relative bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 rounded-3xl p-12 md:p-16 overflow-hidden">
+              <div className="relative bg-gradient-to-br from-[#1A2E1F] via-[#16A34A] to-[#22C55E] rounded-3xl p-12 md:p-16 overflow-hidden">
                 <div className="absolute inset-0 pointer-events-none">
                   <div className="absolute top-0 left-1/4 w-64 h-64 bg-white/5 rounded-full blur-[60px]" />
                   <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-white/5 rounded-full blur-[60px]" />
@@ -158,14 +158,14 @@ export default function AboutPage() {
         </section>
 
         {/* ── Feature Preview ─────────────────────────────────────── */}
-        <section className="py-28 px-6 bg-[#faf8ff] overflow-hidden">
+        <section className="py-28 px-6 bg-[#F7FEFB] overflow-hidden">
           <div className="max-w-6xl mx-auto">
             <FadeUp className="text-center mb-16">
-              <span className="text-xs font-bold text-indigo-500 uppercase tracking-widest">Platform Preview</span>
-              <h2 className="text-4xl md:text-5xl font-black tracking-tighter text-[#131b2e] mt-2">
+              <span className="text-xs font-bold text-[#22C55E] uppercase tracking-widest">Platform Preview</span>
+              <h2 className="text-4xl md:text-5xl font-black tracking-tighter text-[#0D1F15] mt-2">
                 Lihat Apa yang Menunggumu
               </h2>
-              <p className="text-[#5a5875] mt-4 max-w-xl mx-auto text-lg">
+              <p className="text-[#4B6B57] mt-4 max-w-xl mx-auto text-lg">
                 Dari latihan adaptif hingga pemantauan progres — semua dirancang untuk satu tujuan.
               </p>
             </FadeUp>
@@ -180,17 +180,17 @@ export default function AboutPage() {
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
                   className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden group"
                 >
-                  <div className="h-2 bg-gradient-to-r from-indigo-500 to-violet-500" />
+                  <div className="h-2 bg-gradient-to-r from-[#22C55E] to-[#16A34A]" />
                   <div className="p-6">
                     <div className="flex items-center justify-between mb-4">
-                      <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest bg-indigo-50 px-2.5 py-1 rounded-full">Penalaran Umum</span>
+                      <span className="text-[10px] font-black text-[#22C55E] uppercase tracking-widest bg-[#DCFCE7] px-2.5 py-1 rounded-full">Penalaran Umum</span>
                       <div className="flex gap-1">
                         {[...Array(3)].map((_, i) => (
                           <div key={i} className={`w-2 h-2 rounded-full ${i === 0 ? "bg-emerald-400" : "bg-slate-200"}`} />
                         ))}
                       </div>
                     </div>
-                    <p className="text-sm font-semibold text-[#131b2e] mb-4 leading-relaxed">
+                    <p className="text-sm font-semibold text-[#0D1F15] mb-4 leading-relaxed">
                       Semua kucing adalah hewan. Sebagian hewan adalah predator. Manakah simpulan yang tepat?
                     </p>
                     <div className="space-y-2">
@@ -198,9 +198,9 @@ export default function AboutPage() {
                         <motion.div
                           key={i}
                           whileHover={{ x: 4 }}
-                          className={`flex items-center gap-3 p-3 rounded-xl text-xs font-medium cursor-pointer transition-colors ${i === 1 ? "bg-indigo-50 text-indigo-700 border border-indigo-200" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
+                          className={`flex items-center gap-3 p-3 rounded-xl text-xs font-medium cursor-pointer transition-colors ${i === 1 ? "bg-[#DCFCE7] text-[#16A34A] border border-[#bbf7d0]" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
                         >
-                          <span className={`w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center text-[10px] font-black ${i === 1 ? "bg-indigo-600 text-white" : "bg-slate-200 text-slate-500"}`}>
+                          <span className={`w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center text-[10px] font-black ${i === 1 ? "bg-[#22C55E] text-white" : "bg-slate-200 text-slate-500"}`}>
                             {String.fromCharCode(65 + i)}
                           </span>
                           {opt}
@@ -238,7 +238,7 @@ export default function AboutPage() {
                           viewport={{ once: true }}
                           transition={{ duration: 0.5, delay: i * 0.06, ease: "easeOut" }}
                           style={{ height: `${h}%`, originY: 1 }}
-                          className={`flex-1 rounded-t-lg ${i === 5 ? "bg-indigo-500" : "bg-indigo-100"}`}
+                          className={`flex-1 rounded-t-lg ${i === 5 ? "bg-[#22C55E]" : "bg-[#DCFCE7]"}`}
                         />
                       ))}
                     </div>
@@ -246,7 +246,7 @@ export default function AboutPage() {
                       {[
                         { label: "Akurasi", val: "87%", color: "text-emerald-600" },
                         { label: "Streak", val: "12 hari", color: "text-orange-500" },
-                        { label: "Soal", val: "340", color: "text-indigo-600" },
+                        { label: "Soal", val: "340", color: "text-[#22C55E]" },
                         { label: "Level", val: "4", color: "text-purple-600" },
                       ].map((s, i) => (
                         <div key={i} className="bg-slate-50 rounded-xl p-3">
@@ -274,14 +274,14 @@ export default function AboutPage() {
                     </div>
                     <div className="space-y-3">
                       {[
-                        { name: "Penalaran Umum", pct: 72, color: "bg-indigo-500" },
+                        { name: "Penalaran Umum", pct: 72, color: "bg-[#22C55E]" },
                         { name: "P. Kuantitatif", pct: 45, color: "bg-blue-500" },
                         { name: "Penalaran Mat.", pct: 28, color: "bg-purple-500" },
                         { name: "Matematika SMA", pct: 15, color: "bg-rose-500" },
                       ].map((mod, i) => (
                         <motion.div key={i} whileHover={{ x: 3 }} className="cursor-pointer">
                           <div className="flex justify-between items-center mb-1">
-                            <span className="text-xs font-semibold text-[#131b2e]">{mod.name}</span>
+                            <span className="text-xs font-semibold text-[#0D1F15]">{mod.name}</span>
                             <span className="text-xs font-black text-slate-400">{mod.pct}%</span>
                           </div>
                           <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -311,7 +311,7 @@ export default function AboutPage() {
             {/* Bottom feature highlights */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
               {[
-                { icon: Zap, label: "Adaptive Learning", desc: "Soal menyesuaikan kemampuanmu secara real-time", gradient: "from-indigo-500 to-violet-600" },
+                { icon: Zap, label: "Adaptive Learning", desc: "Soal menyesuaikan kemampuanmu secara real-time", gradient: "from-[#22C55E] to-[#16A34A]" },
                 { icon: Trophy, label: "Gamified Progress", desc: "Streak, gems, dan leaderboard buat belajar lebih seru", gradient: "from-amber-400 to-orange-500" },
                 { icon: Brain, label: "AI Think Mode", desc: "Logika diutamakan, hafalan diminimalkan", gradient: "from-emerald-500 to-teal-600" },
               ].map((feat, i) => (
@@ -319,13 +319,13 @@ export default function AboutPage() {
                   <motion.div
                     whileHover={{ y: -4 }}
                     transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                    className="bg-white rounded-2xl border border-slate-100 p-5 flex items-start gap-4 hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-50/50 transition-all duration-300"
+                    className="bg-white rounded-2xl border border-slate-100 p-5 flex items-start gap-4 hover:border-[#22C55E]/40 hover:shadow-lg hover:shadow-green-50/50 transition-all duration-300"
                   >
                     <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${feat.gradient} flex items-center justify-center flex-shrink-0`}>
                       <feat.icon className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <div className="font-bold text-sm text-[#131b2e]">{feat.label}</div>
+                      <div className="font-bold text-sm text-[#0D1F15]">{feat.label}</div>
                       <div className="text-xs text-slate-500 mt-0.5 leading-relaxed">{feat.desc}</div>
                     </div>
                   </motion.div>
@@ -340,14 +340,14 @@ export default function AboutPage() {
           <div className="max-w-6xl mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
               <FadeUp>
-                <span className="text-xs font-bold text-indigo-500 uppercase tracking-widest">Masalah yang Kami Hadapi</span>
-                <h2 className="text-4xl md:text-5xl font-black tracking-tighter text-[#131b2e] mt-3 mb-6 leading-tight">
+                <span className="text-xs font-bold text-[#22C55E] uppercase tracking-widest">Masalah yang Kami Hadapi</span>
+                <h2 className="text-4xl md:text-5xl font-black tracking-tighter text-[#0D1F15] mt-3 mb-6 leading-tight">
                   Sistem yang Mengajarkan Menghafal, Bukan Memahami.
                 </h2>
-                <p className="text-[#5a5875] text-lg leading-relaxed mb-4">
+                <p className="text-[#4B6B57] text-lg leading-relaxed mb-4">
                   Siswa-siswa cerdas gagal UTBK bukan karena kurang pintar — tapi karena sistem melatih mereka mencocokkan pola tanpa benar-benar mengerti konsepnya.
                 </p>
-                <p className="text-[#5a5875] text-lg leading-relaxed">
+                <p className="text-[#4B6B57] text-lg leading-relaxed">
                   Begitu muncul soal dengan variasi berbeda, mereka buntu. Bukan karena tak mampu, tapi karena fondasi berpikirnya rapuh.
                 </p>
               </FadeUp>
@@ -396,18 +396,18 @@ export default function AboutPage() {
         </section>
 
         {/* ── Values ──────────────────────────────────────────────── */}
-        <section className="py-24 px-6 bg-[#faf8ff]">
+        <section className="py-24 px-6 bg-[#F7FEFB]">
           <div className="max-w-6xl mx-auto">
             <FadeUp className="text-center mb-16">
-              <span className="text-xs font-bold text-indigo-500 uppercase tracking-widest">Nilai Kami</span>
-              <h2 className="text-4xl md:text-5xl font-black tracking-tighter text-[#131b2e] mt-2">
+              <span className="text-xs font-bold text-[#22C55E] uppercase tracking-widest">Nilai Kami</span>
+              <h2 className="text-4xl md:text-5xl font-black tracking-tighter text-[#0D1F15] mt-2">
                 Yang Kami Percaya
               </h2>
             </FadeUp>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[
-                { icon: BrainCircuit, gradient: "from-indigo-500 to-violet-600", title: "Pemahaman di Atas Hafalan", desc: "Rumus bisa dilupakan. Logika yang dipahami tidak. Kami membangun fondasi berpikir, bukan daftar rumus." },
+                { icon: BrainCircuit, gradient: "from-[#22C55E] to-[#16A34A]", title: "Pemahaman di Atas Hafalan", desc: "Rumus bisa dilupakan. Logika yang dipahami tidak. Kami membangun fondasi berpikir, bukan daftar rumus." },
                 { icon: Target, gradient: "from-emerald-500 to-teal-600", title: "Belajar yang Tepat Sasaran", desc: "Setiap menit belajarmu berharga. Kami memastikan energimu fokus pada hal yang paling perlu diperbaiki." },
                 { icon: Heart, gradient: "from-rose-500 to-pink-600", title: "Aksesibel untuk Semua", desc: "Pendidikan berkualitas tidak seharusnya mahal. Materi terbaik harus bisa diakses siapa saja." },
                 { icon: Lightbulb, gradient: "from-amber-400 to-orange-500", title: "Momen 'Aha!' itu Nyata", desc: "Kepuasan terbesar adalah ketika sesuatu yang sulit tiba-tiba masuk akal. Kami merancang momen itu." },
@@ -416,15 +416,15 @@ export default function AboutPage() {
               ].map((val, i) => (
                 <FadeUp key={i} delay={(i % 3) * 0.1}>
                   <motion.div
-                    whileHover={{ y: -6, boxShadow: "0 20px 40px -12px rgba(99,102,241,0.15)" }}
+                    whileHover={{ y: -6, boxShadow: "0 20px 40px -12px rgba(34,197,94,0.15)" }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     className="bg-white rounded-3xl p-8 border border-slate-100 h-full"
                   >
                     <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${val.gradient} flex items-center justify-center mb-5`}>
                       <val.icon className="w-6 h-6 text-white" />
                     </div>
-                    <h3 className="text-lg font-bold text-[#131b2e] mb-3">{val.title}</h3>
-                    <p className="text-[#5a5875] text-sm leading-relaxed">{val.desc}</p>
+                    <h3 className="text-lg font-bold text-[#0D1F15] mb-3">{val.title}</h3>
+                    <p className="text-[#4B6B57] text-sm leading-relaxed">{val.desc}</p>
                   </motion.div>
                 </FadeUp>
               ))}
@@ -436,32 +436,32 @@ export default function AboutPage() {
         <section className="py-24 px-6 bg-white">
           <div className="max-w-4xl mx-auto">
             <FadeUp className="text-center mb-12">
-              <span className="text-xs font-bold text-indigo-500 uppercase tracking-widest">Asal Mula</span>
-              <h2 className="text-4xl md:text-5xl font-black tracking-tighter text-[#131b2e] mt-2">
+              <span className="text-xs font-bold text-[#22C55E] uppercase tracking-widest">Asal Mula</span>
+              <h2 className="text-4xl md:text-5xl font-black tracking-tighter text-[#0D1F15] mt-2">
                 Kenapa NALARA Dibuat
               </h2>
             </FadeUp>
 
             <FadeUp delay={0.15}>
-              <div className="bg-[#faf8ff] rounded-3xl border border-slate-100 overflow-hidden">
-                <div className="h-1.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-violet-500" />
+              <div className="bg-[#F7FEFB] rounded-3xl border border-slate-100 overflow-hidden">
+                <div className="h-1.5 bg-gradient-to-r from-[#22C55E] via-emerald-500 to-[#16A34A]" />
                 <div className="p-10 md:p-14">
-                  <Quote className="w-8 h-8 text-indigo-200 mb-6" />
-                  <p className="text-[#131b2e] text-xl md:text-2xl font-medium leading-relaxed mb-6">
+                  <Quote className="w-8 h-8 text-green-200 mb-6" />
+                  <p className="text-[#0D1F15] text-xl md:text-2xl font-medium leading-relaxed mb-6">
                     &ldquo;Saya menghabiskan bertahun-tahun membimbing siswa yang sebenarnya cerdas, tapi sudah meyakini diri mereka &apos;tidak bisa matematika&apos;. Masalahnya bukan di kemampuan mereka — tapi di cara mereka diajarkan. Mereka dilatih mencocokkan pola, bukan bernalar.&rdquo;
                   </p>
-                  <p className="text-[#5a5875] text-lg leading-relaxed mb-8">
+                  <p className="text-[#4B6B57] text-lg leading-relaxed mb-8">
                     NALARA lahir dari keinginan untuk menskalakan momen{" "}
-                    <em className="text-indigo-600 font-semibold">&ldquo;aha!&rdquo;</em> itu —
+                    <em className="text-[#22C55E] font-semibold">&ldquo;aha!&rdquo;</em> itu —
                     saat seorang siswa berhenti mencoba mengingat apa yang harus dilakukan,
                     dan mulai memahami apa yang masuk akal.
                   </p>
                   <div className="flex items-center gap-4 pt-6 border-t border-slate-200">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center flex-shrink-0">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#22C55E] to-[#16A34A] flex items-center justify-center flex-shrink-0">
                       <span className="text-white font-black text-lg">N</span>
                     </div>
                     <div>
-                      <div className="font-bold text-[#131b2e]">Founder, NALARA</div>
+                      <div className="font-bold text-[#0D1F15]">Founder, NALARA</div>
                       <div className="text-sm text-slate-500">Pendidik & Pembangun Platform</div>
                     </div>
                   </div>
@@ -472,7 +472,7 @@ export default function AboutPage() {
         </section>
 
         {/* ── Stats ───────────────────────────────────────────────── */}
-        <section className="py-16 px-6 bg-[#faf8ff] border-y border-slate-100">
+        <section className="py-16 px-6 bg-[#F7FEFB] border-y border-slate-100">
           <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             {[
               { val: "8", label: "Domain UTBK" },
@@ -481,8 +481,8 @@ export default function AboutPage() {
               { val: "2024", label: "Tahun Berdiri" },
             ].map((s, i) => (
               <FadeUp key={i} delay={i * 0.08}>
-                <div className="text-4xl font-black tracking-tighter text-[#131b2e]">{s.val}</div>
-                <div className="text-xs font-bold text-indigo-500 uppercase tracking-widest mt-1">{s.label}</div>
+                <div className="text-4xl font-black tracking-tighter text-[#0D1F15]">{s.val}</div>
+                <div className="text-xs font-bold text-[#22C55E] uppercase tracking-widest mt-1">{s.label}</div>
               </FadeUp>
             ))}
           </div>
@@ -490,7 +490,7 @@ export default function AboutPage() {
 
         {/* ── CTA ─────────────────────────────────────────────────── */}
         <section className="py-28 px-6 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#1A2E1F] via-[#16A34A] to-[#22C55E]" />
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute top-0 left-1/4 w-80 h-80 bg-white/5 rounded-full blur-[80px]" />
             <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-white/5 rounded-full blur-[80px]" />
@@ -505,7 +505,7 @@ export default function AboutPage() {
             </p>
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
               <Link href="/auth">
-                <button className="h-14 px-10 text-base font-bold rounded-full bg-white text-indigo-700 hover:bg-indigo-50 transition-colors shadow-2xl shadow-indigo-900/30 inline-flex items-center gap-3">
+                <button className="h-14 px-10 text-base font-bold rounded-full bg-white text-[#16A34A] hover:bg-[#DCFCE7] transition-colors shadow-2xl shadow-green-900/30 inline-flex items-center gap-3">
                   Mulai Gratis Sekarang
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -516,7 +516,7 @@ export default function AboutPage() {
       </main>
 
       {/* ── Footer ──────────────────────────────────────────────── */}
-      <footer className="py-10 px-6 bg-[#131b2e] text-center">
+      <footer className="py-10 px-6 bg-[#1A2E1F] text-center">
         <div className="max-w-6xl mx-auto">
           <div className="text-2xl font-black tracking-tighter text-white mb-1">NALARA</div>
           <p className="text-slate-500 text-sm">Platform Persiapan UTBK · Bukan sekadar hafal, tapi paham.</p>
