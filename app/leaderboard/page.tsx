@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
-import { Trophy, Flame, BrainCircuit, Users, Calendar, Clock, Star } from "lucide-react";
+import { Trophy, Flame, BrainCircuit, Users, Calendar, Clock, Crown } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import StudentCardModal from "@/components/StudentCardModal";
@@ -22,19 +22,85 @@ interface LeaderboardUser {
 
 type Tab = "alltime" | "monthly" | "daily" | "friends";
 
-const TABS: { id: Tab; label: string; icon: any; desc: string }[] = [
-  { id: "alltime",  label: "All Time",  icon: Trophy,   desc: "Total poin sepanjang masa" },
-  { id: "monthly",  label: "Monthly",   icon: Calendar, desc: "Soal dikerjakan bulan ini" },
-  { id: "daily",    label: "Daily",     icon: Clock,    desc: "Soal dikerjakan hari ini" },
-  { id: "friends",  label: "Friends",   icon: Users,    desc: "Mutual followers kamu" },
+const TABS: { id: Tab; label: string; icon: any }[] = [
+  { id: "alltime", label: "All Time", icon: Trophy },
+  { id: "monthly", label: "Monthly",  icon: Calendar },
+  { id: "daily",   label: "Daily",    icon: Clock },
+  { id: "friends", label: "Friends",  icon: Users },
 ];
 
 const SCORE_LABEL: Record<Tab, string> = {
-  alltime: "PTS",
-  monthly: "SOAL",
-  daily:   "SOAL",
-  friends: "PTS",
+  alltime: "PTS", monthly: "PTS", daily: "PTS", friends: "PTS",
 };
+
+function Avatar({ user, size = 56, onClick }: { user: LeaderboardUser; size?: number; onClick?: () => void }) {
+  return (
+    <div
+      onClick={onClick}
+      className="rounded-full overflow-hidden border-[3px] border-white shadow-lg cursor-pointer shrink-0"
+      style={{ width: size, height: size }}
+    >
+      {user.avatarUrl ? (
+        <Image src={user.avatarUrl} alt={user.name} width={size} height={size} unoptimized className="w-full h-full object-cover" />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white font-black" style={{ fontSize: size * 0.35 }}>
+          {(user.name || "S").charAt(0).toUpperCase()}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Podium block for top 3
+function PodiumCard({ user, rank, onSelect }: { user: LeaderboardUser; rank: 1 | 2 | 3; onSelect: () => void }) {
+  const isFirst = rank === 1;
+
+  const podiumColors = {
+    1: { block: "from-amber-400 to-amber-500",  shadow: "shadow-amber-300/60",  height: "h-24", avatarSize: 72, ring: "ring-amber-300" },
+    2: { block: "from-slate-300 to-slate-400",  shadow: "shadow-slate-300/40",  height: "h-16", avatarSize: 60, ring: "ring-slate-300" },
+    3: { block: "from-orange-300 to-orange-400", shadow: "shadow-orange-200/50", height: "h-12", avatarSize: 56, ring: "ring-orange-300" },
+  }[rank];
+
+  const medalEmoji = ["🥇","🥈","🥉"][rank - 1];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: rank * 0.1, type: "spring", stiffness: 300, damping: 24 }}
+      className={`flex flex-col items-center ${isFirst ? "order-2" : rank === 2 ? "order-1" : "order-3"}`}
+    >
+      {/* Crown for 1st */}
+      {isFirst && (
+        <motion.div
+          animate={{ rotate: [-8, 8, -8], y: [0, -3, 0] }}
+          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          className="mb-1"
+        >
+          <Crown className="w-7 h-7 text-amber-300 drop-shadow-[0_0_8px_rgba(253,230,138,0.8)]" />
+        </motion.div>
+      )}
+
+      {/* Avatar */}
+      <div className={`ring-4 ${podiumColors.ring} rounded-full mb-2 ${isFirst ? "" : "mt-4"}`}>
+        <Avatar user={user} size={podiumColors.avatarSize} onClick={onSelect} />
+      </div>
+
+      {/* Name */}
+      <p className="text-white font-black text-xs text-center max-w-[80px] truncate leading-tight">{user.name}</p>
+
+      {/* Score badge */}
+      <div className="mt-1 mb-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full px-2.5 py-0.5">
+        <span className="text-white font-black text-[10px]">{user.score.toLocaleString()} {SCORE_LABEL["alltime"]}</span>
+      </div>
+
+      {/* Podium block */}
+      <div className={`w-20 ${podiumColors.height} bg-gradient-to-b ${podiumColors.block} rounded-t-xl ${podiumColors.shadow} shadow-md flex items-center justify-center`}>
+        <span className="text-white/80 font-black text-2xl">{rank}</span>
+      </div>
+    </motion.div>
+  );
+}
 
 export default function LeaderboardPage() {
   const { user, loading: authLoading } = useAuth();
@@ -59,27 +125,19 @@ export default function LeaderboardPage() {
       if (!res.ok) throw new Error("Failed");
       const data = await res.json();
       setLeaders(data.leaders || []);
-    } catch (e) {
-      console.error(e);
+    } catch {
       setLeaders([]);
     } finally {
       setLoading(false);
     }
   }, [user]);
 
-  useEffect(() => {
-    fetchLeaders(activeTab);
-  }, [activeTab, fetchLeaders]);
+  useEffect(() => { fetchLeaders(activeTab); }, [activeTab, fetchLeaders]);
 
   const handleUserClick = (leader: LeaderboardUser) => {
     setSelectedLeader(leader);
     setIsModalOpen(true);
   };
-
-  const formatScore = (score: number, tab: Tab) =>
-    tab === "alltime" || tab === "friends"
-      ? score.toLocaleString()
-      : String(score);
 
   if (authLoading || !user) {
     return (
@@ -90,206 +148,163 @@ export default function LeaderboardPage() {
     );
   }
 
-  const activeTabMeta = TABS.find(t => t.id === activeTab)!;
+  const top3 = leaders.slice(0, 3);
+  const rest = leaders.slice(3);
 
   return (
-    <div className="w-full max-w-[900px] mx-auto px-4 py-8 sm:px-6 lg:py-12 space-y-8 pb-24">
+    <div className="w-full max-w-[700px] mx-auto pb-24">
 
-      {/* Header */}
-      <section>
-        <p className="text-xs font-black tracking-[0.2em] text-[#22C55E] uppercase mb-2">Hall of Fame</p>
-        <div className="flex items-start justify-between gap-6">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900 leading-tight">
-              {activeTab === "alltime"  && "Global Ranking"}
-              {activeTab === "monthly"  && "Monthly Champions"}
-              {activeTab === "daily"    && "Today's Leaders"}
-              {activeTab === "friends"  && "Friend Ranking"}
-            </h1>
-            <p className="text-slate-500 font-medium mt-2 text-sm">{activeTabMeta.desc}</p>
-          </div>
-          <div className="w-14 h-14 bg-amber-100 rounded-2xl flex items-center justify-center shadow-inner shrink-0">
-            <Trophy className="w-7 h-7 text-amber-500" />
-          </div>
+      {/* ── Hero / Podium section ── */}
+      <div
+        className="relative rounded-b-[2.5rem] overflow-hidden px-4 pt-8 pb-0"
+        style={{ background: "linear-gradient(160deg, #1A2E1F 0%, #22C55E 60%, #16A34A 100%)" }}
+      >
+        {/* Decorative blobs */}
+        <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4 blur-2xl pointer-events-none" />
+        <div className="absolute bottom-0 left-8 w-32 h-32 bg-[#22C55E]/20 rounded-full blur-xl pointer-events-none" />
+
+        {/* Tab bar */}
+        <div className="flex gap-1.5 bg-white/10 backdrop-blur-sm p-1 rounded-2xl mb-8 relative z-10">
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => setActiveTab(id)}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl text-[11px] font-black transition-all ${
+                activeTab === id
+                  ? "bg-white text-[#22C55E] shadow-sm"
+                  : "text-white/60 hover:text-white"
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{label}</span>
+              <span className="sm:hidden">{label.split(" ")[0]}</span>
+            </button>
+          ))}
         </div>
-      </section>
 
-      {/* Tab bar */}
-      <div className="flex gap-2 bg-slate-100 p-1.5 rounded-2xl">
-        {TABS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            onClick={() => setActiveTab(id)}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-black transition-all ${
-              activeTab === id
-                ? "bg-white text-[#22C55E] shadow-sm"
-                : "text-slate-400 hover:text-slate-600"
-            }`}
-          >
-            <Icon className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden sm:inline">{label}</span>
-            <span className="sm:hidden">{label.split(" ")[0]}</span>
-          </button>
-        ))}
+        {/* Podium */}
+        <AnimatePresence mode="wait">
+          {loading ? (
+            <div className="flex justify-center py-16">
+              <BrainCircuit className="w-8 h-8 text-white/50 animate-spin" />
+            </div>
+          ) : top3.length > 0 ? (
+            <motion.div
+              key={activeTab + "-podium"}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="flex items-end justify-center gap-3 sm:gap-6 relative z-10"
+            >
+              {/* Always render 2nd, 1st, 3rd in visual order */}
+              {[top3[1], top3[0], top3[2]].map((u, visualIdx) => {
+                if (!u) return <div key={visualIdx} className="w-20 sm:w-24" />;
+                const rank = (visualIdx === 0 ? 2 : visualIdx === 1 ? 1 : 3) as 1 | 2 | 3;
+                return <PodiumCard key={u.id} user={u} rank={rank} onSelect={() => handleUserClick(u)} />;
+              })}
+            </motion.div>
+          ) : (
+            <div className="py-16 text-center text-white/50 text-sm font-medium">Belum ada data</div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* List */}
-      <AnimatePresence mode="wait">
-        {loading ? (
-          <motion.div
-            key="loading"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="flex justify-center py-24"
-          >
-            <BrainCircuit className="w-8 h-8 text-[#22C55E]/50 animate-spin" />
-          </motion.div>
-        ) : leaders.length === 0 ? (
-          <motion.div
-            key="empty"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="text-center py-24 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200"
-          >
-            {activeTab === "friends" ? (
-              <>
-                <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-                <p className="text-slate-500 font-bold text-sm">Belum ada mutual friends</p>
-                <p className="text-slate-400 text-xs mt-1">Follow balik seseorang agar muncul di sini</p>
-              </>
-            ) : activeTab === "daily" ? (
-              <>
-                <Clock className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-                <p className="text-slate-500 font-bold text-sm">Belum ada aktivitas hari ini</p>
-                <p className="text-slate-400 text-xs mt-1">Jadilah yang pertama mengerjakan soal!</p>
-              </>
-            ) : (
-              <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">No entries found</p>
-            )}
-          </motion.div>
-        ) : (
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden"
-          >
-            {/* Table header */}
-            <div className="flex items-center justify-between px-5 py-3 border-b border-slate-50 bg-slate-50/60">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Scholar</span>
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                {SCORE_LABEL[activeTab]}
-              </span>
-            </div>
+      {/* ── Rest of the list (4th+) ── */}
+      <div className="px-4 mt-4">
+        <AnimatePresence mode="wait">
+          {!loading && rest.length > 0 && (
+            <motion.div
+              key={activeTab + "-list"}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden"
+            >
+              <div className="divide-y divide-slate-50">
+                {rest.map((leader, idx) => {
+                  const rank = idx + 4;
+                  const isCurrentUser = leader.id === user.uid;
+                  return (
+                    <motion.button
+                      key={leader.id}
+                      initial={{ opacity: 0, x: -6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.02 }}
+                      onClick={() => handleUserClick(leader)}
+                      className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors group ${
+                        isCurrentUser ? "bg-[#f0fdf4] hover:bg-[#dcfce7]" : "hover:bg-slate-50"
+                      }`}
+                    >
+                      {/* Rank */}
+                      <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">
+                        {rank}
+                      </div>
 
-            <div className="divide-y divide-slate-50">
-              {leaders.map((leader, index) => {
-                const isCurrentUser = leader.id === user.uid;
-                const rank = index + 1;
+                      {/* Avatar */}
+                      <Avatar user={leader} size={40} onClick={() => handleUserClick(leader)} />
 
-                // Rank styling
-                const rankStyle =
-                  rank === 1 ? "text-amber-600 bg-amber-50 ring-2 ring-amber-300 font-black" :
-                  rank === 2 ? "text-slate-500 bg-slate-100 ring-2 ring-slate-200 font-bold" :
-                  rank === 3 ? "text-orange-600 bg-orange-50 ring-2 ring-orange-200 font-bold" :
-                               "text-slate-400 bg-slate-50 font-semibold";
-
-                const rankEmoji = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null;
-
-                return (
-                  <motion.button
-                    key={leader.id}
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.025 }}
-                    onClick={() => handleUserClick(leader)}
-                    className={`w-full flex items-center gap-3 sm:gap-4 px-4 py-3.5 text-left transition-colors group ${
-                      isCurrentUser
-                        ? "bg-[#f0fdf4] hover:bg-[#dcfce7]"
-                        : "hover:bg-slate-50"
-                    }`}
-                  >
-                    {/* Rank */}
-                    <div className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-xs ${rankStyle}`}>
-                      {rankEmoji || `#${rank}`}
-                    </div>
-
-                    {/* Avatar */}
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-sm bg-slate-200">
-                      {leader.avatarUrl ? (
-                        <Image
-                          src={leader.avatarUrl}
-                          alt={leader.name}
-                          width={44} height={44}
-                          unoptimized
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-white font-bold text-base bg-gradient-to-br from-[#22C55E] to-[#16A34A]">
-                          {(leader.name || "S").charAt(0).toUpperCase()}
+                      {/* Info */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-sm text-slate-900 truncate">{leader.name}</span>
+                          {isCurrentUser && (
+                            <span className="text-[9px] bg-[#22C55E] text-white px-1.5 py-0.5 rounded-full font-black shrink-0">YOU</span>
+                          )}
                         </div>
-                      )}
-                    </div>
-
-                    {/* Info */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900 text-sm truncate">{leader.name}</span>
-                        {isCurrentUser && (
-                          <span className="text-[9px] bg-[#22C55E] text-white px-1.5 py-0.5 rounded-full font-black shrink-0">YOU</span>
-                        )}
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className="text-[10px] text-slate-400 font-bold">Lv {leader.currentLevel}</span>
+                          {leader.streak > 0 && (
+                            <span className="flex items-center gap-0.5 text-[10px] text-orange-500 font-bold">
+                              <Flame className="w-3 h-3" />{leader.streak}d
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                          Lv {leader.currentLevel}
-                        </span>
-                        {leader.streak > 0 && (
-                          <span className="flex items-center gap-0.5 text-[10px] text-orange-500 font-bold">
-                            <Flame className="w-3 h-3" />{leader.streak}d
-                          </span>
-                        )}
+
+                      {/* Score */}
+                      <div className="text-right shrink-0">
+                        <p className="font-black text-[#22C55E] text-sm">{leader.score.toLocaleString()}</p>
+                        <p className="text-[9px] font-black text-slate-300 uppercase tracking-wide">{SCORE_LABEL[activeTab]}</p>
                       </div>
-                    </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
 
-                    {/* Score */}
-                    <div className="text-right shrink-0">
-                      <p className="font-black text-[#22C55E] text-base tracking-tight">
-                        {formatScore(leader.score, activeTab)}
-                      </p>
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
-                        {SCORE_LABEL[activeTab]}
-                      </p>
-                    </div>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          {/* Empty state */}
+          {!loading && leaders.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+              className="text-center py-16 bg-white rounded-3xl border-2 border-dashed border-slate-200"
+            >
+              {activeTab === "friends" ? (
+                <>
+                  <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+                  <p className="text-slate-500 font-bold text-sm">Belum ada mutual friends</p>
+                  <p className="text-slate-400 text-xs mt-1">Follow balik seseorang agar muncul di sini</p>
+                </>
+              ) : (
+                <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">Belum ada data</p>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-      {/* Current user's rank if not in top list */}
-      {!loading && leaders.length > 0 && !leaders.find(l => l.id === user.uid) && (
-        <div className="flex items-center gap-3 px-4 py-3.5 bg-[#f0fdf4] border-2 border-[#22C55E]/30 rounded-2xl">
-          <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-xs text-slate-400 font-semibold shrink-0">
-            —
+        {/* Current user not in list */}
+        {!loading && leaders.length > 0 && !leaders.find(l => l.id === user.uid) && (
+          <div className="mt-3 flex items-center gap-3 px-4 py-3 bg-[#f0fdf4] border border-[#22C55E]/20 rounded-2xl">
+            <span className="text-sm font-bold text-slate-500 flex-1">Kamu belum masuk ranking ini</span>
+            <span className="text-xs text-slate-400">Terus berlatih!</span>
           </div>
-          <div className="text-sm font-bold text-slate-500">Kamu belum masuk top ranking ini</div>
-          <div className="ml-auto text-xs text-slate-400 font-medium">Terus berlatih!</div>
-        </div>
-      )}
+        )}
+      </div>
 
       <StudentCardModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        targetUser={{
-          uid: selectedLeader?.id,
-          displayName: selectedLeader?.name,
-          photoURL: selectedLeader?.avatarUrl,
-        }}
+        targetUser={{ uid: selectedLeader?.id, displayName: selectedLeader?.name, photoURL: selectedLeader?.avatarUrl }}
         targetProfile={selectedLeader}
       />
     </div>

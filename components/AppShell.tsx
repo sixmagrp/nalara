@@ -68,7 +68,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // Prevent hydration flash
   if (!mounted) return (
     <div className="flex bg-[#F7FEFB] h-screen w-screen">
-      <div className="hidden lg:block w-[280px] bg-[#1A2E1F] h-full shrink-0" />
+      <div className="hidden lg:block w-[280px] bg-white border-r border-slate-100 h-full shrink-0" />
       <div className="flex-1" />
     </div>
   );
@@ -77,8 +77,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-screen bg-[#F7FEFB] overflow-hidden selection:bg-[#22C55E]/30 font-sans text-slate-900">
       {/* Sidebar (Desktop) */}
       <aside
-        style={{ backgroundColor: '#1A2E1F' }}
-        className={`hidden lg:flex flex-col border-r border-white/10 shrink-0 transition-all duration-500 ease-in-out relative z-[100] shadow-2xl ${
+        className={`hidden lg:flex flex-col bg-white border-r border-slate-100 shrink-0 transition-all duration-500 ease-in-out relative z-[100] shadow-sm ${
           isCollapsed ? "w-[88px]" : "w-[280px]"
         }`}
       >
@@ -91,12 +90,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <ChevronLeft className={`w-4 h-4 transition-transform duration-500 ${isCollapsed ? "rotate-180" : ""}`} />
         </button>
 
-        <div className={`h-24 flex items-center overflow-hidden transition-all duration-500 border-b border-white/5 ${isCollapsed ? "justify-center px-0" : "gap-3 px-8"}`}>
-          <div className="w-10 h-10 bg-[#22C55E] rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(34,197,94,0.4)] shrink-0">
+        <div className={`h-24 flex items-center overflow-hidden transition-all duration-500 border-b border-slate-100 ${isCollapsed ? "justify-center px-0" : "gap-3 px-8"}`}>
+          <div className="w-10 h-10 bg-[#22C55E] rounded-xl flex items-center justify-center shadow-[0_0_16px_rgba(34,197,94,0.3)] shrink-0">
             <BrainCircuit className="w-6 h-6 text-white" />
           </div>
           {!isCollapsed && (
-            <span className="font-black text-2xl tracking-tighter text-white uppercase mt-1 animate-in fade-in slide-in-from-left-2 duration-500">
+            <span className="font-black text-2xl tracking-tighter text-[#0D1F15] uppercase mt-1 animate-in fade-in slide-in-from-left-2 duration-500">
               Nalara
             </span>
           )}
@@ -107,9 +106,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         
         {/* Sidebar footer — avatar only */}
-        <div className="p-4 border-t border-white/5 flex justify-center">
+        <div className="p-4 border-t border-slate-100 flex justify-center">
           <Link href="/profile" title="Profile">
-            <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-white/10 hover:border-[#22C55E]/60 transition-colors shrink-0 bg-[#22C55E]/15 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-slate-200 hover:border-[#22C55E]/60 transition-colors shrink-0 bg-[#DCFCE7] flex items-center justify-center">
               {user?.photoURL ? (
                 <Image
                   src={user.photoURL}
@@ -121,7 +120,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   unoptimized
                 />
               ) : (
-                <span className="text-[#22C55E] font-black text-sm leading-none">
+                <span className="text-[#22C55E] font-black text-sm leading-none select-none">
                   {(user?.displayName ?? user?.email ?? "S").charAt(0).toUpperCase()}
                 </span>
               )}

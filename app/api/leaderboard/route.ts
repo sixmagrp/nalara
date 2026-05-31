@@ -1,17 +1,16 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// Score helpers — daily/monthly use question count (actual points depend on
-// difficulty and are not stored per-day in dailyStats)
+// Score helpers — dailyStats already stores actual points per day (set by practice page)
 function getDailyScore(prefs: any, todayKey: string): number {
-  return prefs?.dailyStats?.[todayKey]?.total || 0;
+  return prefs?.dailyStats?.[todayKey]?.points || 0;
 }
 
 function getMonthlyScore(prefs: any, monthPrefix: string): number {
   const stats = prefs?.dailyStats || {};
   return Object.entries(stats)
     .filter(([key]) => key.startsWith(monthPrefix))
-    .reduce((sum, [, s]: [string, any]) => sum + (s?.total || 0), 0);
+    .reduce((sum, [, s]: [string, any]) => sum + (s?.points || 0), 0);
 }
 
 function wibToday(): string {

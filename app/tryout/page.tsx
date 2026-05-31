@@ -101,7 +101,27 @@ export default function TryOutPage() {
   }
 
   return (
-    <div className="w-full max-w-[1280px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10 pb-20">
+    <div className="w-full max-w-[1280px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10 pb-20 relative">
+
+      {/* ── Under Development Overlay ── */}
+      <div className="fixed inset-0 z-[300] flex flex-col items-center justify-center bg-[#F7FEFB]/80 backdrop-blur-md pointer-events-auto">
+        <div className="bg-white rounded-3xl shadow-2xl border border-[#E2F0E8] px-10 py-12 flex flex-col items-center gap-5 max-w-sm mx-4 text-center">
+          <div className="w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center text-3xl shadow-inner">
+            🔧
+          </div>
+          <div>
+            <p className="text-[10px] font-black tracking-[0.2em] text-amber-500 uppercase mb-2">Coming Soon</p>
+            <h2 className="text-2xl font-black text-slate-900 tracking-tight">Under Development</h2>
+            <p className="text-slate-500 text-sm font-medium mt-2 leading-relaxed">
+              Fitur Try Out sedang dalam pengembangan. Nantikan rilisnya!
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 bg-[#DCFCE7] px-4 py-2 rounded-full">
+            <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />
+            <span className="text-xs font-black text-[#16A34A]">Segera hadir</span>
+          </div>
+        </div>
+      </div>
 
       {/* Header */}
       <section className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">

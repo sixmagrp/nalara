@@ -48,7 +48,9 @@
       "Bash(mkdir -p \"D:\\\\nalara\\\\app\\\\learn\\\\[moduleId]\\\\[lessonId]\")",
       "Bash(Remove-Item -Recurse -Force \"D:\\\\nalara\\\\.next\" -ErrorAction SilentlyContinue)",
       "Bash(Write-Output \"cache cleared\")",
-      "PowerShell(Get-ChildItem -Path \"D:\\\\nalara\" -Force | Select-Object Name, @{Name=\"Type\";Expression={if\\($_.PSIsContainer\\){\"Directory\"}else{\"File\"}}} | Format-Table -AutoSize)"
+      "PowerShell(Get-ChildItem -Path \"D:\\\\nalara\" -Force | Select-Object Name, @{Name=\"Type\";Expression={if\\($_.PSIsContainer\\){\"Directory\"}else{\"File\"}}} | Format-Table -AutoSize)",
+      "Bash(Find-Item -Path \"D:\\\\nalara\\\\app\\\\api\" -Name \"*.ts\" -Recurse)",
+      "Bash(Select-Object -ExpandProperty FullName)"
     ]
   }
 }

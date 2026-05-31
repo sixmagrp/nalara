@@ -37,7 +37,7 @@ export default function GlobalNav({
     { name: "Home",     href: "/dashboard", icon: LayoutDashboard, highlight: false },
     { name: "Practice", href: "/practice",  icon: Swords,          highlight: false },
     { name: "Duel",     href: "/duel",      icon: Zap,             highlight: true  },
-    { name: "Try Out",  href: "/tryout",    icon: Trophy,          highlight: false },
+    { name: "Learn",    href: "/learn",     icon: BookOpen,        highlight: false },
     { name: "Profile",  href: "/profile",   icon: User,            highlight: false },
   ];
 
@@ -98,8 +98,8 @@ export default function GlobalNav({
               isCollapsed ? "justify-center px-0 py-3.5" : "gap-3.5 px-4 py-3"
             } ${
               isActive
-                ? "bg-[#22C55E] shadow-[0_0_18px_rgba(34,197,94,0.35)] text-white"
-                : "text-slate-400 hover:bg-white/8 hover:text-slate-200"
+                ? "bg-[#22C55E] shadow-[0_0_18px_rgba(34,197,94,0.25)] text-white"
+                : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
             }`}
           >
             <Icon className="w-[18px] h-[18px] shrink-0" />

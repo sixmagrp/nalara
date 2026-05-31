@@ -444,7 +444,9 @@ export default function DashboardPage() {
         title: "Accuracy Boost",
         desc: "Focus on Easy questions to build confidence and precision.",
         icon: Target,
-        color: "bg-red-50 text-red-600 border-red-100",
+        tag: "Performance",
+        iconBg: "bg-amber-100", iconColor: "text-amber-600",
+        accent: "border-l-amber-400", progress: accuracy, progressColor: "bg-amber-400",
         href: "/practice"
       });
     }
@@ -453,16 +455,20 @@ export default function DashboardPage() {
         title: "Volume Training",
         desc: "Solve more problems to improve your pattern recognition.",
         icon: Zap,
-        color: "bg-amber-50 text-amber-600 border-amber-100",
+        tag: "Grind",
+        iconBg: "bg-[#DCFCE7]", iconColor: "text-[#22C55E]",
+        accent: "border-l-[#22C55E]", progress: Math.round((totalQuestions / 50) * 100), progressColor: "bg-[#22C55E]",
         href: "/practice"
       });
     }
     weakTopics.slice(0, 2).forEach(({ topic, proficiency }) => {
       options.push({
-        title: `Practice: ${topic}`,
-        desc: `Your proficiency is ${proficiency}%. Practice now to improve.`,
+        title: topic,
+        desc: `Proficiency ${proficiency}% — latihan sekarang untuk meningkat.`,
         icon: Brain,
-        color: "bg-purple-50 text-purple-600 border-purple-100",
+        tag: "Practice",
+        iconBg: "bg-[#DCFCE7]", iconColor: "text-[#16A34A]",
+        accent: "border-l-[#16A34A]", progress: proficiency, progressColor: "bg-[#22C55E]",
         href: `/practice?topic=${encodeURIComponent(topic)}`
       });
     });
@@ -471,19 +477,23 @@ export default function DashboardPage() {
       .sort((a, b) => a.proficiency - b.proficiency);
     weakModules.slice(0, 2).forEach(m => {
       options.push({
-        title: `Learn: ${m.title}`,
-        desc: `Watch video lessons to strengthen your theoretical foundation.`,
+        title: m.title,
+        desc: "Tonton video untuk perkuat fondasi teori kamu.",
         icon: BookOpen,
-        color: "bg-blue-50 text-blue-600 border-blue-100",
+        tag: "Learn",
+        iconBg: "bg-slate-100", iconColor: "text-slate-600",
+        accent: "border-l-slate-400", progress: Math.round((domainProficiency[m.title] as number) || 0), progressColor: "bg-slate-400",
         href: `/learn/${m.id}`
       });
     });
     if (options.length === 0) {
       options.push({
         title: "Maintain Excellence",
-        desc: "You're doing great! Keep up the daily streak to stay sharp.",
+        desc: "Kamu sudah bagus! Jaga streak harian untuk tetap tajam.",
         icon: Award,
-        color: "bg-green-50 text-green-600 border-green-100",
+        tag: "Top Form",
+        iconBg: "bg-[#DCFCE7]", iconColor: "text-[#22C55E]",
+        accent: "border-l-[#22C55E]", progress: 100, progressColor: "bg-[#22C55E]",
         href: "/practice"
       });
     }
@@ -648,21 +658,50 @@ export default function DashboardPage() {
         </Card>
 
         <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {[
-            { label: "Points",   value: points.toLocaleString(),      icon: Trophy,     iconBg: "bg-[#FEF3C7]", iconColor: "text-[#F59E0B]", hoverBorder: "hover:border-[#FEF3C7]" },
-            { label: "Solved",   value: totalQuestions.toLocaleString(), icon: TrendingUp, iconBg: "bg-[#DCFCE7]", iconColor: "text-[#22C55E]", hoverBorder: "hover:border-[#DCFCE7]" },
-            { label: "Accuracy", value: `${accuracy}%`,               icon: Target,     iconBg: "bg-[#E0F2FE]", iconColor: "text-[#0EA5E9]", hoverBorder: "hover:border-[#E0F2FE]" },
-            { label: "Level",    value: level,                         icon: Award,      iconBg: "bg-[#DCFCE7]", iconColor: "text-[#22C55E]", hoverBorder: "hover:border-[#DCFCE7]" },
-          ].map(({ label, value, icon: Icon, iconBg, iconColor, hoverBorder }) => (
-            <Card key={label} className={`p-5 flex flex-col items-center justify-center text-center gap-3 border-[#E2F0E8] ${hoverBorder} hover:shadow-md transition-all group`}>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${iconBg} group-hover:scale-110 transition-transform`}>
-                <Icon className={`w-5 h-5 ${iconColor}`} />
+          {([
+            {
+              label: "Points", value: points.toLocaleString(), icon: Trophy,
+              bg: "from-amber-400 to-orange-500",
+              glow: "hover:shadow-[0_8px_24px_rgba(251,146,60,0.45)]",
+              shine: "rgba(251,191,36,0.25)",
+            },
+            {
+              label: "Solved", value: totalQuestions.toLocaleString(), icon: TrendingUp,
+              bg: "from-[#22C55E] to-[#16A34A]",
+              glow: "hover:shadow-[0_8px_24px_rgba(34,197,94,0.45)]",
+              shine: "rgba(134,239,172,0.2)",
+            },
+            {
+              label: "Accuracy", value: `${accuracy}%`, icon: Target,
+              bg: "from-teal-400 to-emerald-600",
+              glow: "hover:shadow-[0_8px_24px_rgba(52,211,153,0.45)]",
+              shine: "rgba(110,231,183,0.25)",
+            },
+            {
+              label: "Level", value: level, icon: Award,
+              bg: "from-[#1A2E1F] to-[#0a150c]",
+              glow: "hover:shadow-[0_8px_24px_rgba(34,197,94,0.35)]",
+              shine: "rgba(34,197,94,0.15)",
+            },
+          ] as const).map(({ label, value, icon: Icon, bg, glow, shine }) => (
+            <motion.div
+              key={label}
+              whileHover={{ y: -4, scale: 1.03 }}
+              transition={{ type: "spring", stiffness: 340, damping: 22 }}
+              className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${bg} ${glow} p-5 flex flex-col items-center justify-center text-center gap-3 shadow-md transition-shadow cursor-default select-none`}
+            >
+              {/* Top-right shine blob */}
+              <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full blur-xl pointer-events-none" style={{ background: shine }} />
+              {/* Icon */}
+              <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30 shadow-inner">
+                <Icon className="w-5 h-5 text-white drop-shadow" />
               </div>
+              {/* Value */}
               <div>
-                <p className="text-2xl font-black text-slate-900 leading-none mb-1">{value}</p>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{label}</p>
+                <p className="text-2xl font-black text-white leading-none mb-1 drop-shadow">{value}</p>
+                <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">{label}</p>
               </div>
-            </Card>
+            </motion.div>
           ))}
         </div>
       </section>
@@ -680,20 +719,39 @@ export default function DashboardPage() {
             {t('dashboard.fullReport')} <ChevronRight className="w-3 h-3" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {improvementOptions.map((opt, i) => (
-            <Link 
-              href={opt.href} 
-              key={i} 
-              className={`p-4 sm:p-6 rounded-2xl border flex items-start gap-4 sm:gap-5 hover:shadow-lg transition-all active:scale-[0.98] ${opt.color}`}
+            <Link
+              href={opt.href}
+              key={i}
+              className={`group relative bg-white border border-[#E2F0E8] border-l-4 ${opt.accent} rounded-2xl p-4 sm:p-5 flex items-start gap-4 hover:shadow-md hover:border-r-[#E2F0E8] hover:border-t-[#E2F0E8] hover:border-b-[#E2F0E8] transition-all active:scale-[0.98]`}
             >
-              <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center shadow-sm shrink-0">
-                <opt.icon className="w-6 h-6" />
+              {/* Icon */}
+              <div className={`w-11 h-11 rounded-xl ${opt.iconBg} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
+                <opt.icon className={`w-5 h-5 ${opt.iconColor}`} />
               </div>
-              <div className="min-w-0">
-                <h4 className="font-bold text-base sm:text-lg mb-0.5 truncate">{opt.title}</h4>
-                <p className="text-xs sm:text-sm opacity-80 leading-relaxed font-medium line-clamp-2 sm:line-clamp-none">{opt.desc}</p>
+
+              {/* Content */}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className={`text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full ${opt.iconBg} ${opt.iconColor}`}>
+                    {opt.tag}
+                  </span>
+                </div>
+                <h4 className="font-bold text-sm text-slate-900 truncate">{opt.title}</h4>
+                <p className="text-xs text-slate-400 font-medium mt-0.5 line-clamp-1">{opt.desc}</p>
+
+                {/* Progress bar */}
+                <div className="mt-2.5 h-1 bg-slate-100 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-700 ${opt.progressColor}`}
+                    style={{ width: `${Math.max(3, Math.min(100, opt.progress))}%` }}
+                  />
+                </div>
+                <p className="text-[9px] text-slate-300 font-bold mt-1">{opt.progress}% progress</p>
               </div>
+
+              <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#22C55E] shrink-0 mt-1 transition-colors" />
             </Link>
           ))}
         </div>
