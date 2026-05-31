@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Lock, Share2, Flame, Trophy, Target, Zap } from "lucide-react";
+import Image from "next/image";
 import FollowButton from "./FollowButton";
 import { useAuth } from "./AuthProvider";
 import { getFollowStatus, getFollowCounts, type FollowCounts } from "@/lib/social";
@@ -114,7 +115,6 @@ export default function StudentCardModal({
 
   useEffect(() => {
     if (!isOpen || !profileId) return;
-    setFullProfile(null);
     getFollowCounts(profileId).then(setCounts).catch(() => {});
     if (user && !isOwnProfile) getFollowStatus(profileId).then(setIsFollowing).catch(() => {});
     fetchFull(profileId);
@@ -213,7 +213,7 @@ export default function StudentCardModal({
                   <div className="relative inline-block mb-3">
                     <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-white shadow-xl mx-auto">
                       {avatarUrl ? (
-                        <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
+                        <Image src={avatarUrl} alt={displayName} width={80} height={80} unoptimized className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white font-black text-3xl">
                           {displayName.charAt(0).toUpperCase()}
