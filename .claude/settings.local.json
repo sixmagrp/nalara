@@ -45,7 +45,10 @@
       "Bash(pandoc \"D:\\\\nalara\\\\Nalara_Design_System_v2_PRD.docx\" -t markdown)",
       "Bash(py -3 -c ' *)",
       "Bash(dir D:\\\\nalara /b)",
-      "Bash(mkdir -p \"D:\\\\nalara\\\\app\\\\learn\\\\[moduleId]\\\\[lessonId]\")"
+      "Bash(mkdir -p \"D:\\\\nalara\\\\app\\\\learn\\\\[moduleId]\\\\[lessonId]\")",
+      "Bash(Remove-Item -Recurse -Force \"D:\\\\nalara\\\\.next\" -ErrorAction SilentlyContinue)",
+      "Bash(Write-Output \"cache cleared\")",
+      "PowerShell(Get-ChildItem -Path \"D:\\\\nalara\" -Force | Select-Object Name, @{Name=\"Type\";Expression={if\\($_.PSIsContainer\\){\"Directory\"}else{\"File\"}}} | Format-Table -AutoSize)"
     ]
   }
 }

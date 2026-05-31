@@ -7,12 +7,14 @@ interface FollowButtonProps {
   targetId: string;
   initialIsFollowing: boolean;
   onFollowChange?: (isFollowing: boolean) => void;
+  fullWidth?: boolean;
 }
 
 export default function FollowButton({
   targetId,
   initialIsFollowing,
   onFollowChange,
+  fullWidth,
 }: FollowButtonProps) {
   const [isFollowing, setIsFollowing] = useState(initialIsFollowing);
   const [isHovering, setIsHovering] = useState(false);
@@ -36,6 +38,8 @@ export default function FollowButton({
     });
   };
 
+  const sizeClass = fullWidth ? "w-full py-3 text-base justify-center" : "px-5 py-2 text-sm";
+
   if (isFollowing) {
     return (
       <button
@@ -44,7 +48,8 @@ export default function FollowButton({
         onMouseLeave={() => setIsHovering(false)}
         disabled={isPending}
         className={`
-          px-5 py-2 rounded-full text-sm font-bold border transition-all duration-200
+          flex items-center rounded-full font-bold border transition-all duration-200
+          ${sizeClass}
           ${isHovering
             ? "border-red-300 bg-red-50 text-red-600"
             : "border-[#22C55E]/50 bg-white text-[#22C55E]"
@@ -61,7 +66,7 @@ export default function FollowButton({
     <button
       onClick={handleClick}
       disabled={isPending}
-      className="px-5 py-2 rounded-full text-sm font-bold bg-[#22C55E] text-white hover:bg-[#16A34A] active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+      className={`flex items-center rounded-full font-bold bg-[#22C55E] text-white hover:bg-[#16A34A] active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${sizeClass}`}
     >
       {isPending ? "..." : "Follow"}
     </button>

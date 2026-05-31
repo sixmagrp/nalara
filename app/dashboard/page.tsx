@@ -18,6 +18,7 @@ import {
   Zap,
   TrendingUp,
   Flag,
+  Check,
   CheckCircle2,
   Lock,
   BarChart3,
@@ -53,15 +54,6 @@ const VIDEOS = [
   { id: "vDqOoI-4Z6M", title: "Analisis Jurnal Scientific SNBT", subject: "Lit. B. Inggris", duration: "10:15", views: "2.1M" },
 ];
 
-const STARS = Array.from({ length: 40 }).map((_, i) => ({
-  id: i,
-  width: ((i % 2) + 1) + "px",
-  height: ((i % 2) + 1) + "px",
-  top: ((i * 17) % 100) + "%",
-  left: ((i * 23) % 100) + "%",
-  opacity: (((i % 5) * 0.1) + 0.3).toFixed(2),
-  animationDelay: ((i % 10) * 0.5).toFixed(2) + "s",
-}));
 
 function VideoSection() {
   const { t } = useLanguage();
@@ -551,6 +543,12 @@ export default function DashboardPage() {
     return { dayName, acc, key, total: stats.total, isToday: i === 6 };
   });
 
+  // RATA-RATA: only count days where the user actually answered questions.
+  // Days with 0 answers (no practice) are excluded so they don't drag the average down.
+  const activeDaysThisWeek = accuracyTrend.filter(d => d.total > 0);
+  const weekAvgAccuracy = activeDaysThisWeek.length > 0
+    ? Math.round(activeDaysThisWeek.reduce((sum, d) => sum + d.acc, 0) / activeDaysThisWeek.length)
+    : accuracy; // fallback to lifetime accuracy if no data this week
 
   return (
     <div className="w-full max-w-[1240px] mx-auto px-4 py-6 sm:px-6 sm:py-8 md:px-10 lg:py-14 space-y-6 sm:space-y-10">
@@ -711,8 +709,15 @@ export default function DashboardPage() {
               <p className="text-sm text-slate-500 font-medium italic">{t('dashboard.historyOfPrecision')}</p>
             </div>
             <div className="text-right">
-              <span className="text-3xl font-black text-[#22C55E]">{accuracy}%</span>
-              <p className="text-[10px] font-black text-[#16A34A] uppercase tracking-widest mt-1">{t('dashboard.averageAcc')}</p>
+              <span className="text-3xl font-black text-[#22C55E]">{weekAvgAccuracy}%</span>
+              <p className="text-[10px] font-black text-[#16A34A] uppercase tracking-widest mt-1">
+                {t('dashboard.averageAcc')}
+                {activeDaysThisWeek.length > 0 && (
+                  <span className="text-[#9DBDAA] normal-case font-medium ml-1">
+                    ({activeDaysThisWeek.length} hari aktif)
+                  </span>
+                )}
+              </p>
             </div>
           </div>
           {(() => {
@@ -810,161 +815,335 @@ export default function DashboardPage() {
       {/* ── Recommended Videos ── */}
       <VideoSection />
 
-      {/* ── Scholar's Journey (Level Roadmap) ── */}
+      {/* ── Scholar's Path ── */}
       <section className="pt-10 pb-20">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-8"
-        >
-          <span className="text-[#22C55E] font-black tracking-[0.2em] text-[10px] uppercase mb-1 block">Your Journey</span>
+        {/* Section header */}
+        <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-8">
+          <p className="text-[10px] font-black tracking-[0.22em] text-[#22C55E] uppercase mb-2">Your Journey</p>
           <div className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-3xl font-black tracking-tight text-slate-900">Scholar&apos;s Path</h2>
-              <p className="text-slate-500 text-sm mt-1">Click any station to unlock its secrets</p>
+              <h2 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900 leading-tight">
+                Scholar&apos;s Path
+              </h2>
+              <p className="text-slate-500 text-sm mt-1.5 font-medium">
+                Lewati setiap stasiun untuk membuka kemampuan baru
+              </p>
             </div>
-            {/* Compact progress pill */}
-            <div className="flex items-center gap-2 bg-[#1A2E1F] px-4 py-2 rounded-full shrink-0">
-              <span className="text-white font-black text-sm">Lv.{userProfile?.currentLevel || 1}</span>
-              <span className="text-white/30 text-xs">/ {LEVELS.length}</span>
+            <div className="shrink-0 flex items-center gap-2 bg-[#1A2E1F] px-4 py-2.5 rounded-full shadow-sm">
+              <span className="text-[#22C55E] font-black text-sm leading-none">Lv.{userProfile?.currentLevel || 1}</span>
+              <span className="text-white/25 text-xs font-medium leading-none">/ {LEVELS.length}</span>
             </div>
           </div>
         </motion.div>
 
-        {/* Level progress strip */}
-        <div className="flex gap-1 mb-5">
+        {/* Overall progress bar */}
+        <div className="flex gap-1.5 mb-6">
           {LEVELS.map((l) => {
             const cur = userProfile?.currentLevel || 1;
             return (
-              <div
-                key={l.id}
-                className={`h-1 flex-1 rounded-full transition-all duration-700 ${
-                  cur === l.id
-                    ? "bg-[#22C55E] shadow-[0_0_8px_rgba(34,197,94,0.8)]"
-                    : cur > l.id
-                    ? "bg-[#22C55E]/50"
-                    : "bg-[#E2F0E8]"
-                }`}
-              />
+              <div key={l.id} className={`h-1.5 flex-1 rounded-full transition-all duration-700 ${
+                cur > l.id  ? "bg-[#22C55E]"
+                : cur === l.id ? "bg-[#22C55E] shadow-[0_0_10px_rgba(34,197,94,0.7)]"
+                : "bg-[#E2F0E8]"
+              }`} />
             );
           })}
         </div>
 
-        {/* Forest path container */}
-        <div className="relative rounded-[2rem] overflow-hidden bg-gradient-to-b from-[#1A2E1F] to-[#0D1F15] border border-[#22C55E]/10 shadow-2xl">
-          {/* Dot grid texture */}
-          <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#22C55E_1px,transparent_1px)] [background-size:22px_22px] pointer-events-none" />
-          {/* Ambient glows */}
-          <div className="absolute top-16 left-8 w-80 h-80 bg-[#22C55E]/10 rounded-full blur-[120px] pointer-events-none" />
-          <div className="absolute bottom-16 right-8 w-64 h-64 bg-[#22C55E]/6 rounded-full blur-[100px] pointer-events-none" />
-          {/* Firefly particles */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            {STARS.slice(0, 20).map((star) => (
-              <div
-                key={star.id}
-                className="absolute bg-[#22C55E] rounded-full"
-                style={{
-                  width: star.width,
-                  height: star.height,
-                  top: star.top,
-                  left: star.left,
-                  opacity: Number(star.opacity) * 0.3,
-                  animation: `pulse ${star.animationDelay} infinite`,
-                }}
-              />
-            ))}
-          </div>
+        {/* ── Current Section Banner ── */}
+        {(() => {
+          const cur = userProfile?.currentLevel || 1;
+          const phases = [
+            { from: 1, to: 3, section: 1, label: "Fondasi",    desc: "Logika & penalaran dasar",       icon: "🌱" },
+            { from: 4, to: 6, section: 2, label: "Eksplorasi", desc: "Aljabar, geometri & statistika",  icon: "🛰️" },
+            { from: 7, to: 9, section: 3, label: "Penguasaan", desc: "Kalkulus & fisika terapan",       icon: "⚡" },
+            { from: 10, to: 10, section: 4, label: "Puncak",   desc: "Teori terpadu & kepenguasaan",    icon: "👑" },
+          ];
+          const phase = phases.find(p => cur >= p.from && cur <= p.to) || phases[0];
+          const currentLevelObj = LEVELS[cur - 1];
+          return (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-4 flex items-center gap-3 bg-[#1A2E1F] rounded-2xl px-5 py-3.5 border border-[#22C55E]/20 shadow-lg"
+            >
+              <div className="w-10 h-10 rounded-xl bg-[#22C55E]/15 flex items-center justify-center text-xl shrink-0">
+                {phase.icon}
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="text-[9px] font-black tracking-[0.2em] text-[#4ade80]/60 uppercase">
+                    Section {phase.section}
+                  </span>
+                  <span className="text-[9px] text-white/20">·</span>
+                  <span className="text-[9px] font-bold text-white/30 uppercase tracking-wide">{phase.desc}</span>
+                </div>
+                <p className="text-sm font-black text-white leading-none">
+                  {phase.label} — {currentLevelObj?.name}
+                </p>
+              </div>
+              <div className="ml-auto shrink-0">
+                <span className="flex items-center gap-1.5 bg-[#22C55E]/15 border border-[#22C55E]/25 px-3 py-1.5 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse" />
+                  <span className="text-[10px] font-black text-[#4ade80]">Active</span>
+                </span>
+              </div>
+            </motion.div>
+          );
+        })()}
 
-          {/* Central track line */}
-          <div className="absolute left-1/2 top-8 bottom-8 w-px -translate-x-1/2 bg-gradient-to-b from-[#22C55E]/40 via-[#22C55E]/15 to-transparent pointer-events-none" />
+        {/* ── Game map — Duolingo style ── */}
+        <div className="relative rounded-[2.5rem] overflow-hidden border border-[#22C55E]/20 shadow-[0_20px_60px_rgba(0,0,0,0.15)]"
+          style={{ background: "linear-gradient(180deg, #bfdbfe 0%, #93c5fd 8%, #7dd3a8 30%, #4ade80 55%, #22c55e 100%)" }}
+        >
+          {/* Sky clouds */}
+          <div className="absolute top-6 left-10 w-20 h-8 bg-white/70 rounded-full blur-sm pointer-events-none" />
+          <div className="absolute top-3 left-32 w-14 h-6 bg-white/60 rounded-full blur-sm pointer-events-none" />
+          <div className="absolute top-10 right-10 w-18 h-7 bg-white/60 rounded-full blur-sm pointer-events-none" />
+          <div className="absolute top-5 right-28 w-12 h-5 bg-white/50 rounded-full blur-sm pointer-events-none" />
 
-          <div className="relative z-10 px-4 sm:px-10 py-8 flex flex-col gap-3">
-            {LEVELS.map((levelObj, i) => {
-              const lvl = levelObj.id;
-              const isUnlocked = (userProfile?.currentLevel || 1) >= lvl;
-              const isCurrent = (userProfile?.currentLevel || 1) === lvl;
-              const isLeft = i % 2 === 0;
+          {/* Ground texture bands */}
+          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#16a34a]/30 to-transparent pointer-events-none" />
+
+          {/* ── Scrollable map area ── */}
+          <div className="overflow-x-hidden overflow-y-auto no-scrollbar py-6 px-4">
+
+            {/* Fixed-size coordinate space, centered */}
+            {(() => {
+              const CW = 480;
+              const CH = 1160;
+              const cur = userProfile?.currentLevel || 1;
+
+              /* ── Node positions (same as before) ── */
+              const nodePos = [
+                { x: 240, y: 108 },
+                { x: 355, y: 208 },
+                { x: 408, y: 316 },
+                { x: 346, y: 456 },
+                { x: 240, y: 556 },
+                { x: 134, y: 654 },
+                { x: 74,  y: 780 },
+                { x: 133, y: 882 },
+                { x: 240, y: 980 },
+                { x: 348, y: 1090 },
+              ];
+
+              /* ── Node type icons per level ── */
+              const nodeTypes = ["📖","⭐","🎯","📖","⭐","🎯","📖","⭐","🎯","👑"];
+
+              /* ── Path segments ── */
+              const segs = [
+                { d: "M 240,108 C 280,140 328,178 355,208",    f: 1, t: 2  },
+                { d: "M 355,208 C 374,228 408,278 408,316",    f: 2, t: 3  },
+                { d: "M 408,316 C 408,355 378,418 346,456",    f: 3, t: 4  },
+                { d: "M 346,456 C 313,490 268,524 240,556",    f: 4, t: 5  },
+                { d: "M 240,556 C 212,580 158,628 134,654",    f: 5, t: 6  },
+                { d: "M 134,654 C 108,682 74,742 74,780",      f: 6, t: 7  },
+                { d: "M 74,780  C 74,820 104,858 133,882",     f: 7, t: 8  },
+                { d: "M 133,882 C 160,906 208,954 240,980",    f: 8, t: 9  },
+                { d: "M 240,980 C 270,1004 316,1058 348,1090", f: 9, t: 10 },
+              ];
+
+              /* ── Section banners (Duolingo-style pills) ── */
+              const banners = [
+                { y: 16,   num: 1, label: "Fondasi",    desc: "Logika & penalaran dasar",        from: 1  },
+                { y: 364,  num: 2, label: "Eksplorasi",  desc: "Aljabar, geometri & statistika",  from: 4  },
+                { y: 684,  num: 3, label: "Penguasaan",  desc: "Kalkulus & fisika terapan",       from: 7  },
+                { y: 1014, num: 4, label: "Puncak",      desc: "Teori terpadu & kepenguasaan",    from: 10 },
+              ];
 
               return (
-                <motion.div
-                  key={lvl}
-                  initial={{ opacity: 0, x: isLeft ? -24 : 24 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-40px" }}
-                  transition={{ delay: i * 0.04, type: "spring", stiffness: 280, damping: 24 }}
-                  className={`flex items-center gap-3 ${isLeft ? "flex-row" : "flex-row-reverse"}`}
-                >
-                  {/* Info card */}
-                  <motion.button
-                    whileHover={isUnlocked ? { scale: 1.02, y: -1 } : {}}
-                    whileTap={isUnlocked ? { scale: 0.98 } : {}}
-                    onClick={() => setSelectedLevel(levelObj)}
-                    className={`flex-1 flex items-center gap-3 px-4 py-3.5 rounded-2xl border text-left transition-all duration-200 ${
-                      isCurrent
-                        ? "bg-[#22C55E]/15 border-[#22C55E]/35 shadow-[0_0_28px_rgba(34,197,94,0.1)]"
-                        : isUnlocked
-                        ? "bg-white/[0.06] border-white/10 hover:bg-white/[0.10] hover:border-white/20 cursor-pointer"
-                        : "bg-white/[0.02] border-white/5 opacity-45 cursor-default"
-                    }`}
+                <div className="relative mx-auto select-none" style={{ width: CW, height: CH }}>
+                  {/* ── SVG winding road ── */}
+                  <svg
+                    width={CW} height={CH}
+                    viewBox={`0 0 ${CW} ${CH}`}
+                    className="absolute inset-0"
+                    style={{ zIndex: 1 }}
                   >
-                    {/* Icon badge */}
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 ${
-                      isCurrent ? "bg-[#22C55E]/25" : isUnlocked ? "bg-white/8" : "bg-white/4"
-                    }`}>
-                      {isUnlocked ? levelObj.icon : <Lock className="w-4 h-4 text-slate-600" />}
-                    </div>
+                    <defs>
+                      <filter id="roadShadow">
+                        <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="rgba(0,0,0,0.18)" />
+                      </filter>
+                    </defs>
 
-                    {/* Text */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`font-black text-sm leading-none ${isUnlocked ? "text-white" : "text-slate-600"}`}>
-                          {levelObj.name}
-                        </span>
-                        {isCurrent && (
-                          <span className="text-[9px] font-black uppercase tracking-widest bg-[#22C55E] text-white px-2 py-0.5 rounded-full leading-none">
-                            Here
-                          </span>
-                        )}
+                    {segs.map((seg, idx) => {
+                      const done   = cur > seg.t;
+                      const active = cur === seg.f || cur === seg.t;
+                      return (
+                        <g key={idx}>
+                          {/* Road base shadow */}
+                          <path d={seg.d} fill="none" stroke="rgba(0,0,0,0.12)" strokeWidth="46" strokeLinecap="round" strokeLinejoin="round" />
+                          {/* Road surface */}
+                          <path d={seg.d} fill="none"
+                            stroke={done ? "#86efac" : active ? "#bbf7d0" : "rgba(255,255,255,0.55)"}
+                            strokeWidth="38" strokeLinecap="round" strokeLinejoin="round"
+                          />
+                          {/* Road inner (lighter center) */}
+                          <path d={seg.d} fill="none"
+                            stroke={done ? "#4ade80" : active ? "#d1fae5" : "rgba(255,255,255,0.75)"}
+                            strokeWidth="26" strokeLinecap="round" strokeLinejoin="round"
+                          />
+                          {/* Dashes */}
+                          <path d={seg.d} fill="none"
+                            stroke={done || active ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.35)"}
+                            strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                            strokeDasharray="14 20"
+                          />
+                        </g>
+                      );
+                    })}
+
+                    {/* Decorative trees along the path */}
+                    {[
+                      { x: 52,  y: 220 }, { x: 442, y: 260 },
+                      { x: 38,  y: 480 }, { x: 460, y: 420 },
+                      { x: 420, y: 600 }, { x: 36,  y: 700 },
+                      { x: 455, y: 820 }, { x: 38,  y: 960 },
+                      { x: 450, y: 1000},
+                    ].map((t, i) => (
+                      <text key={i} x={t.x} y={t.y} fontSize="22" textAnchor="middle" style={{ userSelect: "none" }}>🌲</text>
+                    ))}
+                    {/* Stars */}
+                    {[
+                      { x: 80,  y: 140 }, { x: 410, y: 170 },
+                      { x: 460, y: 530 }, { x: 24,  y: 560 },
+                      { x: 38,  y: 840 }, { x: 442, y: 870 },
+                    ].map((s, i) => (
+                      <motion.text
+                        key={i} x={s.x} y={s.y} fontSize="14" textAnchor="middle"
+                        style={{ userSelect: "none" }}
+                        animate={{ opacity: [0.4, 1, 0.4], y: [s.y, s.y - 4, s.y] }}
+                        transition={{ duration: 2.5 + i * 0.5, repeat: Infinity }}
+                      >⭐</motion.text>
+                    ))}
+                  </svg>
+
+                  {/* ── Section banners — Duolingo pill style ── */}
+                  {banners.map((b) => {
+                    const isActive = cur >= b.from;
+                    return (
+                      <div key={b.num} style={{ position: 'absolute', left: '50%', top: b.y, transform: 'translateX(-50%)', width: 240, zIndex: 5 }}>
+                        <div className={`rounded-2xl px-5 py-3 text-center border-2 shadow-lg ${
+                          isActive
+                            ? "bg-[#22C55E] border-[#16a34a] shadow-green-300/50"
+                            : "bg-white/40 border-white/60 backdrop-blur-sm"
+                        }`}>
+                          <p className={`text-[10px] font-black uppercase tracking-[0.2em] mb-0.5 ${
+                            isActive ? "text-white/70" : "text-slate-400"
+                          }`}>
+                            Section {b.num}
+                          </p>
+                          <p className={`text-sm font-black ${isActive ? "text-white" : "text-slate-500"}`}>
+                            {b.label}
+                          </p>
+                          <p className={`text-[9px] font-medium mt-0.5 ${isActive ? "text-white/60" : "text-slate-400"}`}>
+                            {b.desc}
+                          </p>
+                        </div>
                       </div>
-                      <p className={`text-[10px] mt-1 leading-relaxed line-clamp-1 ${
-                        isCurrent ? "text-[#22C55E]/70" : isUnlocked ? "text-white/35" : "text-slate-700"
-                      }`}>{levelObj.benefits}</p>
-                    </div>
+                    );
+                  })}
 
-                    {/* Level number */}
-                    <span className={`text-xs font-black shrink-0 tabular-nums ${
-                      isCurrent ? "text-[#22C55E]" : isUnlocked ? "text-white/25" : "text-slate-700"
-                    }`}>
-                      {lvl < 10 ? `0${lvl}` : lvl}
-                    </span>
-                  </motion.button>
+                  {/* ── Level nodes ── */}
+                  {LEVELS.map((levelObj, i) => {
+                    const lvl        = levelObj.id;
+                    const pos        = nodePos[i];
+                    const isUnlocked = cur >= lvl;
+                    const isCurrent  = cur === lvl;
+                    const isDone     = cur > lvl;
+                    const nodeIcon   = nodeTypes[i];
 
-                  {/* Central node */}
-                  <div className="relative flex-shrink-0 w-9 flex justify-center">
-                    {isCurrent && (
+                    return (
                       <motion.div
-                        className="absolute inset-0 bg-[#22C55E] rounded-full"
-                        animate={{ scale: [1, 2], opacity: [0.5, 0] }}
-                        transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
-                      />
-                    )}
-                    <div className={`relative w-9 h-9 rounded-full border-2 flex items-center justify-center text-xs font-black transition-all ${
-                      isCurrent
-                        ? "bg-[#22C55E] border-[#22C55E] text-white shadow-[0_0_16px_rgba(34,197,94,0.6)]"
-                        : isUnlocked
-                        ? "bg-[#1A2E1F] border-[#22C55E]/50 text-[#22C55E]/70"
-                        : "bg-[#0D1F15] border-white/10 text-slate-700"
-                    }`}>
-                      {isCurrent ? <Flag className="w-3.5 h-3.5" /> : isUnlocked ? "✓" : lvl}
-                    </div>
-                  </div>
+                        key={lvl}
+                        initial={{ opacity: 0, scale: 0.4, y: 10 }}
+                        whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                        viewport={{ once: true, margin: "-60px" }}
+                        transition={{ delay: i * 0.04, type: "spring", stiffness: 360, damping: 26 }}
+                        style={{ position: 'absolute', left: pos.x, top: pos.y, transform: 'translate(-50%, -50%)', zIndex: 10 }}
+                      >
+                        {/* Pulse ring — current only */}
+                        {isCurrent && (
+                          <>
+                            <motion.div
+                              className="absolute rounded-full bg-white/40"
+                              style={{ inset: -16 }}
+                              animate={{ scale: [1, 1.7], opacity: [0.7, 0] }}
+                              transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut" }}
+                            />
+                            <motion.div
+                              className="absolute rounded-full bg-white/30"
+                              style={{ inset: -8 }}
+                              animate={{ scale: [1, 1.5], opacity: [0.8, 0] }}
+                              transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut", delay: 0.4 }}
+                            />
+                          </>
+                        )}
 
-                  {/* Filler (mirror of card width) */}
-                  <div className="flex-1" />
-                </motion.div>
+                        {/* "START" or "Kamu di sini" chip */}
+                        {isCurrent && (
+                          <motion.div
+                            initial={{ opacity: 0, y: -6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.6 }}
+                            className="absolute -top-10 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap"
+                          >
+                            <span className="flex items-center gap-1 bg-white text-[#22C55E] text-[9px] font-black px-3 py-1.5 rounded-full shadow-lg border border-[#22C55E]/20">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse inline-block" />
+                              Kamu di sini
+                            </span>
+                          </motion.div>
+                        )}
+
+                        {/* Main node */}
+                        <motion.button
+                          whileHover={isUnlocked ? { scale: 1.14, y: -6 } : {}}
+                          whileTap={isUnlocked ? { scale: 0.92 } : {}}
+                          onClick={() => setSelectedLevel(levelObj)}
+                          disabled={!isUnlocked}
+                          className={`relative z-10 flex items-center justify-center rounded-full transition-all duration-150 ${
+                            isCurrent
+                              ? "w-[76px] h-[76px] bg-[#22C55E]"
+                              : isDone
+                              ? "w-[68px] h-[68px] bg-[#22C55E]"
+                              : "w-[64px] h-[64px] bg-white/60 backdrop-blur-sm cursor-default"
+                          }`}
+                          style={{
+                            boxShadow: isCurrent
+                              ? "0 8px 24px rgba(34,197,94,0.5), 0 0 0 5px rgba(255,255,255,0.9), 0 0 0 8px rgba(34,197,94,0.25)"
+                              : isDone
+                              ? "0 6px 18px rgba(34,197,94,0.35), 0 0 0 4px rgba(255,255,255,0.9)"
+                              : "0 4px 14px rgba(0,0,0,0.15), 0 0 0 4px rgba(255,255,255,0.6)",
+                          }}
+                        >
+                          {isDone ? (
+                            <Check className="w-8 h-8 text-white stroke-[3]" />
+                          ) : isUnlocked ? (
+                            <span className={`leading-none ${isCurrent ? "text-[32px]" : "text-[28px]"}`}>{nodeIcon}</span>
+                          ) : (
+                            <Lock className="w-5 h-5 text-slate-400" />
+                          )}
+                        </motion.button>
+
+                        {/* Level name label */}
+                        <div className={`absolute top-full left-1/2 -translate-x-1/2 mt-2.5 text-center pointer-events-none whitespace-nowrap`}>
+                          <p className={`text-[10px] font-black leading-none px-2 py-0.5 rounded-full ${
+                            isCurrent
+                              ? "bg-white text-[#22C55E] shadow-sm"
+                              : isDone
+                              ? "bg-white/60 text-[#166534]"
+                              : "bg-white/40 text-slate-500"
+                          }`}>
+                            {levelObj.name}
+                          </p>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </div>
               );
-            })}
+            })()}
           </div>
         </div>
       </section>
