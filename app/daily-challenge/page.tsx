@@ -302,7 +302,7 @@ function DailyChallengePage() {
                 <span className="text-[10px] font-bold text-slate-400">{currentQ?.difficulty || "Medium"}</span>
               </div>
               <div className="text-slate-900 font-medium leading-relaxed text-sm">
-                <MathRenderer content={currentQ?.question || ""} />
+                <MathRenderer text={currentQ?.question || ""} />
               </div>
             </div>
 
@@ -328,7 +328,7 @@ function DailyChallengePage() {
                     <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${showFeedback && isCorrect ? "bg-[#22C55E] text-white" : showFeedback && isSelected && !isCorrect ? "bg-red-500 text-white" : "bg-slate-100 text-slate-600"}`}>
                       {showFeedback && isCorrect ? <CheckCircle2 className="w-4 h-4" /> : showFeedback && isSelected && !isCorrect ? <XCircle className="w-4 h-4" /> : opt}
                     </span>
-                    <MathRenderer content={val} />
+                    <MathRenderer text={val} />
                   </motion.button>
                 );
               })}
