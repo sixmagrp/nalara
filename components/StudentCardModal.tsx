@@ -193,7 +193,7 @@ export default function StudentCardModal({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.92, opacity: 0, y: 16 }}
             transition={{ type: "spring", stiffness: 340, damping: 30 }}
-            className="relative w-full max-w-sm bg-white rounded-[2rem] shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
+            className="relative w-full max-w-md bg-white rounded-[2rem] shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto"
           >
             {/* Close */}
             <button
@@ -270,6 +270,7 @@ export default function StudentCardModal({
                     userProfile={{ currentLevel, ...profile }}
                     themeId={profile?.card_config?.themeId ?? targetProfile?.cardConfig?.themeId}
                     selectedBadges={cardBadgeIds}
+                    noAspect
                   />
                 </div>
 

@@ -11,9 +11,10 @@ interface StudentCardProps {
   userProfile: any;
   themeId?: string;
   selectedBadges?: string[];
+  noAspect?: boolean;
 }
 
-export default function StudentCard({ user, userProfile, themeId = "default", selectedBadges = [] }: StudentCardProps) {
+export default function StudentCard({ user, userProfile, themeId = "default", selectedBadges = [], noAspect = false }: StudentCardProps) {
   const theme = CARD_THEMES.find(t => t.id === themeId) || CARD_THEMES[0];
   const displayName = user?.displayName || user?.email?.split("@")[0] || "Scholar";
   const avatarUrl = user?.photoURL || user?.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}&backgroundColor=1e293b`;
@@ -25,7 +26,7 @@ export default function StudentCard({ user, userProfile, themeId = "default", se
     <motion.div
       layout
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className={`relative w-full sm:aspect-[1.586/1] max-w-[420px] rounded-[1.25rem] overflow-hidden shadow-2xl ${theme.className} text-white selection:bg-white/30 border border-white/10`}
+      className={`relative w-full max-w-[420px] rounded-[1.25rem] overflow-hidden shadow-2xl ${theme.className} text-white selection:bg-white/30 border border-white/10 ${noAspect ? "" : "sm:aspect-[1.586/1]"}`}
     >
       {/* Decorative Overlays */}
       <div className="absolute inset-0 opacity-10 pointer-events-none">
