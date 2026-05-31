@@ -108,32 +108,36 @@ export async function POST(req: Request) {
     let p2Xp = 0;
     let p2Gems = 0;
 
+    // Accuracy bonus: up to +25 gems extra for perfect score
+    const p1AccuracyBonus = Math.round((p1Score / totalQuestions) * 25);
+    const p2AccuracyBonus = Math.round((p2Score / totalQuestions) * 25);
+
     if (!p2Id) {
       // Solo play (e.g., testing or CPU fallbacks)
       winnerId = p1Id;
       p1Xp = 150 + Math.round((p1Score / totalQuestions) * 50);
-      p1Gems = 10;
+      p1Gems = 30 + p1AccuracyBonus;
     } else if (p1Score > p2Score) {
       winnerId = p1Id;
-      p1Xp = 150 + Math.round((p1Score / totalQuestions) * 50); // Win + Accuracy bonus
-      p1Gems = 10;
+      p1Xp = 200 + Math.round((p1Score / totalQuestions) * 50); // Win + Accuracy XP bonus
+      p1Gems = 50 + p1AccuracyBonus; // Winner: 50 base + up to 25 accuracy bonus
 
-      p2Xp = 30; // Loss
-      p2Gems = 0;
+      p2Xp = 40; // Loss — still some XP for participating
+      p2Gems = 10; // Loser: consolation gems
     } else if (p2Score > p1Score) {
       winnerId = p2Id;
-      p2Xp = 150 + Math.round((p2Score / totalQuestions) * 50); // Win + Accuracy bonus
-      p2Gems = 10;
+      p2Xp = 200 + Math.round((p2Score / totalQuestions) * 50);
+      p2Gems = 50 + p2AccuracyBonus;
 
-      p1Xp = 30; // Loss
-      p1Gems = 0;
+      p1Xp = 40;
+      p1Gems = 10;
     } else {
-      // Draw
+      // Draw — both get a fair reward
       winnerId = null;
-      p1Xp = 75;
-      p1Gems = 5;
-      p2Xp = 75;
-      p2Gems = 5;
+      p1Xp = 100;
+      p1Gems = 20 + p1AccuracyBonus;
+      p2Xp = 100;
+      p2Gems = 20 + p2AccuracyBonus;
     }
 
     // 4. Update the user profiles in DB

@@ -10,7 +10,9 @@ import Papa from "papaparse";
 import { useAuth } from "@/components/AuthProvider";
 import { playSound } from "@/lib/audio";
 import StreakCombo, { MilestonePopup, MILESTONES } from "@/components/StreakCombo";
-import { evaluateUnlockedBadges, BADGE_REGISTRY } from "@/lib/badges";
+import { evaluateUnlockedBadges, BADGE_REGISTRY, type BadgeConfig } from "@/lib/badges";
+import BadgeUnlockModal from "@/components/BadgeUnlockModal";
+import SessionRecapModal from "@/components/SessionRecapModal";
 import { useRouter, useSearchParams } from "next/navigation";
 import MathRenderer from "@/components/MathRenderer";
 import Confetti, { useConfetti } from "@/components/Confetti";
@@ -74,7 +76,14 @@ function PracticeContent() {
   const [confettiTrigger, fireConfetti] = useConfetti();
   const [showStreakToast, setShowStreakToast] = useState(false);
   const [currentStreakValue, setCurrentStreakValue] = useState(0);
-  const [justUnlockedBadges, setJustUnlockedBadges] = useState<string[]>([]);
+  const [badgeQueue, setBadgeQueue] = useState<BadgeConfig[]>([]);
+
+  // Session recap tracking
+  const [sessionCount, setSessionCount] = useState(0);
+  const [sessionCorrect, setSessionCorrect] = useState(0);
+  const [sessionAccuracyBefore, setSessionAccuracyBefore] = useState<number | null>(null);
+  const [sessionDomainBefore, setSessionDomainBefore] = useState<Record<string, number>>({});
+  const [showRecap, setShowRecap] = useState(false);
 
   useEffect(() => {
     if (!metadata?.domainProficiency) return;
@@ -132,8 +141,14 @@ function PracticeContent() {
   };
 
   const getPointsMultiplier = (level: number) => {
-    // Diminishing returns: reduce points by ~7% per level, floor at 40% of base
-    return Math.max(0.4, 1 - (level - 1) * 0.07);
+    // Level BENEFITS: higher level = more points & gems per soal
+    // Level 1=1.0x, 5=1.25x, 10=1.5x, 15=1.75x, 20=2.0x (cap)
+    return Math.min(2.0, 1 + (level - 1) * 0.05);
+  };
+
+  const getGemsMultiplier = (level: number) => {
+    // Gems juga scale dengan level: L1=1x, L5=1.2x, L10=1.5x, L20=2x
+    return Math.min(2.0, 1 + (level - 1) * 0.055);
   };
 
 
@@ -255,9 +270,16 @@ function PracticeContent() {
 
           // Use metadata (real or defaults)
           const userData: any = { ...metadataToUse, ...(metadataToUse.preferences || {}) };
+
+          // Capture session start snapshot on first question
+          if (sessionCount === 0) {
+            setSessionAccuracyBefore(Math.round(userData.accuracy || 0));
+            setSessionDomainBefore({ ...(userData.domainProficiency || {}) });
+          }
           const currentLevel = userData.currentLevel || 1;
           const multiplier = getPointsMultiplier(currentLevel);
-          console.log('[PRACTICE] Using userData with level:', currentLevel, 'metadata available:', !!metadata);
+          const gemsMultiplier = getGemsMultiplier(currentLevel);
+          console.log('[PRACTICE] Using userData with level:', currentLevel, 'pts multiplier:', multiplier.toFixed(2), 'gems multiplier:', gemsMultiplier.toFixed(2));
 
           // Check if selected difficulty is below the user's proficiency target level
           const domainProficiency = userData.domainProficiency || {};
@@ -270,9 +292,9 @@ function PracticeContent() {
           if (isCorrect) {
             playSound('correct');
             fireConfetti();
-            if (selectedDifficulty === "Easy") { pointsChange = Math.round(100 * multiplier); gemsChange = 1; }
-            else if (selectedDifficulty === "Medium") { pointsChange = Math.round(250 * multiplier); gemsChange = 2; }
-            else if (selectedDifficulty === "Hard") { pointsChange = 500; gemsChange = 5; } // Hard stays high to motivate
+            if (selectedDifficulty === "Easy") { pointsChange = Math.round(100 * multiplier); gemsChange = Math.round(1 * gemsMultiplier); }
+            else if (selectedDifficulty === "Medium") { pointsChange = Math.round(250 * multiplier); gemsChange = Math.round(2 * gemsMultiplier); }
+            else if (selectedDifficulty === "Hard") { pointsChange = Math.round(500 * multiplier); gemsChange = Math.round(5 * gemsMultiplier); }
 
             if (isBelowTarget) {
               gemsChange = 0;
@@ -471,11 +493,11 @@ function PracticeContent() {
             const newlyEarned = newBadges.filter(b => !priorBadges.includes(b));
             
             if (newlyEarned.length > 0) {
-              setJustUnlockedBadges(prev => [...prev, ...newlyEarned]);
+              const configs = newlyEarned
+                .map(id => BADGE_REGISTRY.find(b => b.id === id))
+                .filter(Boolean) as BadgeConfig[];
+              setBadgeQueue(prev => [...prev, ...configs]);
               playSound('levelup');
-              setTimeout(() => {
-                setJustUnlockedBadges(prev => prev.filter(b => !newlyEarned.includes(b)));
-              }, 4000);
             }
 
             // Save to profile in background WITHOUT BLOCKING visual effects
@@ -515,6 +537,17 @@ function PracticeContent() {
             }).catch((err: Error) => {
               console.error('[PRACTICE] ❌ Gagal simpan ke database:', err.message);
             });
+
+            // Update session counters
+            const newSessionCount = sessionCount + 1;
+            const newSessionCorrect = sessionCorrect + (isCorrect ? 1 : 0);
+            setSessionCount(newSessionCount);
+            setSessionCorrect(newSessionCorrect);
+
+            // Show recap modal after every 10 questions
+            if (newSessionCount >= 10 && newSessionCount % 10 === 0) {
+              setTimeout(() => setShowRecap(true), 800); // slight delay so answer feedback shows first
+            }
 
             // Log attempt to public.question_attempts
             const supabase = createClient();
@@ -622,33 +655,37 @@ function PracticeContent() {
         </AnimatePresence>
       </div>
 
-      {/* Badge Unlock Notification */}
-      <div className="fixed bottom-28 left-1/2 -translate-x-1/2 md:bottom-auto md:top-20 md:left-auto md:right-6 md:-translate-x-0 z-[250] flex flex-col gap-3 pointer-events-none px-4 w-full md:w-auto items-center md:items-end">
-        <AnimatePresence>
-          {justUnlockedBadges.map((badgeId) => {
-            const config = BADGE_REGISTRY.find(b => b.id === badgeId);
-            if (!config) return null;
-            return (
-              <motion.div
-                key={badgeId}
-                initial={{ opacity: 0, y: 20, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 20, scale: 0.9 }}
-                className="bg-slate-900 border border-slate-700 text-white p-4 rounded-2xl shadow-2xl flex items-center gap-4 w-full max-w-sm md:min-w-[280px]"
-              >
-                <div className="w-12 h-12 bg-gradient-to-br from-[#22C55E] to-[#16A34A] rounded-xl flex items-center justify-center text-2xl shadow-inner border border-white/20">
-                  {config.icon}
-                </div>
-                <div>
-                  <p className="text-[10px] font-black tracking-widest text-[#22C55E] uppercase">New Badge Unlocked!</p>
-                  <h4 className="font-bold text-sm leading-tight text-white">{config.title}</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">{config.tier} Tier</p>
-                </div>
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
-      </div>
+      {/* Badge Unlock Modal — full-screen celebration */}
+      {badgeQueue.length > 0 && (
+        <BadgeUnlockModal
+          badges={badgeQueue}
+          onClose={() => setBadgeQueue(prev => prev.slice(1))}
+        />
+      )}
+
+      {/* Session Recap Modal — setelah setiap 10 soal */}
+      {showRecap && sessionAccuracyBefore !== null && (
+        <SessionRecapModal
+          sessionCorrect={sessionCorrect}
+          sessionTotal={sessionCount}
+          sessionAccuracyBefore={sessionAccuracyBefore}
+          sessionAccuracyAfter={Math.round(metadata?.accuracy || sessionAccuracyBefore)}
+          domainDeltas={Object.entries(metadata?.domainProficiency || {}).map(([name, after]) => ({
+            name,
+            before: sessionDomainBefore[name] || 0,
+            after: Math.round(after as number),
+          }))}
+          onClose={() => setShowRecap(false)}
+          onContinue={() => {
+            setShowRecap(false);
+            // Reset session counters for next session of 10
+            setSessionCount(0);
+            setSessionCorrect(0);
+            setSessionAccuracyBefore(Math.round(metadata?.accuracy || 0));
+            setSessionDomainBefore({ ...(metadata?.domainProficiency || {}) });
+          }}
+        />
+      )}
 
       {/* Setup */}
       <section className="mb-10 lg:mb-12">

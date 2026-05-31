@@ -135,13 +135,24 @@ export default function ResultScreen({
         </div>
 
         {/* Rewards */}
-        <div className="relative z-10 mt-8 flex justify-center gap-3">
-          <div className="flex items-center gap-1.5 bg-yellow-400 text-yellow-950 px-5 py-2.5 rounded-full font-black text-xs sm:text-sm shadow-md">
-            <span>+{rewards.xp || 30} XP</span>
+        <div className="relative z-10 mt-8 flex flex-col items-center gap-3">
+          <div className="flex justify-center gap-3">
+            <div className="flex items-center gap-1.5 bg-yellow-400 text-yellow-950 px-5 py-2.5 rounded-full font-black text-xs sm:text-sm shadow-md">
+              <span>+{rewards.xp || 30} XP</span>
+            </div>
+            <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm border border-white/30 text-white px-5 py-2.5 rounded-full font-black text-sm shadow-lg">
+              <span className="text-xl">💎</span>
+              <span>+{rewards.gems || 0} Gems</span>
+              {isWin && <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full ml-1">WINNER</span>}
+              {isDraw && <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full ml-1">DRAW</span>}
+              {isLoss && <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full ml-1">CONSOLATION</span>}
+            </div>
           </div>
-          <div className="flex items-center gap-1.5 bg-emerald-500 text-white px-5 py-2.5 rounded-full font-black text-xs sm:text-sm shadow-md">
-            <span>+{rewards.gems || 0} Gems</span>
-          </div>
+          {isWin && (
+            <p className="text-white/70 text-xs font-bold tracking-wider">
+              🎯 Akurasi bonus termasuk dalam reward
+            </p>
+          )}
         </div>
       </section>
 

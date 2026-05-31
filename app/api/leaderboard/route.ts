@@ -90,7 +90,7 @@ export async function GET(request: Request) {
       })
       .filter((u: any) => tab === "friends" || u.score > 0 || tab === "alltime")
       .sort((a: any, b: any) => b.score - a.score)
-      .slice(0, 50);
+      .slice(0, 100);
 
     return NextResponse.json({ leaders, tab });
   } catch (e: any) {

@@ -31,6 +31,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { MODULES as MODULES_DATA } from "@/lib/modules";
+import DomainRadarChart from "@/components/DomainRadarChart";
 
 const LEVELS = [
   { id: 1, name: "Foundations", icon: "🌱", prerequisites: "None", benefits: "Unlock basic arithmetic and logic puzzles." },
@@ -161,6 +162,44 @@ export default function MasteryPage() {
               <p className="text-white/60 text-xs font-medium italic">
                 You are outperforming {100 - parseInt(percentile.match(/\d+/)?.[0] || "50")}% of scholars worldwide.
               </p>
+            </div>
+          </div>
+        </Card>
+      </section>
+
+      {/* ── Domain Radar Chart ── */}
+      <section>
+        <div className="mb-4">
+          <p className="text-xs font-black tracking-[0.2em] text-[#22C55E] uppercase mb-1">Ability Shape</p>
+          <h2 className="text-xl font-black text-slate-900">Domain Proficiency Radar</h2>
+        </div>
+        <Card className="p-6 flex flex-col md:flex-row items-center gap-8">
+          <DomainRadarChart domainProficiency={domainProficiency} />
+          <div className="flex-1 space-y-3">
+            <p className="text-sm font-bold text-slate-500 leading-relaxed">
+              Radar ini menunjukkan <strong className="text-slate-800">"shape" kemampuan UTBK</strong> kamu di 8 domain.
+              Idealnya berbentuk simetris — area yang mengempis adalah fokus latihan berikutnya.
+            </p>
+            <div className="space-y-2">
+              {[...MODULES_LIST]
+                .map(name => ({ name, val: Math.round(domainProficiency[name] || 0) }))
+                .sort((a, b) => b.val - a.val)
+                .map(({ name, val }) => (
+                  <div key={name}>
+                    <div className="flex justify-between items-center mb-0.5">
+                      <span className="text-xs font-bold text-slate-600 truncate max-w-[160px]">{name}</span>
+                      <span className="text-xs font-black text-slate-800">{val}</span>
+                    </div>
+                    <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${val}%` }}
+                        transition={{ duration: 0.6, delay: 0.1 }}
+                        className={`h-full rounded-full ${val >= 70 ? "bg-[#22C55E]" : val >= 35 ? "bg-amber-400" : "bg-red-400"}`}
+                      />
+                    </div>
+                  </div>
+                ))}
             </div>
           </div>
         </Card>

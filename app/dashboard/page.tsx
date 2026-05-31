@@ -657,6 +657,36 @@ export default function DashboardPage() {
           </div>
         </Card>
 
+        {/* Daily Challenge entry */}
+        {(() => {
+          const todayKey = new Date(Date.now() + 7 * 3600 * 1000).toISOString().split("T")[0];
+          const dc = (userProfile?.preferences as any)?.dailyChallenge?.[todayKey];
+          const isDone = dc?.completed;
+          return (
+            <Link href="/daily-challenge" className="lg:col-span-3 group block">
+              <Card className={`p-5 border-2 transition-all ${isDone ? "border-[#22C55E]/30 bg-[#f0fdf4]" : "border-amber-200 bg-amber-50 hover:border-amber-400 hover:shadow-md"}`}>
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl ${isDone ? "bg-[#DCFCE7]" : "bg-amber-100"}`}>
+                      {isDone ? "✅" : "🔥"}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-black text-slate-900 text-sm">Daily Challenge</span>
+                        <span className="text-[10px] font-black px-2 py-0.5 bg-amber-400 text-white rounded-full uppercase">2× Gems</span>
+                      </div>
+                      <p className="text-xs text-slate-500 font-medium mt-0.5">
+                        {isDone ? `Selesai! Skor ${dc.score}/5 · +${dc.gems || 0} 💎` : "5 soal eksklusif · Reset tiap tengah malam WIB"}
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className={`w-5 h-5 shrink-0 ${isDone ? "text-[#22C55E]" : "text-amber-500"} group-hover:translate-x-1 transition-transform`} />
+                </div>
+              </Card>
+            </Link>
+          );
+        })()}
+
         <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-4">
           {([
             {
@@ -833,6 +863,45 @@ export default function DashboardPage() {
               </div>
             );
           })()}
+        </Card>
+
+        {/* Module Completion Bars — Zeigarnik effect */}
+        <Card className="p-5 sm:p-8 shadow-sm hover:shadow-md transition-shadow border-none">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-xl font-bold tracking-tight text-slate-900">Progres Modul</h3>
+            <Link href="/learn" className="text-xs font-black text-[#22C55E] hover:underline flex items-center gap-1">
+              Semua Modul <ChevronRight className="w-3 h-3" />
+            </Link>
+          </div>
+          <div className="space-y-4">
+            {MODULES_DATA.map((mod) => {
+              const completedIds: number[] = (userProfile?.completedLessons as any)?.[mod.domainKey] || [];
+              const done = completedIds.length;
+              const total = mod.totalLessons;
+              const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+              const isComplete = done >= total;
+              return (
+                <Link key={mod.id} href={`/learn/${mod.id}`} className="block group">
+                  <div className="flex justify-between items-center mb-1.5">
+                    <span className="text-sm font-bold text-slate-700 group-hover:text-[#22C55E] transition-colors truncate max-w-[200px]">
+                      {mod.title}
+                    </span>
+                    <span className={`text-[10px] font-black shrink-0 ml-2 ${isComplete ? "text-[#22C55E]" : "text-slate-400"}`}>
+                      {done}/{total}
+                    </span>
+                  </div>
+                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${pct}%` }}
+                      transition={{ duration: 0.7, delay: 0.05 * parseInt(mod.id) }}
+                      className={`h-full rounded-full ${isComplete ? "bg-[#22C55E]" : pct > 0 ? "bg-amber-400" : "bg-slate-200"}`}
+                    />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </Card>
 
         {/* Domain Proficiency */}

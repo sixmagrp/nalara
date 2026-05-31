@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, Zap, Crown, Sparkles, CreditCard, CheckCircle2, ShoppingBag } from "lucide-react";
+import { X, Zap, Crown, Sparkles, CreditCard, CheckCircle2, ShoppingBag, Lock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card } from "./ui/Card";
 import { Button } from "./ui/Button";
@@ -22,6 +22,7 @@ export default function StoreModal({ isOpen, onClose, userProfile, uid }: StoreM
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const gems = userProfile?.gems || 0;
+  const userLevel = userProfile?.currentLevel || userProfile?.current_level || 1;
   const unlockedThemes = userProfile?.inventory?.unlockedThemes || ["default"];
 
   const { user, metadata, updateProfile } = useAuth();
@@ -166,27 +167,70 @@ export default function StoreModal({ isOpen, onClose, userProfile, uid }: StoreM
               ) : (
                 <div className="grid grid-cols-1 gap-4">
                   {CARD_THEMES.map((theme) => {
-                    const isUnlocked = unlockedThemes.includes(theme.id);
+                    const isOwned = unlockedThemes.includes(theme.id);
+                    const isLevelLocked = theme.levelRequired > 0 && userLevel < theme.levelRequired;
+                    const isApexFree = theme.id === "apex" && !isLevelLocked; // free when level reached
+                    const canAfford = gems >= theme.price;
+
                     return (
-                      <div key={theme.id} className="p-6 bg-white rounded-3xl border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-6 hover:shadow-lg transition-all">
+                      <div
+                        key={theme.id}
+                        className={`p-6 bg-white rounded-3xl border flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-all ${isLevelLocked ? 'border-slate-100 opacity-60' : 'border-slate-100 hover:shadow-lg'}`}
+                      >
                         <div className="flex items-center gap-5">
-                          <div className={`w-20 h-14 rounded-2xl ${theme.className} shadow-inner shrink-0`} />
+                          <div className={`relative w-20 h-14 rounded-2xl ${theme.className} shadow-inner shrink-0`}>
+                            {isLevelLocked && (
+                              <div className="absolute inset-0 rounded-2xl bg-black/50 flex items-center justify-center">
+                                <Lock className="w-5 h-5 text-white/80" />
+                              </div>
+                            )}
+                          </div>
                           <div>
-                            <h4 className="font-black text-slate-900 text-lg">{theme.name}</h4>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h4 className="font-black text-slate-900 text-lg">{theme.name}</h4>
+                              {theme.levelRequired > 0 && (
+                                <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${isLevelLocked ? 'bg-slate-100 text-slate-500' : 'bg-[#DCFCE7] text-[#15803d]'}`}>
+                                  Lv. {theme.levelRequired}+
+                                </span>
+                              )}
+                              {theme.id === "apex" && (
+                                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                                  👑 EARNED
+                                </span>
+                              )}
+                            </div>
                             <p className="text-sm text-slate-500 font-medium">{theme.description}</p>
+                            {isLevelLocked && (
+                              <p className="text-xs text-orange-500 font-bold mt-0.5">
+                                Butuh Level {theme.levelRequired} — kamu Level {userLevel}
+                              </p>
+                            )}
                           </div>
                         </div>
-                        {isUnlocked ? (
+
+                        {isOwned ? (
                           <div className="flex items-center gap-2 text-green-600 font-black text-xs uppercase tracking-widest px-4 py-2 bg-green-50 rounded-full shrink-0">
-                            <CheckCircle2 className="w-4 h-4" /> Unlocked
+                            <CheckCircle2 className="w-4 h-4" /> Owned
                           </div>
+                        ) : isLevelLocked ? (
+                          <div className="flex items-center gap-2 text-slate-400 font-black text-xs uppercase tracking-widest px-4 py-2 bg-slate-100 rounded-full shrink-0">
+                            <Lock className="w-4 h-4" /> Lv. {theme.levelRequired}
+                          </div>
+                        ) : isApexFree ? (
+                          <Button
+                            disabled={isProcessing}
+                            onClick={() => handleBuyTheme(theme)}
+                            className="rounded-xl px-6 py-3 h-auto text-sm font-black shrink-0 bg-amber-400 hover:bg-amber-500 text-white"
+                          >
+                            👑 Klaim Gratis
+                          </Button>
                         ) : (
                           <Button
-                            disabled={isProcessing || gems < theme.price}
+                            disabled={isProcessing || !canAfford}
                             onClick={() => handleBuyTheme(theme)}
-                            className={`rounded-xl px-6 py-3 h-auto text-sm font-black shrink-0 ${gems < theme.price ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : ''}`}
+                            className={`rounded-xl px-6 py-3 h-auto text-sm font-black shrink-0 ${!canAfford ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : ''}`}
                           >
-                            <span className="mr-2">💎</span> {theme.price}
+                            <span className="mr-2">💎</span> {theme.price.toLocaleString()}
                           </Button>
                         )}
                       </div>

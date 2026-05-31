@@ -24,6 +24,9 @@ const SUBTESTS = [
   { id: "Penalaran Matematika",    label: "P. Matematika",   icon: "📐" },
   { id: "Pemahaman Umum",          label: "Pemahaman Umum",  icon: "🌍" },
   { id: "PBM",                     label: "PBM",             icon: "✍️" },
+  { id: "Lit. Bahasa Indonesia",   label: "Lit. B. Indo",    icon: "📖" },
+  { id: "Lit. Bahasa Inggris",     label: "Lit. B. Inggris", icon: "🌐" },
+  { id: "Matematika SMA",          label: "Matematika SMA",  icon: "➗" },
 ];
 
 export default function LobbyScreen({

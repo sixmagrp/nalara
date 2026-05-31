@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
-import { Trophy, Flame, BrainCircuit, Users, Calendar, Clock, Crown } from "lucide-react";
+import { Trophy, Flame, BrainCircuit, Users, Calendar, Clock, Crown, Target } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import StudentCardModal from "@/components/StudentCardModal";
@@ -102,6 +102,46 @@ function PodiumCard({ user, rank, onSelect }: { user: LeaderboardUser; rank: 1 |
   );
 }
 
+function LeaderRow({ leader, rank, isCurrentUser, delay, onClick, scoreLabel }: {
+  leader: LeaderboardUser; rank: number; isCurrentUser: boolean;
+  delay: number; onClick: () => void; scoreLabel: string;
+}) {
+  return (
+    <motion.button
+      initial={{ opacity: 0, x: -6 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay }}
+      onClick={onClick}
+      className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors group ${
+        isCurrentUser ? "bg-[#f0fdf4] hover:bg-[#dcfce7]" : "hover:bg-slate-50"
+      }`}
+    >
+      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${isCurrentUser ? "bg-[#22C55E] text-white" : "bg-slate-100 text-slate-400"}`}>
+        {rank}
+      </div>
+      <Avatar user={leader} size={40} onClick={onClick} />
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-1.5">
+          <span className="font-bold text-sm text-slate-900 truncate">{leader.name}</span>
+          {isCurrentUser && <span className="text-[9px] bg-[#22C55E] text-white px-1.5 py-0.5 rounded-full font-black shrink-0">YOU</span>}
+        </div>
+        <div className="flex items-center gap-2 mt-0.5">
+          <span className="text-[10px] text-slate-400 font-bold">Lv {leader.currentLevel}</span>
+          {leader.streak > 0 && (
+            <span className="flex items-center gap-0.5 text-[10px] text-orange-500 font-bold">
+              <Flame className="w-3 h-3" />{leader.streak}d
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="text-right shrink-0">
+        <p className="font-black text-[#22C55E] text-sm">{leader.score.toLocaleString()}</p>
+        <p className="text-[9px] font-black text-slate-300 uppercase tracking-wide">{scoreLabel}</p>
+      </div>
+    </motion.button>
+  );
+}
+
 export default function LeaderboardPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
@@ -149,7 +189,13 @@ export default function LeaderboardPage() {
   }
 
   const top3 = leaders.slice(0, 3);
-  const rest = leaders.slice(3);
+  const top10 = leaders.slice(3, 10); // rank 4–10
+
+  // Zone of competition: 5 above + 5 below user's position (excluding overlap with top 10)
+  const userRank = leaders.findIndex(l => l.id === user.uid); // 0-indexed
+  const zoneStart = Math.max(10, userRank - 5); // never overlap top 10
+  const zoneEnd = Math.min(leaders.length, userRank + 6);
+  const zone = userRank > 9 ? leaders.slice(zoneStart, zoneEnd) : [];
 
   return (
     <div className="w-full max-w-[700px] mx-auto pb-24">
@@ -237,92 +283,81 @@ export default function LeaderboardPage() {
         </AnimatePresence>
       </div>
 
-      {/* ── Rest of the list (4th+) ── */}
-      <div className="px-4 mt-4">
+      {/* ── Rest of the list (rank 4–10) ── */}
+      <div className="px-4 mt-4 space-y-4">
         <AnimatePresence mode="wait">
-          {!loading && rest.length > 0 && (
+          {!loading && top10.length > 0 && (
             <motion.div
-              key={activeTab + "-list"}
+              key={activeTab + "-top10"}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden"
             >
               <div className="divide-y divide-slate-50">
-                {rest.map((leader, idx) => {
+                {top10.map((leader, idx) => {
                   const rank = idx + 4;
                   const isCurrentUser = leader.id === user.uid;
-                  return (
-                    <motion.button
-                      key={leader.id}
-                      initial={{ opacity: 0, x: -6 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.02 }}
-                      onClick={() => handleUserClick(leader)}
-                      className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors group ${
-                        isCurrentUser ? "bg-[#f0fdf4] hover:bg-[#dcfce7]" : "hover:bg-slate-50"
-                      }`}
-                    >
-                      {/* Rank */}
-                      <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">
-                        {rank}
-                      </div>
-
-                      {/* Avatar */}
-                      <Avatar user={leader} size={40} onClick={() => handleUserClick(leader)} />
-
-                      {/* Info */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-sm text-slate-900 truncate">{leader.name}</span>
-                          {isCurrentUser && (
-                            <span className="text-[9px] bg-[#22C55E] text-white px-1.5 py-0.5 rounded-full font-black shrink-0">YOU</span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[10px] text-slate-400 font-bold">Lv {leader.currentLevel}</span>
-                          {leader.streak > 0 && (
-                            <span className="flex items-center gap-0.5 text-[10px] text-orange-500 font-bold">
-                              <Flame className="w-3 h-3" />{leader.streak}d
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Score */}
-                      <div className="text-right shrink-0">
-                        <p className="font-black text-[#22C55E] text-sm">{leader.score.toLocaleString()}</p>
-                        <p className="text-[9px] font-black text-slate-300 uppercase tracking-wide">{SCORE_LABEL[activeTab]}</p>
-                      </div>
-                    </motion.button>
-                  );
+                  return <LeaderRow key={leader.id} leader={leader} rank={rank} isCurrentUser={isCurrentUser} delay={idx * 0.02} onClick={() => handleUserClick(leader)} scoreLabel={SCORE_LABEL[activeTab]} />;
                 })}
               </div>
             </motion.div>
           )}
+        </AnimatePresence>
 
-          {/* Empty state */}
-          {!loading && leaders.length === 0 && (
+        {/* ── Zone of Competition ── */}
+        <AnimatePresence mode="wait">
+          {!loading && zone.length > 0 && (
             <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="text-center py-16 bg-white rounded-3xl border-2 border-dashed border-slate-200"
+              key={activeTab + "-zone"}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
             >
-              {activeTab === "friends" ? (
-                <>
-                  <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-                  <p className="text-slate-500 font-bold text-sm">Belum ada mutual friends</p>
-                  <p className="text-slate-400 text-xs mt-1">Follow balik seseorang agar muncul di sini</p>
-                </>
-              ) : (
-                <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">Belum ada data</p>
-              )}
+              {/* Separator */}
+              <div className="flex items-center gap-3 py-2">
+                <div className="flex-1 h-px bg-slate-100" />
+                <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#DCFCE7] rounded-full border border-[#bbf7d0]">
+                  <Target className="w-3 h-3 text-[#22C55E]" />
+                  <span className="text-[10px] font-black text-[#15803d] uppercase tracking-widest">Your Zone</span>
+                </div>
+                <div className="flex-1 h-px bg-slate-100" />
+              </div>
+
+              <div className="bg-white rounded-3xl border border-[#22C55E]/20 shadow-sm overflow-hidden">
+                <div className="divide-y divide-slate-50">
+                  {zone.map((leader, idx) => {
+                    const rank = zoneStart + idx + 1;
+                    const isCurrentUser = leader.id === user.uid;
+                    return <LeaderRow key={leader.id} leader={leader} rank={rank} isCurrentUser={isCurrentUser} delay={idx * 0.02} onClick={() => handleUserClick(leader)} scoreLabel={SCORE_LABEL[activeTab]} />;
+                  })}
+                </div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Current user not in list */}
-        {!loading && leaders.length > 0 && !leaders.find(l => l.id === user.uid) && (
-          <div className="mt-3 flex items-center gap-3 px-4 py-3 bg-[#f0fdf4] border border-[#22C55E]/20 rounded-2xl">
+        {/* Empty state */}
+        {!loading && leaders.length === 0 && (
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            className="text-center py-16 bg-white rounded-3xl border-2 border-dashed border-slate-200"
+          >
+            {activeTab === "friends" ? (
+              <>
+                <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+                <p className="text-slate-500 font-bold text-sm">Belum ada mutual friends</p>
+                <p className="text-slate-400 text-xs mt-1">Follow balik seseorang agar muncul di sini</p>
+              </>
+            ) : (
+              <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">Belum ada data</p>
+            )}
+          </motion.div>
+        )}
+
+        {/* User not in list at all */}
+        {!loading && leaders.length > 0 && userRank === -1 && (
+          <div className="flex items-center gap-3 px-4 py-3 bg-[#f0fdf4] border border-[#22C55E]/20 rounded-2xl">
             <span className="text-sm font-bold text-slate-500 flex-1">Kamu belum masuk ranking ini</span>
             <span className="text-xs text-slate-400">Terus berlatih!</span>
           </div>
