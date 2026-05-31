@@ -188,23 +188,51 @@ export default function LeaderboardPage() {
             <div className="flex justify-center py-16">
               <BrainCircuit className="w-8 h-8 text-white/50 animate-spin" />
             </div>
-          ) : top3.length > 0 ? (
+          ) : top3.length >= 3 ? (
+            /* ── Full 3-person podium ── */
             <motion.div
-              key={activeTab + "-podium"}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              key={activeTab + "-podium3"}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="flex items-end justify-center gap-3 sm:gap-6 relative z-10"
             >
-              {/* Always render 2nd, 1st, 3rd in visual order */}
               {[top3[1], top3[0], top3[2]].map((u, visualIdx) => {
-                if (!u) return <div key={visualIdx} className="w-20 sm:w-24" />;
                 const rank = (visualIdx === 0 ? 2 : visualIdx === 1 ? 1 : 3) as 1 | 2 | 3;
                 return <PodiumCard key={u.id} user={u} rank={rank} onSelect={() => handleUserClick(u)} />;
               })}
             </motion.div>
+          ) : top3.length === 2 ? (
+            /* ── 2-person podium ── */
+            <motion.div
+              key={activeTab + "-podium2"}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="flex items-end justify-center gap-6 relative z-10"
+            >
+              <PodiumCard user={top3[1]} rank={2} onSelect={() => handleUserClick(top3[1])} />
+              <PodiumCard user={top3[0]} rank={1} onSelect={() => handleUserClick(top3[0])} />
+            </motion.div>
+          ) : top3.length === 1 ? (
+            /* ── Solo champion ── */
+            <motion.div
+              key={activeTab + "-podium1"}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="flex flex-col items-center pb-6 relative z-10"
+            >
+              <motion.div animate={{ rotate: [-8, 8, -8], y: [0, -3, 0] }} transition={{ duration: 3, repeat: Infinity }}>
+                <Crown className="w-8 h-8 text-amber-300 drop-shadow-[0_0_8px_rgba(253,230,138,0.8)] mb-2" />
+              </motion.div>
+              <div className="ring-4 ring-amber-300 rounded-full mb-3">
+                <Avatar user={top3[0]} size={80} onClick={() => handleUserClick(top3[0])} />
+              </div>
+              <p className="text-white font-black text-base">{top3[0].name}</p>
+              <div className="mt-1 mb-4 bg-white/20 border border-white/30 rounded-full px-3 py-1">
+                <span className="text-white font-black text-xs">{top3[0].score.toLocaleString()} PTS</span>
+              </div>
+              <div className="w-28 h-20 bg-gradient-to-b from-amber-400 to-amber-500 rounded-t-xl flex items-center justify-center shadow-lg shadow-amber-300/50">
+                <span className="text-white/80 font-black text-3xl">1</span>
+              </div>
+            </motion.div>
           ) : (
-            <div className="py-16 text-center text-white/50 text-sm font-medium">Belum ada data</div>
+            <div className="py-12 text-center text-white/50 text-sm font-medium">Belum ada aktivitas</div>
           )}
         </AnimatePresence>
       </div>

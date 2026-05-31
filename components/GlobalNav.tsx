@@ -28,7 +28,6 @@ export default function GlobalNav({
     { name: "Learn", href: "/learn", icon: BookOpen },
     { name: "Practice", href: "/practice", icon: Swords },
     { name: "1v1 Duel", href: "/duel", icon: Zap },
-    { name: "Try Out", href: "/tryout", icon: Trophy },
     ...(isAdmin ? [{ name: "Admin", href: "/admin", icon: ShieldCheck }] : []),
   ];
 

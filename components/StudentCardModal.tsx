@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Lock, Share2, Flame, Trophy, Target, Zap } from "lucide-react";
 import Image from "next/image";
 import FollowButton from "./FollowButton";
+import StudentCard from "./StudentCard";
 import { useAuth } from "./AuthProvider";
 import { getFollowStatus, getFollowCounts, type FollowCounts } from "@/lib/social";
 import { createClient } from "@/lib/supabase/client";
@@ -260,6 +261,16 @@ export default function StudentCardModal({
                       <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wide">{label}</span>
                     </div>
                   ))}
+                </div>
+
+                {/* ── Scholar Card ── */}
+                <div className="px-5 py-4 border-b border-slate-100">
+                  <StudentCard
+                    user={{ uid: profileId, displayName: displayName, photoURL: avatarUrl }}
+                    userProfile={{ currentLevel, ...profile }}
+                    themeId={profile?.card_config?.themeId ?? targetProfile?.cardConfig?.themeId}
+                    selectedBadges={cardBadgeIds}
+                  />
                 </div>
 
                 {/* ── Badges ── */}

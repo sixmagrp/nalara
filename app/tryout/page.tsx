@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Target, Clock, Award, Lock, PlayCircle, Loader2 } from "lucide-react";
+import { Target, Clock, Award, Lock, PlayCircle, Loader2, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 
@@ -104,8 +104,9 @@ export default function TryOutPage() {
     <div className="w-full max-w-[1280px] mx-auto px-6 py-10 md:px-10 lg:py-14 space-y-10 pb-20 relative">
 
       {/* ── Under Development Overlay ── */}
-      <div className="fixed inset-0 z-[300] flex flex-col items-center justify-center bg-[#F7FEFB]/80 backdrop-blur-md pointer-events-auto">
-        <div className="bg-white rounded-3xl shadow-2xl border border-[#E2F0E8] px-10 py-12 flex flex-col items-center gap-5 max-w-sm mx-4 text-center">
+      {/* inset accounts for: top header (64px desktop / 0 mobile), bottom nav (80px mobile / 0 desktop), left sidebar (280px desktop / 0 mobile) */}
+      <div className="fixed top-0 left-0 right-0 bottom-[72px] lg:bottom-0 lg:left-[280px] z-[90] flex flex-col items-center justify-center bg-[#F7FEFB]/85 backdrop-blur-md pointer-events-auto">
+        <div className="bg-white rounded-3xl shadow-2xl border border-[#E2F0E8] px-8 py-10 flex flex-col items-center gap-5 max-w-sm mx-4 text-center">
           <div className="w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center text-3xl shadow-inner">
             🔧
           </div>
@@ -120,6 +121,13 @@ export default function TryOutPage() {
             <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />
             <span className="text-xs font-black text-[#16A34A]">Segera hadir</span>
           </div>
+          <button
+            onClick={() => router.push("/dashboard")}
+            className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 transition-colors mt-1"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Kembali ke Dashboard
+          </button>
         </div>
       </div>
 
