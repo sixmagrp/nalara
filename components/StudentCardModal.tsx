@@ -117,7 +117,8 @@ export default function StudentCardModal({
     if (!isOpen || !profileId) return;
     getFollowCounts(profileId).then(setCounts).catch(() => {});
     if (user && !isOwnProfile) getFollowStatus(profileId).then(setIsFollowing).catch(() => {});
-    fetchFull(profileId);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchFull(profileId); // setState inside async callback inside fetchFull
   }, [isOpen, profileId, isOwnProfile, user, fetchFull]);
 
   // ── Derived ────────────────────────────────────────────────────────────
