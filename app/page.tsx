@@ -144,20 +144,15 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ── Stats Bar ── */}
-        <section className="py-8 px-6 bg-white border-y border-slate-100">
-          <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[
-              { val: "10.000+", label: "Pelajar Aktif" },
-              { val: "1 Juta+", label: "Soal Terjawab" },
-              { val: "8", label: "Domain UTBK" },
-              { val: "94%", label: "Tingkat Kepuasan" },
-            ].map((stat, i) => (
-              <div key={i} className="text-center">
-                <div className="text-3xl font-black text-[#0D1F15] tracking-tighter">{stat.val}</div>
-                <div className="text-xs font-bold text-[#22C55E] uppercase tracking-widest mt-1">{stat.label}</div>
-              </div>
-            ))}
+        {/* ── Under Development Banner ── */}
+        <section className="py-6 px-6 bg-amber-50 border-y border-amber-200">
+          <div className="max-w-5xl mx-auto flex items-center justify-center gap-3">
+            <span className="text-amber-500 text-xl">🚧</span>
+            <div className="text-center">
+              <span className="text-sm font-bold text-amber-700 uppercase tracking-widest">Website Sedang Dalam Pengembangan</span>
+              <p className="text-xs text-amber-600 mt-0.5">Beberapa fitur mungkin belum tersedia. Terima kasih atas kesabaran Anda.</p>
+            </div>
+            <span className="text-amber-500 text-xl">🚧</span>
           </div>
         </section>
 

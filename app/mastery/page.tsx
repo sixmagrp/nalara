@@ -177,7 +177,7 @@ export default function MasteryPage() {
           <DomainRadarChart domainProficiency={domainProficiency} />
           <div className="flex-1 space-y-3">
             <p className="text-sm font-bold text-slate-500 leading-relaxed">
-              Radar ini menunjukkan <strong className="text-slate-800">"shape" kemampuan UTBK</strong> kamu di 8 domain.
+              Radar ini menunjukkan <strong className="text-slate-800">&quot;shape&quot; kemampuan UTBK</strong> kamu di 8 domain.
               Idealnya berbentuk simetris — area yang mengempis adalah fokus latihan berikutnya.
             </p>
             <div className="space-y-2">

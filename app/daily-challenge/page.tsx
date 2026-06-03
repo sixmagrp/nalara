@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
@@ -94,7 +94,7 @@ function DailyChallengePage() {
   const todayKey = getWibDateKey();
   const todayDomain = getTodayDomain();
 
-  const savedChallenge = (metadata?.preferences as any)?.dailyChallenge || {};
+  const savedChallenge = useMemo(() => (metadata?.preferences as any)?.dailyChallenge || {}, [metadata?.preferences]);
   const todayData = savedChallenge[todayKey] || { completed: false, score: 0 };
 
   const [questions, setQuestions] = useState<any[]>([]);

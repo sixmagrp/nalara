@@ -659,7 +659,6 @@ export default function DashboardPage() {
 
         {/* Daily Challenge entry */}
         {(() => {
-          const todayKey = new Date(Date.now() + 7 * 3600 * 1000).toISOString().split("T")[0];
           const dc = (userProfile?.preferences as any)?.dailyChallenge?.[todayKey];
           const isDone = dc?.completed;
           return (

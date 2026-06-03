@@ -472,21 +472,6 @@ export default function AboutPage() {
         </section>
 
         {/* ── Stats ───────────────────────────────────────────────── */}
-        <section className="py-16 px-6 bg-[#F7FEFB] border-y border-slate-100">
-          <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            {[
-              { val: "8", label: "Domain UTBK" },
-              { val: "10.000+", label: "Pelajar Aktif" },
-              { val: "1 Juta+", label: "Soal Dijawab" },
-              { val: "2024", label: "Tahun Berdiri" },
-            ].map((s, i) => (
-              <FadeUp key={i} delay={i * 0.08}>
-                <div className="text-4xl font-black tracking-tighter text-[#0D1F15]">{s.val}</div>
-                <div className="text-xs font-bold text-[#22C55E] uppercase tracking-widest mt-1">{s.label}</div>
-              </FadeUp>
-            ))}
-          </div>
-        </section>
 
         {/* ── CTA ─────────────────────────────────────────────────── */}
         <section className="py-28 px-6 relative overflow-hidden">
