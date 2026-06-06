@@ -472,6 +472,16 @@ export default function AboutPage() {
         </section>
 
         {/* ── Stats ───────────────────────────────────────────────── */}
+        <section className="py-6 px-6 bg-amber-50 border-y border-amber-200">
+          <div className="max-w-5xl mx-auto flex items-center justify-center gap-3">
+            <span className="text-amber-500 text-xl">🚧</span>
+            <div className="text-center">
+              <span className="text-sm font-bold text-amber-700 uppercase tracking-widest">Website Sedang Dalam Pengembangan</span>
+              <p className="text-xs text-amber-600 mt-0.5">Beberapa fitur mungkin belum tersedia. Terima kasih atas kesabaran Anda.</p>
+            </div>
+            <span className="text-amber-500 text-xl">🚧</span>
+          </div>
+        </section>
 
         {/* ── CTA ─────────────────────────────────────────────────── */}
         <section className="py-28 px-6 relative overflow-hidden">

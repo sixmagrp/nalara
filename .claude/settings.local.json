@@ -50,7 +50,11 @@
       "Bash(Write-Output \"cache cleared\")",
       "PowerShell(Get-ChildItem -Path \"D:\\\\nalara\" -Force | Select-Object Name, @{Name=\"Type\";Expression={if\\($_.PSIsContainer\\){\"Directory\"}else{\"File\"}}} | Format-Table -AutoSize)",
       "Bash(Find-Item -Path \"D:\\\\nalara\\\\app\\\\api\" -Name \"*.ts\" -Recurse)",
-      "Bash(Select-Object -ExpandProperty FullName)"
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(Select-String -Pattern \"pwa|workbox|webpack\")",
+      "Bash(npm install *)",
+      "Bash(grep -n \"return \\(\" \"/mnt/d/nalara/app/dashboard/page.tsx\" | head -5)",
+      "Bash(mkdir -p /mnt/d/nalara/public/icons /mnt/d/nalara/public/screenshots 2>&1 || echo \"Use PowerShell\")"
     ]
   }
 }

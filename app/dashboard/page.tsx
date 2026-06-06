@@ -34,6 +34,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/LanguageContext";
+import { InstallBanner } from "@/components/InstallBanner";
 
 const LEVELS = [
   { id: 1, name: "Foundations", icon: "🌱", prerequisites: "None", benefits: "Unlock basic arithmetic and logic puzzles." },
@@ -562,6 +563,8 @@ export default function DashboardPage() {
 
   return (
     <div className="w-full max-w-[1240px] mx-auto px-4 py-6 sm:px-6 sm:py-8 md:px-10 lg:py-14 space-y-6 sm:space-y-10">
+
+      <InstallBanner />
 
       {/* ── Hero & Quick Actions ── */}
       <section className="space-y-8">

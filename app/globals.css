@@ -49,6 +49,16 @@
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
 }
 
+/* ─── PWA Mobile Polish ───────────────────────────────── */
+body {
+  padding-top: env(safe-area-inset-top, 0px);
+  overscroll-behavior-y: contain;
+}
+
+.bottom-nav {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
 /* ─── Touch ───────────────────────────────────────────── */
 @utility touch-tap {
   touch-action: manipulation;

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import withPWA from "@ducanh2912/next-pwa";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -7,7 +8,6 @@ const nextConfig: NextConfig = {
   },
   outputFileTracingRoot: process.cwd(),
   turbopack: {},
-  // Allow access to remote image placeholder.
   images: {
     remotePatterns: [
       {
@@ -45,8 +45,6 @@ const nextConfig: NextConfig = {
   output: "standalone",
   transpilePackages: ["motion"],
   webpack: (config, { dev }) => {
-    // HMR is disabled in AI Studio via DISABLE_HMR env var.
-    // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
     if (dev && process.env.DISABLE_HMR === "true") {
       config.watchOptions = {
         ignored: /.*/,
@@ -56,4 +54,80 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withPWA({
+  dest: "public",
+  cacheOnFrontEndNav: true,
+  aggressiveFrontEndNavCaching: true,
+  reloadOnOnline: true,
+  disable: process.env.NODE_ENV === "development",
+  fallbacks: {
+    document: "/offline",
+    image: "/icons/fallback-image.png",
+  },
+  workboxOptions: {
+    disableDevLogs: true,
+    runtimeCaching: [
+      // Google Fonts: Cache First (tidak berubah)
+      {
+        urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
+        handler: "CacheFirst",
+        options: {
+          cacheName: "google-fonts",
+          expiration: { maxEntries: 4, maxAgeSeconds: 365 * 24 * 60 * 60 },
+        },
+      },
+      // Supabase API: Network First (data user kritis)
+      {
+        urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
+        handler: "NetworkFirst",
+        options: {
+          cacheName: "supabase-api",
+          networkTimeoutSeconds: 10,
+          expiration: { maxEntries: 32, maxAgeSeconds: 24 * 60 * 60 },
+        },
+      },
+      // App API routes: Network First
+      {
+        urlPattern: /\/api\/.*/i,
+        handler: "NetworkFirst",
+        options: {
+          cacheName: "nalara-api",
+          networkTimeoutSeconds: 10,
+          expiration: { maxEntries: 16, maxAgeSeconds: 60 * 60 },
+        },
+      },
+      // Duel: Network Only — real-time, jangan di-cache
+      {
+        urlPattern: /\/duel\/.*/i,
+        handler: "NetworkOnly",
+      },
+      // Next.js static chunks: Cache First
+      {
+        urlPattern: /\/_next\/static\/.*/i,
+        handler: "CacheFirst",
+        options: {
+          cacheName: "next-static",
+          expiration: { maxEntries: 64, maxAgeSeconds: 24 * 60 * 60 },
+        },
+      },
+      // Halaman utama: Stale While Revalidate
+      {
+        urlPattern: /^https?:\/\/.+\/(dashboard|learn|practice|mastery|leaderboard|badges).*/i,
+        handler: "StaleWhileRevalidate",
+        options: {
+          cacheName: "nalara-pages",
+          expiration: { maxEntries: 32, maxAgeSeconds: 24 * 60 * 60 },
+        },
+      },
+      // Image assets: Cache First
+      {
+        urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|ico)$/i,
+        handler: "CacheFirst",
+        options: {
+          cacheName: "nalara-images",
+          expiration: { maxEntries: 64, maxAgeSeconds: 30 * 24 * 60 * 60 },
+        },
+      },
+    ],
+  },
+})(nextConfig);
