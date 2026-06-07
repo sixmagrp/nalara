@@ -33,6 +33,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { InstallBanner } from "@/components/InstallBanner";
 import VideoSection from "@/components/features/dashboard/VideoSection";
 import QuickActionsSection from "@/components/features/dashboard/QuickActionsSection";
+import WelcomePopup from "@/components/WelcomePopup";
 
 // LEVELS imported from @/lib/data/levels
 
@@ -48,9 +49,17 @@ export default function DashboardPage() {
   const router = useRouter();
   const { t } = useLanguage();
   const [selectedLevel, setSelectedLevel] = useState<any>(null);
+  const [showWelcomePopup, setShowWelcomePopup] = useState(true);
   const userProfile = metadata;
   useEffect(() => {
     if (!loading && !user) router.push("/auth");
+    
+    // Check if popup was dismissed today
+    const dismissedDate = localStorage.getItem("welcome_popup_dismissed_date");
+    const today = new Date().toDateString();
+    if (dismissedDate === today || sessionStorage.getItem("welcome_popup_dismissed")) {
+      setShowWelcomePopup(false);
+    }
   }, [user, loading, router]);
 
   const weakTopics = useMemo(() => {
@@ -208,6 +217,15 @@ export default function DashboardPage() {
 
   return (
     <div className="w-full max-w-[1240px] mx-auto px-4 py-6 sm:px-6 sm:py-8 md:px-10 lg:py-14 space-y-6 sm:space-y-10">
+      {/* Welcome Popup */}
+      {showWelcomePopup && (
+        <WelcomePopup
+          isDailyChallengePending={dailyDone === 0}
+          duelInviteCount={0}
+          streakDaysLeft={streak > 0 ? 1 : 0}
+          onDismiss={() => setShowWelcomePopup(false)}
+        />
+      )}
 
       <InstallBanner />
 

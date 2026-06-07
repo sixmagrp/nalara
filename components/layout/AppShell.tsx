@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 const StoreModal = dynamic(() => import("../StoreModal"), { ssr: false });
+const NotificationBell = dynamic(() => import("../notifications/NotificationBell"), { ssr: false });
 import { useAuth } from "../AuthProvider";
 import { OfflineBanner } from "../OfflineBanner";
 
@@ -23,6 +24,8 @@ const PAGE_NAMES: Record<string, string> = {
   "/assistant":  "AI Tutor",
   "/badges":     "Badge Almanac",
   "/resources":  "Resources",
+  "/activity":   "Aktivitas Teman",
+  "/notifications": "Notifikasi",
 };
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -145,6 +148,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Right actions */}
           <div className="flex items-center gap-3">
+            {/* Notification Bell */}
+            <NotificationBell />
+
             {/* Gems counter */}
             <button
               onClick={() => setIsStoreOpen(true)}

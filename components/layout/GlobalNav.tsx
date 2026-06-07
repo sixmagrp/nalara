@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { 
-  LayoutDashboard, 
-  BookOpen, 
-  Swords, 
-  Trophy, 
+import {
+  LayoutDashboard,
+  BookOpen,
+  Swords,
+  Trophy,
   User,
   Zap,
-  ShieldCheck
+  ShieldCheck,
+  Users,
 } from "lucide-react";
 import { useAdmin } from "@/hooks/use-admin";
 
@@ -28,6 +29,7 @@ export default function GlobalNav({
     { name: "Learn", href: "/learn", icon: BookOpen },
     { name: "Practice", href: "/practice", icon: Swords },
     { name: "1v1 Duel", href: "/duel", icon: Zap },
+    { name: "Activity", href: "/activity", icon: Users },
     ...(isAdmin ? [{ name: "Admin", href: "/admin", icon: ShieldCheck }] : []),
   ];
 
@@ -36,7 +38,7 @@ export default function GlobalNav({
     { name: "Home",     href: "/dashboard", icon: LayoutDashboard, highlight: false },
     { name: "Practice", href: "/practice",  icon: Swords,          highlight: false },
     { name: "Duel",     href: "/duel",      icon: Zap,             highlight: true  },
-    { name: "Learn",    href: "/learn",     icon: BookOpen,        highlight: false },
+    { name: "Activity", href: "/activity",  icon: Users,           highlight: false },
     { name: "Profile",  href: "/profile",   icon: User,            highlight: false },
   ];
 
