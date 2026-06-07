@@ -58,7 +58,8 @@
       "Bash(Get-Content \"D:\\\\nalara\\\\app\\\\dashboard\\\\page.tsx\" -Tail 20)",
       "Bash(Format-Hex)",
       "Bash(Select-Object -Last 30)",
-      "Bash(node -e ' *)"
+      "Bash(node -e ' *)",
+      "Bash(Select-Object Name, Mode)"
     ]
   }
 }
