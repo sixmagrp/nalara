@@ -54,7 +54,11 @@
       "Bash(Select-String -Pattern \"pwa|workbox|webpack\")",
       "Bash(npm install *)",
       "Bash(grep -n \"return \\(\" \"/mnt/d/nalara/app/dashboard/page.tsx\" | head -5)",
-      "Bash(mkdir -p /mnt/d/nalara/public/icons /mnt/d/nalara/public/screenshots 2>&1 || echo \"Use PowerShell\")"
+      "Bash(mkdir -p /mnt/d/nalara/public/icons /mnt/d/nalara/public/screenshots 2>&1 || echo \"Use PowerShell\")",
+      "Bash(Get-Content \"D:\\\\nalara\\\\app\\\\dashboard\\\\page.tsx\" -Tail 20)",
+      "Bash(Format-Hex)",
+      "Bash(Select-Object -Last 30)",
+      "Bash(node -e ' *)"
     ]
   }
 }
