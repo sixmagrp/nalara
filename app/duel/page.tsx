@@ -10,7 +10,8 @@ import WaitingScreen from "@/components/duel/WaitingScreen";
 import ChallengeTab from "@/components/duel/ChallengeTab";
 import FindPeopleTab from "@/components/duel/FindPeopleTab";
 import StudentCardModal from "@/components/StudentCardModal";
-import { Swords, Zap, Search } from "lucide-react";
+import { Swords, Zap, Search, Users } from "lucide-react";
+import ActivityFeed from "@/components/dashboard/ActivityFeed";
 
 export default function DuelHubPage() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export default function DuelHubPage() {
   const [selectedSubtest, setSelectedSubtest] = useState("");
   const [currentSession, setCurrentSession] = useState<any>(null);
   
-  const [activeTab, setActiveTab] = useState<"arena" | "tantang" | "cari">("arena");
+  const [activeTab, setActiveTab] = useState<"arena" | "tantang" | "cari" | "teman">("arena");
   const [recentDuels, setRecentDuels] = useState<any[]>([]);
   const [profileModal, setProfileModal] = useState<{ userId: string; profile: any } | null>(null);
   const [stats, setStats] = useState({
@@ -269,6 +270,17 @@ export default function DuelHubPage() {
             <Search className="w-4 h-4" />
             Cari
           </button>
+          <button
+            onClick={() => setActiveTab("teman")}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black transition-all duration-200 ${
+              activeTab === "teman"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-400 hover:text-slate-600"
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            Teman
+          </button>
         </div>
       </div>
 
@@ -280,6 +292,10 @@ export default function DuelHubPage() {
           onStartMatchmaking={handleStartMatchmaking}
           onViewProfile={(userId, profile) => setProfileModal({ userId, profile })}
         />
+      ) : activeTab === "teman" ? (
+        <div className="w-full max-w-4xl mx-auto px-4 py-6">
+          <ActivityFeed userId={user.uid} />
+        </div>
       ) : (
         <div className="w-full max-w-4xl mx-auto px-4 py-6">
           {activeTab === "tantang" ? <ChallengeTab /> : <FindPeopleTab />}

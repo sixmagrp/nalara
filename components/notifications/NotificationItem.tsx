@@ -75,29 +75,29 @@ export default function NotificationItem({
   const content = (
     <div
       className={cn(
-        "flex items-start gap-3 p-3 rounded-lg border border-transparent cursor-pointer transition-colors",
+        "flex items-start gap-3 p-3 rounded-xl cursor-pointer transition-colors",
         isUnread
-          ? "bg-green-50 dark:bg-green-950/30 hover:bg-green-100 dark:hover:bg-green-900/40"
-          : "hover:bg-gray-100 dark:hover:bg-gray-800"
+          ? "bg-[#F0FBF5] hover:bg-[#DCFCE7]"
+          : "hover:bg-[#F7FEFB]"
       )}
       onClick={handleClick}
     >
       {/* Unread indicator */}
-      {isUnread && <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0 mt-2" />}
-      
+      {isUnread && <div className="w-2 h-2 rounded-full bg-[#22C55E] flex-shrink-0 mt-2" />}
+
       {/* Icon */}
       <div className="text-2xl flex-shrink-0">{notificationIcons[type] || "📢"}</div>
 
       {/* Content */}
       <div className="flex-1 min-w-0">
-        <p className={cn("font-semibold text-sm", isUnread ? "text-gray-900 dark:text-gray-100" : "text-gray-600 dark:text-gray-400")}>
+        <p className={cn("font-semibold text-sm", isUnread ? "text-[#0D1F15]" : "text-slate-500")}>
           {title}
         </p>
-        {body && <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mt-1">{body}</p>}
+        {body && <p className="text-xs text-slate-400 line-clamp-2 mt-0.5">{body}</p>}
       </div>
 
       {/* Time badge */}
-      <span className="text-xs text-gray-400 flex-shrink-0">{timeAgo}</span>
+      <span className="text-xs text-slate-400 flex-shrink-0">{timeAgo}</span>
     </div>
   );
 

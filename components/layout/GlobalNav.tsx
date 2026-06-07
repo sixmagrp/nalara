@@ -6,11 +6,9 @@ import {
   LayoutDashboard,
   BookOpen,
   Swords,
-  Trophy,
   User,
   Zap,
   ShieldCheck,
-  Users,
 } from "lucide-react";
 import { useAdmin } from "@/hooks/use-admin";
 
@@ -29,16 +27,15 @@ export default function GlobalNav({
     { name: "Learn", href: "/learn", icon: BookOpen },
     { name: "Practice", href: "/practice", icon: Swords },
     { name: "1v1 Duel", href: "/duel", icon: Zap },
-    { name: "Activity", href: "/activity", icon: Users },
     ...(isAdmin ? [{ name: "Admin", href: "/admin", icon: ShieldCheck }] : []),
   ];
 
   // Mobile nav: max 5 item agar tidak crowded (44px minimum tap target)
   const mobileNavItems = [
     { name: "Home",     href: "/dashboard", icon: LayoutDashboard, highlight: false },
-    { name: "Practice", href: "/practice",  icon: Swords,          highlight: false },
+    { name: "Learn",    href: "/learn",     icon: BookOpen,        highlight: false },
     { name: "Duel",     href: "/duel",      icon: Zap,             highlight: true  },
-    { name: "Activity", href: "/activity",  icon: Users,           highlight: false },
+    { name: "Practice", href: "/practice",  icon: Swords,          highlight: false },
     { name: "Profile",  href: "/profile",   icon: User,            highlight: false },
   ];
 

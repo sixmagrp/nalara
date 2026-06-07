@@ -102,26 +102,26 @@ export default function NotificationsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-[#F7FEFB]">
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
+      <div className="bg-white border-b border-[#E2F0E8] sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-4">
           <div className="flex items-center gap-4 mb-6">
             <Link href="/dashboard">
-              <button className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
-                <ArrowLeft size={20} />
+              <button className="p-2 hover:bg-[#F0FBF5] rounded-lg transition-colors">
+                <ArrowLeft size={20} className="text-slate-700" />
               </button>
             </Link>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold">Semua Notifikasi</h1>
-              <p className="text-sm text-gray-500">
+              <h1 className="text-2xl font-bold text-[#0D1F15]">Semua Notifikasi</h1>
+              <p className="text-sm text-slate-500">
                 {notifications.length} notifikasi
               </p>
             </div>
             {notifications.some((n) => !n.read_at) && (
               <button
                 onClick={handleMarkAllAsRead}
-                className="text-sm text-green-600 hover:text-green-700 font-medium"
+                className="text-sm text-[#22C55E] hover:text-[#16A34A] font-semibold transition-colors"
               >
                 Tandai semua baca
               </button>
@@ -135,10 +135,10 @@ export default function NotificationsPage() {
                 key={option.value}
                 onClick={() => setFilter(option.value)}
                 className={cn(
-                  "px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors",
+                  "px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors",
                   filter === option.value
-                    ? "bg-green-600 text-white"
-                    : "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600"
+                    ? "bg-[#22C55E] text-white shadow-sm"
+                    : "bg-[#F0FBF5] text-slate-600 hover:bg-[#DCFCE7] border border-[#E2F0E8]"
                 )}
               >
                 {option.label}
@@ -151,16 +151,16 @@ export default function NotificationsPage() {
       {/* Content */}
       <div className="max-w-4xl mx-auto px-4 py-6">
         {loading ? (
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-8 text-center">
-            <p className="text-gray-500">Memuat...</p>
+          <div className="bg-white rounded-2xl border border-[#E2F0E8] p-8 text-center">
+            <p className="text-slate-500">Memuat...</p>
           </div>
         ) : notifications.length === 0 ? (
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-8 text-center">
-            <p className="text-gray-500">Tidak ada notifikasi</p>
+          <div className="bg-white rounded-2xl border border-[#E2F0E8] p-8 text-center">
+            <p className="text-slate-500">Tidak ada notifikasi</p>
           </div>
         ) : (
-          <div className="bg-white dark:bg-gray-800 rounded-lg overflow-hidden">
-            <div className="divide-y divide-gray-200 dark:divide-gray-700">
+          <div className="bg-white rounded-2xl border border-[#E2F0E8] overflow-hidden">
+            <div className="divide-y divide-[#E2F0E8]">
               {notifications.map((notification) => (
                 <div key={notification.id} className="p-4">
                   <NotificationItem

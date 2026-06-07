@@ -184,13 +184,13 @@ export default function WelcomePopup({
 
       {/* Modal */}
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden relative">
+        <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden relative">
           {/* Close button */}
           <button
             onClick={handleDismiss}
-            className="absolute top-4 right-4 z-10 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
+            className="absolute top-4 right-4 z-10 p-2 hover:bg-[#F0FBF5] rounded-lg transition-colors"
           >
-            <X size={20} />
+            <X size={20} className="text-slate-500" />
           </button>
 
           {/* Content */}
@@ -223,8 +223,8 @@ export default function WelcomePopup({
                 className={cn(
                   "p-2 rounded-lg transition-colors",
                   currentIndex === 0
-                    ? "text-gray-300 dark:text-gray-600 cursor-not-allowed"
-                    : "hover:bg-gray-100 dark:hover:bg-gray-700"
+                    ? "text-slate-200 cursor-not-allowed"
+                    : "hover:bg-[#F0FBF5] text-slate-500"
                 )}
                 disabled={currentIndex === 0}
               >
@@ -240,8 +240,8 @@ export default function WelcomePopup({
                     className={cn(
                       "h-2 rounded-full transition-all",
                       index === currentIndex
-                        ? "w-6 bg-green-600"
-                        : "w-2 bg-gray-300 dark:bg-gray-600"
+                        ? "w-6 bg-[#22C55E]"
+                        : "w-2 bg-[#E2F0E8]"
                     )}
                   />
                 ))}
@@ -254,8 +254,8 @@ export default function WelcomePopup({
                 className={cn(
                   "p-2 rounded-lg transition-colors",
                   currentIndex === cards.length - 1
-                    ? "text-gray-300 dark:text-gray-600 cursor-not-allowed"
-                    : "hover:bg-gray-100 dark:hover:bg-gray-700"
+                    ? "text-slate-200 cursor-not-allowed"
+                    : "hover:bg-[#F0FBF5] text-slate-500"
                 )}
                 disabled={currentIndex === cards.length - 1}
               >

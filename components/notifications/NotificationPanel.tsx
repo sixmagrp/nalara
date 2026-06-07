@@ -32,7 +32,7 @@ export default function NotificationPanel({ isOpen, onClose }: NotificationPanel
 
   useEffect(() => {
     if (!isOpen) return;
-    
+
     const fetchNotifications = async () => {
       try {
         const supabase = createClient();
@@ -48,8 +48,7 @@ export default function NotificationPanel({ isOpen, onClose }: NotificationPanel
 
         if (error) throw error;
         setNotifications(data || []);
-        
-        // Count unread
+
         const unread = (data || []).filter(n => !n.read_at).length;
         setUnreadCount(unread);
       } catch (error) {
@@ -108,35 +107,38 @@ export default function NotificationPanel({ isOpen, onClose }: NotificationPanel
       <div className="fixed inset-0 bg-black/20 z-40" onClick={onClose} />
 
       {/* Panel */}
-      <div className="fixed right-0 top-0 h-full w-96 max-w-[90vw] bg-white dark:bg-gray-900 shadow-lg z-50 flex flex-col rounded-l-lg">
+      <div className="fixed right-0 top-0 h-full w-96 max-w-[90vw] bg-white shadow-xl z-50 flex flex-col rounded-l-2xl border-l border-[#E2F0E8]">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="font-bold text-lg">Notifikasi</h2>
-          <button onClick={onClose} className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded">
-            <X size={20} />
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2F0E8]">
+          <h2 className="font-black text-lg text-[#0D1F15]">Notifikasi</h2>
+          <button
+            onClick={onClose}
+            className="p-1.5 hover:bg-[#F0FBF5] rounded-lg transition-colors"
+          >
+            <X size={18} className="text-slate-500" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-gray-200 dark:border-gray-700">
+        <div className="flex border-b border-[#E2F0E8]">
           <button
             onClick={() => setTab("notifications")}
             className={cn(
-              "flex-1 py-3 text-sm font-medium transition-colors",
+              "flex-1 py-3 text-sm font-semibold transition-colors",
               tab === "notifications"
-                ? "border-b-2 border-green-500 text-green-600"
-                : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                ? "border-b-2 border-[#22C55E] text-[#22C55E]"
+                : "text-slate-400 hover:text-slate-600"
             )}
           >
-            Notifikasi ({unreadCount})
+            Notifikasi {unreadCount > 0 && `(${unreadCount})`}
           </button>
           <button
             onClick={() => setTab("messages")}
             className={cn(
-              "flex-1 py-3 text-sm font-medium transition-colors",
+              "flex-1 py-3 text-sm font-semibold transition-colors",
               tab === "messages"
-                ? "border-b-2 border-green-500 text-green-600"
-                : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                ? "border-b-2 border-[#22C55E] text-[#22C55E]"
+                : "text-slate-400 hover:text-slate-600"
             )}
           >
             Pesan (0)
@@ -146,45 +148,41 @@ export default function NotificationPanel({ isOpen, onClose }: NotificationPanel
         {/* Content */}
         <div className="flex-1 overflow-y-auto">
           {tab === "notifications" && (
-            <div className="p-3 space-y-2">
-              {/* Mark all as read button */}
+            <div className="p-3 space-y-1">
               {unreadCount > 0 && (
                 <button
                   onClick={handleMarkAllAsRead}
-                  className="text-xs text-green-600 hover:text-green-700 font-medium mb-3"
+                  className="text-xs text-[#22C55E] hover:text-[#16A34A] font-semibold mb-2 block"
                 >
                   Tandai semua baca
                 </button>
               )}
 
-              {/* Notifications list */}
               {loading ? (
-                <div className="py-8 text-center text-gray-500">
-                  <p>Memuat...</p>
+                <div className="py-8 text-center text-slate-400">
+                  <p className="text-sm">Memuat...</p>
                 </div>
               ) : notifications.length === 0 ? (
-                <div className="py-8 text-center text-gray-500">
-                  <p>Tidak ada notifikasi</p>
+                <div className="py-8 text-center text-slate-400">
+                  <p className="text-sm">Tidak ada notifikasi</p>
                 </div>
               ) : (
-                <>
-                  {notifications.map((notification) => (
-                    <NotificationItem
-                      key={notification.id}
-                      {...notification}
-                      onMarkAsRead={handleMarkAsRead}
-                    />
-                  ))}
-                </>
+                notifications.map((notification) => (
+                  <NotificationItem
+                    key={notification.id}
+                    {...notification}
+                    onMarkAsRead={handleMarkAsRead}
+                  />
+                ))
               )}
             </div>
           )}
 
           {tab === "messages" && (
-            <div className="p-4 text-center text-gray-500 py-8">
-              <p className="mb-4">Tidak ada pesan baru</p>
+            <div className="p-4 text-center text-slate-400 py-8">
+              <p className="mb-4 text-sm">Tidak ada pesan baru</p>
               <Link href="/chat">
-                <button className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm font-medium">
+                <button className="px-4 py-2 rounded-xl border border-[#E2F0E8] hover:bg-[#F0FBF5] text-sm font-semibold text-slate-600 transition-colors">
                   Buka Chat
                 </button>
               </Link>
@@ -194,11 +192,11 @@ export default function NotificationPanel({ isOpen, onClose }: NotificationPanel
 
         {/* Footer */}
         {notifications.length > 0 && (
-          <div className="border-t border-gray-200 dark:border-gray-700 p-4">
+          <div className="border-t border-[#E2F0E8] p-4">
             <Link href="/notifications" onClick={onClose}>
-              <button className="w-full text-center text-sm text-green-600 hover:text-green-700 font-medium flex items-center justify-center gap-1">
+              <button className="w-full text-center text-sm text-[#22C55E] hover:text-[#16A34A] font-semibold flex items-center justify-center gap-1 transition-colors">
                 Lihat semua notifikasi
-                <ChevronRight size={16} />
+                <ChevronRight size={15} />
               </button>
             </Link>
           </div>
