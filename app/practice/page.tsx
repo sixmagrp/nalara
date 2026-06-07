@@ -278,7 +278,7 @@ function PracticeContent() {
             else if (selectedDifficulty === "Hard") pointsChange = -200;
           }
 
-          setPointsGain({ amount: pointsChange, gems: gemsChange, id: Date.now() });
+          setPointsGain({ amount: pointsChange, gems: gemsChange, id: Date.now() }); // eslint-disable-line react-hooks/purity
           setTimeout(() => setPointsGain(null), 2000);
           
           // Adaptive Difficulty Logic
@@ -531,7 +531,7 @@ function PracticeContent() {
                 topic: currentQuestion.topic,
                 difficulty: selectedDifficulty,
                 is_correct: isCorrect,
-                time_taken_ms: Date.now() - questionStartTime,
+                time_taken_ms: Date.now() - questionStartTime, // eslint-disable-line react-hooks/purity
                 mode: "practice",
               })
               .then(
