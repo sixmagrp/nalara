@@ -4,7 +4,7 @@ import { useRef, useState, useCallback, useEffect } from "react";
 
 interface UseDraggableScrollReturn {
   /** Attach to the scrollable container element */
-  containerRef: React.RefObject<HTMLDivElement>;
+  containerRef: React.RefObject<HTMLDivElement | null>;
   /** Whether the user just dragged (vs. clicked) — use to suppress click handlers */
   didDrag: React.RefObject<boolean>;
   canScrollLeft: boolean;
