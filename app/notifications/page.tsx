@@ -24,14 +24,16 @@ export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [filter, setFilter] = useState<FilterType>("all");
   const [loading, setLoading] = useState(true);
-  const supabase = createClient();
+  const [fetchError, setFetchError] = useState(false);
 
   useEffect(() => {
     const fetchNotifications = async () => {
+      setLoading(true);
+      setFetchError(false);
       try {
         const supabase = createClient();
         const { data: { session } } = await supabase.auth.getSession();
-        if (!session) return;
+        if (!session) { setLoading(false); return; }
 
         let query = supabase
           .from("notifications")
@@ -48,6 +50,7 @@ export default function NotificationsPage() {
         setNotifications(data || []);
       } catch (error) {
         console.error("Error fetching notifications:", error);
+        setFetchError(true);
       } finally {
         setLoading(false);
       }
@@ -153,6 +156,17 @@ export default function NotificationsPage() {
         {loading ? (
           <div className="bg-white rounded-2xl border border-[#E2F0E8] p-8 text-center">
             <p className="text-slate-500">Memuat...</p>
+          </div>
+        ) : fetchError ? (
+          <div className="bg-white rounded-2xl border border-red-100 p-8 text-center">
+            <p className="text-red-500 font-semibold mb-2">Gagal memuat notifikasi</p>
+            <p className="text-slate-400 text-sm mb-4">Periksa koneksi internetmu dan coba lagi.</p>
+            <button
+              onClick={() => setFilter(f => f)}
+              className="text-sm text-[#22C55E] font-bold hover:text-[#16A34A] transition-colors"
+            >
+              Coba Lagi
+            </button>
           </div>
         ) : notifications.length === 0 ? (
           <div className="bg-white rounded-2xl border border-[#E2F0E8] p-8 text-center">

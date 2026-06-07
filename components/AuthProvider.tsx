@@ -97,7 +97,7 @@ const DEFAULT_MOCK_PROFILE: UserProfile = {
   },
   is_public_card: true,
   completed_lessons: {
-    "penalaran-umum": [1, 2],
+    "01": [1, 2],
   },
   preferences: {
     thinkMode: true,
@@ -211,8 +211,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let mounted = true;
 
     // Safety timeout: force loading state to false after 6 seconds to prevent permanent loading stuck on Vercel.
+    // Uses a ref to avoid stale closure (loading is always true in closure).
+    const stillLoadingRef = { current: true };
     const safetyTimeout = setTimeout(() => {
-      if (mounted && loading) {
+      if (mounted && stillLoadingRef.current) {
         console.warn("[AUTH] Safety timeout reached! Forcing loading state to false.");
         setLoading(false);
       }
@@ -241,11 +243,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const p = await fetchProfile(userId);
             if (mounted) {
               setProfile(p);
+              stillLoadingRef.current = false;
               setLoading(false);
             }
           } catch (err) {
             console.error("[AUTH] fetchProfile failed in auth event handler:", err);
-            if (mounted) setLoading(false);
+            if (mounted) { stillLoadingRef.current = false; setLoading(false); }
           } finally {
             if (fetchingUserRef.current === userId) {
               fetchingUserRef.current = null;
@@ -254,6 +257,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } else {
           // Already fetching or profile already matches current session user
           if (!isFetching && mounted) {
+            stillLoadingRef.current = false;
             setLoading(false);
           }
         }
@@ -270,6 +274,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           } else {
             setProfile(null);
           }
+          stillLoadingRef.current = false;
           setLoading(false);
         }
       }

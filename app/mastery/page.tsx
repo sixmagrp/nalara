@@ -92,7 +92,7 @@ export default function MasteryPage() {
     .sort((a, b) => b.val - a.val);
 
   const primaryDomain = sortedTopics[0]?.val > 0 ? sortedTopics[0] : { name: "Analyzing...", val: 0 };
-  const weakTopics = [...sortedTopics].filter(t => t.val < 100).sort((a,b) => a.val - b.val).slice(0, 3);
+  const weakTopics = [...sortedTopics].filter(t => t.val > 0 && t.val < 100).sort((a,b) => a.val - b.val).slice(0, 3);
   const masteredTopics = sortedTopics.filter(t => t.val === 100);
 
   // Extended History (dynamic range)

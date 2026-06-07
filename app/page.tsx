@@ -38,7 +38,8 @@ export default function LandingPage() {
     }
   }, [user, loading, router]);
 
-  if (loading || user) {
+  // Show spinner only while redirecting confirmed user — not while auth is still loading
+  if (!loading && user) {
     return (
       <div className="min-h-screen bg-[#F7FEFB] flex items-center justify-center">
         <Loader2 className="w-8 h-8 text-[#22C55E] animate-spin" />

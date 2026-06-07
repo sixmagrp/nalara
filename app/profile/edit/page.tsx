@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { ArrowLeft, User, Pencil, ShieldCheck, Award, BookOpen, Plus, Bell, Gift, Loader2 } from 'lucide-react';
+import { ArrowLeft, User, Pencil, ShieldCheck, Award, BookOpen, Plus, Bell, Gift, Loader2, Check, X } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -38,6 +38,7 @@ export default function EditProfilePage() {
   const [profileData, setProfileData] = useState<UserProfileData>(DEFAULT_PROFILE);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [newTopicInput, setNewTopicInput] = useState("");
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -188,12 +189,15 @@ export default function EditProfilePage() {
           <h2 className="text-xl font-bold text-[#0D1F15] mb-6">Security</h2>
           <div className="space-y-5">
             <div>
-              <label className="block text-sm font-bold text-[#4B6B57] mb-2 ml-4">Password</label>
+              <label className="block text-sm font-bold text-[#4B6B57] mb-2 ml-4">Kata Sandi</label>
               <div className="w-full bg-[#DCFCE7] text-[#4B6B57] font-medium rounded-[2rem] px-6 py-4 flex items-center justify-between">
                 <span className="tracking-widest font-black mt-1">••••••••••••</span>
-                <button className="bg-white text-[#22C55E] px-5 py-2 rounded-full text-sm font-bold shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all">
-                  Change
-                </button>
+                <Link
+                  href={`/auth?mode=reset`}
+                  className="bg-white text-[#22C55E] px-5 py-2 rounded-full text-sm font-bold shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all"
+                >
+                  Ubah
+                </Link>
               </div>
             </div>
           </div>
@@ -222,9 +226,9 @@ export default function EditProfilePage() {
                 <p className={`text-sm mt-1 ${profileData.scholarLevel === "Specialist" ? "text-white/80" : "text-[#4B6B57]"}`}>Advanced derivation</p>
               </div>
             </div>
-            <div 
+            <div
               onClick={() => setProfileData({...profileData, scholarLevel: "Master"})}
-              className={`rounded-[2rem] p-6 flex items-start gap-4 cursor-pointer transition-all ${profileData.scholarLevel === "Master" ? "bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white shadow-[0_20px_40px_rgba(34,197,94,0.2)]" : "bg-[#DCFCE7] text-[#0D1F15] opacity-60 hover:opacity-100"}`}
+              className={`rounded-[2rem] p-6 flex items-start gap-4 cursor-pointer transition-all ${profileData.scholarLevel === "Master" ? "bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white shadow-[0_20px_40px_rgba(34,197,94,0.2)]" : "bg-[#DCFCE7] text-[#0D1F15]"}`}
             >
               <Award className={`w-6 h-6 shrink-0 ${profileData.scholarLevel === "Master" ? "text-white" : "text-[#0D1F15]"}`} />
               <div>
@@ -271,20 +275,46 @@ export default function EditProfilePage() {
           <div className="flex flex-wrap gap-3">
             {profileData.interests.map(interest => (
               <span key={interest} className="bg-[#22C55E] text-white px-5 py-2.5 rounded-full text-sm font-medium flex items-center gap-2">
-                {interest} 
+                {interest}
                 <span onClick={() => toggleInterest(interest)} className="opacity-60 text-xs cursor-pointer hover:opacity-100 transition-opacity">✕</span>
               </span>
             ))}
-            <button 
-              onClick={() => {
-                const newTopic = prompt("Enter a new topic:");
-                if (newTopic && !profileData.interests.includes(newTopic)) {
-                  toggleInterest(newTopic);
-                }
-              }}
+            {newTopicInput !== null && (
+              <div className="flex items-center gap-2 bg-[#DCFCE7] rounded-full px-4 py-1.5">
+                <input
+                  autoFocus
+                  type="text"
+                  value={newTopicInput}
+                  onChange={e => setNewTopicInput(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') {
+                      const t = newTopicInput.trim();
+                      if (t && !profileData.interests.includes(t)) toggleInterest(t);
+                      setNewTopicInput("");
+                    } else if (e.key === 'Escape') {
+                      setNewTopicInput("");
+                    }
+                  }}
+                  placeholder="Nama topik..."
+                  className="bg-transparent outline-none text-sm text-[#0D1F15] font-medium w-32 placeholder:text-[#4B6B57]/60"
+                />
+                <button
+                  onClick={() => {
+                    const t = newTopicInput.trim();
+                    if (t && !profileData.interests.includes(t)) toggleInterest(t);
+                    setNewTopicInput("");
+                  }}
+                  className="text-[#22C55E] hover:text-[#16A34A]"
+                >
+                  <Check className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+            <button
+              onClick={() => setNewTopicInput("")}
               className="bg-[#DCFCE7] text-[#22C55E] px-5 py-2.5 rounded-full text-sm font-bold flex items-center gap-2 hover:bg-[#bbf7d0] transition-colors"
             >
-              <Plus className="w-4 h-4" /> Add Topic
+              <Plus className="w-4 h-4" /> Tambah Topik
             </button>
           </div>
         </section>

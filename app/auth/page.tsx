@@ -89,12 +89,12 @@ export default function AuthPage() {
         className="w-full max-w-md bg-white p-8 rounded-2xl border border-slate-100 shadow-2xl shadow-green-100/50"
       >
         <h2 className="text-2xl font-bold text-slate-900 mb-1">
-          {mode === "signin" && "Welcome back"}
-          {mode === "signup" && "Create your account"}
-          {mode === "reset" && "Reset password"}
+          {mode === "signin" && "Selamat Datang Kembali"}
+          {mode === "signup" && "Buat Akun Baru"}
+          {mode === "reset" && "Reset Kata Sandi"}
         </h2>
         <p className="text-slate-500 text-sm mb-6">
-          {mode === "signin" && "Login untuk lanjut belajar."}
+          {mode === "signin" && "Masuk untuk lanjut belajar."}
           {mode === "signup" && "Daftar gratis dan mulai perjalananmu."}
           {mode === "reset" && "Kami akan kirim link ke emailmu."}
         </p>
@@ -106,12 +106,12 @@ export default function AuthPage() {
               disabled={loading}
               className="w-full border border-slate-200 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-50 transition-colors mb-4 disabled:opacity-50"
             >
-              Continue with Google
+              Lanjutkan dengan Google
             </button>
 
             <div className="flex items-center gap-3 mb-4">
               <div className="flex-1 h-px bg-slate-200" />
-              <span className="text-xs text-slate-400 font-bold">OR</span>
+              <span className="text-xs text-slate-400 font-bold">ATAU</span>
               <div className="flex-1 h-px bg-slate-200" />
             </div>
           </>
@@ -121,7 +121,7 @@ export default function AuthPage() {
           {mode === "signup" && (
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                Full Name
+                Nama Lengkap
               </label>
               <input
                 type="text"
@@ -151,7 +151,7 @@ export default function AuthPage() {
           {mode !== "reset" && (
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                Password
+                Kata Sandi
               </label>
               <input
                 type="password"
@@ -182,9 +182,9 @@ export default function AuthPage() {
             className="w-full bg-[#22C55E] hover:bg-[#16A34A] shadow-lg shadow-green-200 text-white font-bold py-3 rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            {mode === "signin" && "Sign In"}
-            {mode === "signup" && "Create Account"}
-            {mode === "reset" && "Send Reset Link"}
+            {mode === "signin" && "Masuk"}
+            {mode === "signup" && "Buat Akun"}
+            {mode === "reset" && "Kirim Link Reset"}
           </button>
         </form>
 
@@ -195,14 +195,14 @@ export default function AuthPage() {
                 onClick={() => { setMode("signup"); setError(null); setInfo(null); }}
                 className="text-[#22C55E] font-bold hover:text-[#16A34A]"
               >
-                Sign up
+                Daftar
               </button>
               <span>·</span>
               <button
                 onClick={() => { setMode("reset"); setError(null); setInfo(null); }}
                 className="text-[#22C55E] font-bold hover:text-[#16A34A]"
               >
-                Forgot password?
+                Lupa kata sandi?
               </button>
             </>
           )}
@@ -211,7 +211,7 @@ export default function AuthPage() {
               onClick={() => { setMode("signin"); setError(null); setInfo(null); }}
               className="text-[#22C55E] font-bold hover:text-[#16A34A]"
             >
-              Already have an account? Sign in
+              Sudah punya akun? Masuk
             </button>
           )}
           {mode === "reset" && (
@@ -219,7 +219,7 @@ export default function AuthPage() {
               onClick={() => { setMode("signin"); setError(null); setInfo(null); }}
               className="text-[#22C55E] font-bold hover:text-[#16A34A]"
             >
-              Back to sign in
+              Kembali ke halaman masuk
             </button>
           )}
         </div>

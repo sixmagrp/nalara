@@ -18,6 +18,7 @@ export default function CardCustomizationPage() {
   const [selectedTheme, setSelectedTheme] = useState("default");
   const [selectedBadges, setSelectedBadges] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [badgeLimitToast, setBadgeLimitToast] = useState(false);
 
   const userProfile = metadata;
 
@@ -41,6 +42,8 @@ export default function CardCustomizationPage() {
     } else {
       if (selectedBadges.length >= 3) {
         playSound("wrong");
+        setBadgeLimitToast(true);
+        setTimeout(() => setBadgeLimitToast(false), 2500);
         return;
       }
       setSelectedBadges(prev => [...prev, badgeId]);
@@ -63,10 +66,21 @@ export default function CardCustomizationPage() {
     }
   };
 
-  if (authLoading || !user || !userProfile) return null;
+  if (authLoading || !user || !userProfile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-[#22C55E] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-10 space-y-10">
+      {badgeLimitToast && (
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-red-500 text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-lg">
+          Maksimal 3 badge yang bisa dipilih
+        </div>
+      )}
       {/* Header */}
       <div className="flex items-center justify-between">
         <Link href="/profile" className="flex items-center gap-2 text-slate-500 hover:text-[#22C55E] transition-colors font-bold group">
@@ -166,8 +180,8 @@ export default function CardCustomizationPage() {
                     key={badge.id}
                     disabled={!isUnlocked}
                     onClick={() => handleToggleBadge(badge.id)}
-                    className={`p-4 rounded-2xl border-4 transition-all flex flex-col items-center gap-2 ${
-                      isSelected 
+                    className={`relative p-4 rounded-2xl border-4 transition-all flex flex-col items-center gap-2 ${
+                      isSelected
                         ? "border-[#22C55E] bg-[#DCFCE7] shadow-md"
                         : "border-slate-100 bg-white hover:border-[#22C55E]/40"
                     } ${!isUnlocked ? "opacity-20 cursor-not-allowed" : ""}`}

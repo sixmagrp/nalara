@@ -250,7 +250,7 @@ function DailyChallengePage() {
   }
 
   // ─── Active Challenge ──────────────────────────────────────────────────────
-  const progressPct = ((currentIdx) / CHALLENGE_SIZE) * 100;
+  const progressPct = ((currentIdx + 1) / CHALLENGE_SIZE) * 100;
 
   return (
     <div className="min-h-screen bg-[#F7FEFB] pb-24">

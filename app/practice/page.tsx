@@ -95,35 +95,26 @@ function PracticeContent() {
       else if (proficiency >= 35) targetDiff = "Medium";
       else targetDiff = "Easy";
 
-      Promise.resolve().then(() => {
-        setSelectedDifficulty(targetDiff);
-      });
+      setSelectedDifficulty(targetDiff);
       lastInitializedTopicRef.current = selectedTopic;
     }
   }, [selectedTopic, metadata?.domainProficiency]);
 
   useEffect(() => {
-    // Reset session streak combo when user switches topic
-    Promise.resolve().then(() => {
-      setStreak(0);
-      setFailStreak(0);
-    });
+    setStreak(0);
+    setFailStreak(0);
   }, [selectedTopic]);
 
   useEffect(() => {
     if (currentQuestion) {
-      Promise.resolve().then(() => {
-        setQuestionStartTime(Date.now());
-      });
+      setQuestionStartTime(Date.now());
     }
   }, [currentQuestion]);
 
   useEffect(() => {
     if (topicParam && MODULES.includes(topicParam)) {
-      Promise.resolve().then(() => {
-        setSelectedTopic(topicParam);
-        setAnimationKey(prev => prev + 1);
-      });
+      setSelectedTopic(topicParam);
+      setAnimationKey(prev => prev + 1);
     }
   }, [topicParam]);
 
@@ -183,15 +174,13 @@ function PracticeContent() {
     const matching = allQuestions.filter(q => q.topic === selectedTopic && q.difficulty === selectedDifficulty);
     
     if (matching.length === 0) {
-      Promise.resolve().then(() => {
-        setCurrentQuestion(null);
-      });
+      setCurrentQuestion(null);
       return;
     }
 
     // Get list of questions already seen in this category
     const seenQuestions = historyRef.current[categoryKey] || [];
-    
+
     // Filter out seen questions
     let available = matching.filter(q => !seenQuestions.includes(q.question));
 
@@ -213,30 +202,13 @@ function PracticeContent() {
       historyRef.current[categoryKey] = [...currentSeen, nextQuestion.question];
     }
 
-    // Use a microtask to avoid the synchronous setState warning in React 19
-    Promise.resolve().then(() => {
-      setCurrentQuestion(nextQuestion);
-    });
+    setCurrentQuestion(nextQuestion);
   }, [allQuestions, selectedTopic, selectedDifficulty, animationKey]);
 
-  const handleSelect = (id: string) => {
-    if (!showFeedback) {
-      setSelectedAnswer(id);
-      // If Think Mode is OFF, trigger submit immediately for instant reveal
-      if (!userThinkMode) {
-        // We use a small timeout to ensure state is updated
-        setTimeout(() => {
-          const btn = document.getElementById('submit-btn');
-          if (btn) btn.click();
-        }, 10);
-      }
-    }
-  };
-
-  const handleSubmit = async () => {
-    if (selectedAnswer) {
+  const handleSubmit = async (answerOverride?: string) => {
+    const answer = answerOverride ?? selectedAnswer;
+    if (answer) {
       setShowFeedback(true);
-      console.log('[PRACTICE] handleSubmit called, selectedAnswer:', selectedAnswer);
 
       if (!user || !currentQuestion) {
         console.error('[PRACTICE] Missing user or question');
@@ -266,7 +238,7 @@ function PracticeContent() {
 
       if (user && currentQuestion) {
         try {
-          const isCorrect = selectedAnswer === currentQuestion.correct;
+          const isCorrect = answer === currentQuestion.correct;
 
           // Use metadata (real or defaults)
           const userData: any = { ...metadataToUse, ...(metadataToUse.preferences || {}) };
@@ -282,7 +254,7 @@ function PracticeContent() {
           console.log('[PRACTICE] Using userData with level:', currentLevel, 'pts multiplier:', multiplier.toFixed(2), 'gems multiplier:', gemsMultiplier.toFixed(2));
 
           // Check if selected difficulty is below the user's proficiency target level
-          const domainProficiency = userData.domainProficiency || {};
+          const domainProficiency = { ...(userData.domainProficiency || {}) };
           const currentProficiency = domainProficiency[currentQuestion.topic] || 0;
           const targetDiff = difficultyFromProficiency(currentProficiency);
           const isBelowTarget = DIFFICULTY_RANKS[selectedDifficulty as Difficulty] < DIFFICULTY_RANKS[targetDiff];
@@ -578,6 +550,16 @@ function PracticeContent() {
     }
   };
 
+  const handleSelect = (id: string) => {
+    if (!showFeedback) {
+      setSelectedAnswer(id);
+      // Think Mode off: submit immediately, passing answer directly to avoid stale state
+      if (!userThinkMode) {
+        handleSubmit(id);
+      }
+    }
+  };
+
   const handleNextQuestion = () => {
     setSelectedAnswer(null);
     setShowFeedback(false);
@@ -762,7 +744,7 @@ function PracticeContent() {
                     Ask AI
                   </Button>
                   <span className="text-xs font-bold text-slate-500">
-                    QUESTION 1/1
+                    SOAL #{sessionCount + 1}
                   </span>
                 </div>
               </div>
