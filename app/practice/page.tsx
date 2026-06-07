@@ -835,7 +835,7 @@ function PracticeContent() {
               <Button
                 id="submit-btn"
                 className={`w-full py-5 text-lg mt-8 ${!userThinkMode ? 'hidden' : ''}`}
-                onClick={handleSubmit}
+                onClick={() => handleSubmit()}
                 disabled={!selectedAnswer}
               >
                 Submit Answer
