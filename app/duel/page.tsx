@@ -294,7 +294,7 @@ export default function DuelHubPage() {
         />
       ) : activeTab === "teman" ? (
         <div className="w-full max-w-4xl mx-auto px-4 py-6">
-          <ActivityFeed userId={user.uid} />
+          <ActivityFeed userId={user?.uid ?? ""} />
         </div>
       ) : (
         <div className="w-full max-w-4xl mx-auto px-4 py-6">
