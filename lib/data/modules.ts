@@ -228,3 +228,5 @@ $$f'(1) = 12(1)^3 - 4(1) + 5 = 12 - 4 + 5 = 13$$`,
     ]
   }
 ];
+
+export const DOMAIN_KEYS: string[] = MODULES.map((m) => m.domainKey);
