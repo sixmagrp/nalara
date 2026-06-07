@@ -16,6 +16,7 @@ import {
   ToggleRight,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { IS_DEV } from "@/lib/env";
 
 const TOPICS = [
   "Penalaran Umum",
@@ -85,7 +86,6 @@ export default function AdminQuestionsPage() {
         .select("*")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      const IS_DEV = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
       const rawQuestions = (data || []) as Question[];
       if (rawQuestions.length === 0 && IS_DEV) {
         throw new Error("No questions in DB, falling back to local questions.csv");

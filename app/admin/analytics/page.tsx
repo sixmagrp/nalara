@@ -4,17 +4,11 @@ import { useState, useEffect } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import { RefreshCw, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { IS_DEV } from "@/lib/env";
+import { DOMAIN_KEYS } from "@/lib/modules";
 
-const DOMAINS = [
-  "Penalaran Umum",
-  "Pengetahuan Kuantitatif",
-  "Pemahaman Umum",
-  "PBM",
-  "Lit. Bahasa Indonesia",
-  "Lit. Bahasa Inggris",
-  "Penalaran Matematika",
-  "Matematika SMA",
-];
+// DOMAINS derived from DOMAIN_KEYS (imported above)
+const DOMAINS = DOMAIN_KEYS;
 
 interface DomainStat {
   domain: string;
@@ -49,7 +43,6 @@ export default function AdminAnalyticsPage() {
         );
       if (error) throw error;
 
-      const IS_DEV = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
       const rawUsers = data || [];
       const users = (rawUsers.length === 0 && IS_DEV) ? [
         {

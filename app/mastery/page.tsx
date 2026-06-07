@@ -30,21 +30,11 @@ import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { MODULES as MODULES_DATA } from "@/lib/modules";
+import { MODULES as MODULES_DATA, DOMAIN_KEYS } from "@/lib/modules";
+import { LEVELS } from "@/lib/data/levels";
 import DomainRadarChart from "@/components/DomainRadarChart";
 
-const LEVELS = [
-  { id: 1, name: "Foundations", icon: "🌱", prerequisites: "None", benefits: "Unlock basic arithmetic and logic puzzles." },
-  { id: 2, name: "Orbitals", icon: "🛰️", prerequisites: "Level 1 Mastery", benefits: "Unlock algebra fundamentals and geometric intuition." },
-  { id: 3, name: "Singularity", icon: "🕳️", prerequisites: "Level 2 Mastery", benefits: "Unlock advanced calculus and complex number systems." },
-  { id: 4, name: "Galactic Core", icon: "⚛️", prerequisites: "Level 3 Mastery", benefits: "Unlock quantum mechanics and particle physics models." },
-  { id: 5, name: "Nebula Flux", icon: "☁️", prerequisites: "Level 4 Mastery", benefits: "Unlock fluid dynamics and atmospheric modeling." },
-  { id: 6, name: "Pulsar Pulse", icon: "⚡", prerequisites: "Level 5 Mastery", benefits: "Unlock signal processing and information theory." },
-  { id: 7, name: "Event Horizon", icon: "🌌", prerequisites: "Level 6 Mastery", benefits: "Unlock general relativity and spacetime geometry." },
-  { id: 8, name: "Supernova", icon: "💥", prerequisites: "Level 7 Mastery", benefits: "Unlock nuclear physics and stellar evolution." },
-  { id: 9, name: "Quasar", icon: "💎", prerequisites: "Level 8 Mastery", benefits: "Unlock high-energy astrophysics and cosmic rays." },
-  { id: 10, name: "The Apex", icon: "👑", prerequisites: "Level 9 Mastery", benefits: "Unlock grand unified theories and ultimate mastery." },
-];
+// LEVELS imported from @/lib/data/levels
 
 const STARS = [...Array(40)].map((_, i) => ({
   id: i,
@@ -56,16 +46,7 @@ const STARS = [...Array(40)].map((_, i) => ({
   animationDelay: `${((i % 5) * 0.5) + 2}s`
 }));
 
-const MODULES_LIST = [
-  "Penalaran Umum",
-  "Pengetahuan Kuantitatif",
-  "Pemahaman Umum",
-  "PBM",
-  "Lit. Bahasa Indonesia",
-  "Lit. Bahasa Inggris",
-  "Penalaran Matematika",
-  "Matematika SMA"
-];
+// DOMAIN_KEYS derived from DOMAIN_KEYS (imported above)
 
 function getGlobalPercentile(points: number): string {
   if (points > 50000) return "Top 1%";
@@ -106,7 +87,7 @@ export default function MasteryPage() {
   const domainProficiency = userProfile?.domainProficiency || {};
   
   // Topic Analysis
-  const sortedTopics = MODULES_LIST
+  const sortedTopics = DOMAIN_KEYS
     .map(name => ({ name, val: Math.round(domainProficiency[name] || 0) }))
     .sort((a, b) => b.val - a.val);
 
@@ -181,7 +162,7 @@ export default function MasteryPage() {
               Idealnya berbentuk simetris — area yang mengempis adalah fokus latihan berikutnya.
             </p>
             <div className="space-y-2">
-              {[...MODULES_LIST]
+              {[...DOMAIN_KEYS]
                 .map(name => ({ name, val: Math.round(domainProficiency[name] || 0) }))
                 .sort((a, b) => b.val - a.val)
                 .map(({ name, val }) => (

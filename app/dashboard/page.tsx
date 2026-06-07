@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
@@ -8,11 +8,8 @@ import {
   BookOpen,
   Flame,
   Target,
-  PlayCircle,
-  BrainCircuit,
   MessageSquare,
   ChevronRight,
-  ChevronLeft,
   X,
   Trophy,
   Zap,
@@ -21,382 +18,30 @@ import {
   Check,
   CheckCircle2,
   Lock,
-  BarChart3,
-  ArrowUpRight,
   Award,
   Brain,
   Loader2,
 } from "lucide-react";
 import ActivityFeed from "@/components/dashboard/ActivityFeed";
-import { MODULES as MODULES_DATA } from "@/lib/modules";
+import { MODULES as MODULES_DATA, DOMAIN_KEYS } from "@/lib/modules";
+import { LEVELS } from "@/lib/data/levels";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/LanguageContext";
 import { InstallBanner } from "@/components/InstallBanner";
+import VideoSection from "@/components/features/dashboard/VideoSection";
+import QuickActionsSection from "@/components/features/dashboard/QuickActionsSection";
 
-const LEVELS = [
-  { id: 1, name: "Foundations", icon: "🌱", prerequisites: "None", benefits: "Unlock basic arithmetic and logic puzzles." },
-  { id: 2, name: "Orbitals", icon: "🛰️", prerequisites: "Level 1 Mastery", benefits: "Unlock algebra fundamentals and geometric intuition." },
-  { id: 3, name: "Singularity", icon: "🕳️", prerequisites: "Level 2 Mastery", benefits: "Unlock advanced calculus and complex number systems." },
-  { id: 4, name: "Galactic Core", icon: "⚛️", prerequisites: "Level 3 Mastery", benefits: "Unlock quantum mechanics and particle physics models." },
-  { id: 5, name: "Nebula Flux", icon: "☁️", prerequisites: "Level 4 Mastery", benefits: "Unlock fluid dynamics and atmospheric modeling." },
-  { id: 6, name: "Pulsar Pulse", icon: "⚡", prerequisites: "Level 5 Mastery", benefits: "Unlock signal processing and information theory." },
-  { id: 7, name: "Event Horizon", icon: "🌌", prerequisites: "Level 6 Mastery", benefits: "Unlock general relativity and spacetime geometry." },
-  { id: 8, name: "Supernova", icon: "💥", prerequisites: "Level 7 Mastery", benefits: "Unlock nuclear physics and stellar evolution." },
-  { id: 9, name: "Quasar", icon: "💎", prerequisites: "Level 8 Mastery", benefits: "Unlock high-energy astrophysics and cosmic rays." },
-  { id: 10, name: "The Apex", icon: "👑", prerequisites: "Level 9 Mastery", benefits: "Unlock grand unified theories and ultimate mastery." },
-];
+// LEVELS imported from @/lib/data/levels
 
-const VIDEOS = [
-  { id: "vDqOoI-4Z6M", title: "Kupas Tuntas Silogisme TIU", subject: "Penalaran Umum", duration: "12:45", views: "1.2M" },
-  { id: "vDqOoI-4Z6M", title: "Trik Cepat Aljabar UTBK", subject: "P. Kuantitatif", duration: "15:20", views: "850K" },
-  { id: "vDqOoI-4Z6M", title: "Analisis Jurnal Scientific SNBT", subject: "Lit. B. Inggris", duration: "10:15", views: "2.1M" },
-];
+// VideoSection and QuickActionsSection extracted to components/features/dashboard/
 
 
-function VideoSection() {
-  const { t } = useLanguage();
-  const sliderRef = useRef<HTMLDivElement>(null);
-  const isDragging = useRef(false);
-  const startX = useRef(0);
-  const scrollLeftValue = useRef(0); // Renamed to avoid confusion with internal scroll state
-  const didDrag = useRef(false);
-  const [activeVideo, setActiveVideo] = useState<typeof VIDEOS[0] | null>(null);
 
-  // Scroll Indicators State
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
 
-  const checkScroll = useCallback(() => {
-    if (!sliderRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = sliderRef.current;
-    setCanScrollLeft(scrollLeft > 10);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 10);
-  }, []);
-
-  useEffect(() => {
-    checkScroll();
-    window.addEventListener('resize', checkScroll);
-    return () => window.removeEventListener('resize', checkScroll);
-  }, [checkScroll]);
-
-  const onMouseDown = (e: React.MouseEvent) => {
-    isDragging.current = true;
-    didDrag.current = false;
-    startX.current = e.pageX - (sliderRef.current?.offsetLeft || 0);
-    scrollLeftValue.current = sliderRef.current?.scrollLeft || 0;
-  };
-
-  const onMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging.current || !sliderRef.current) return;
-    const x = e.pageX - sliderRef.current.offsetLeft;
-    const walk = x - startX.current;
-    if (Math.abs(walk) > 5) didDrag.current = true;
-    sliderRef.current.scrollLeft = scrollLeftValue.current - walk;
-    checkScroll();
-  };
-
-  const onMouseUp = () => { isDragging.current = false; };
-
-  const handleCardClick = (video: typeof VIDEOS[0]) => {
-    if (!didDrag.current) setActiveVideo(video);
-  };
-
-  return (
-    <>
-      <section className="space-y-4 relative group">
-        <div>
-          <p className="text-xs font-bold tracking-widest text-[#22C55E] uppercase">{t('dashboard.watchAndLearn')}</p>
-          <h3 className="text-xl font-bold text-slate-900 mt-0.5">{t('dashboard.recommendedForYou')}</h3>
-        </div>
-
-        {/* Indicators Overlay */}
-        <AnimatePresence>
-          {canScrollLeft && (
-            <motion.div 
-              key="video-left-indicator"
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              className="absolute left-0 bottom-[100px] z-20 pointer-events-none"
-            >
-              <div className="bg-white/40 backdrop-blur-md p-3 rounded-r-2xl border-y border-r border-white/20 shadow-xl shadow-green-100/20">
-                <ChevronLeft className="w-6 h-6 text-[#22C55E] opacity-60 flex-shrink-0" />
-              </div>
-            </motion.div>
-          )}
-          {canScrollRight && (
-            <motion.div 
-              key="video-right-indicator"
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 10 }}
-              className="absolute right-0 bottom-[100px] z-20 pointer-events-none"
-            >
-              <div className="bg-white/40 backdrop-blur-md p-3 rounded-l-2xl border-y border-l border-white/20 shadow-xl shadow-green-100/20">
-                <ChevronRight className="w-6 h-6 text-[#22C55E] opacity-60 flex-shrink-0" />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Draggable horizontal scroll — no scrollbar */}
-        <div
-          ref={sliderRef}
-          onMouseDown={onMouseDown}
-          onMouseMove={onMouseMove}
-          onMouseUp={onMouseUp}
-          onMouseLeave={onMouseUp}
-          onScroll={checkScroll}
-          className="flex gap-5 overflow-x-auto cursor-grab active:cursor-grabbing select-none"
-          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-        >
-          {VIDEOS.map((video, i) => (
-            <div
-              key={i}
-              onClick={() => handleCardClick(video)}
-              className="min-w-[300px] sm:min-w-[340px] bg-white rounded-2xl border border-[#E2F0E8] overflow-hidden group hover:shadow-xl hover:border-[#22C55E]/40 transition-all flex-shrink-0 cursor-pointer"
-            >
-              <div className="relative h-52 bg-slate-100 overflow-hidden">
-                <Image
-                  src={`https://img.youtube.com/vi/${video.id}/mqdefault.jpg`}
-                  alt={video.title}
-                  fill
-                  draggable={false}
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-14 h-14 bg-white/90 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                    <PlayCircle className="w-8 h-8 text-[#22C55E]" />
-                  </div>
-                </div>
-                <div className="absolute bottom-3 right-3 bg-black/80 text-white text-[10px] font-bold px-2 py-1 rounded-md">
-                  {video.duration}
-                </div>
-                <div className="absolute top-3 left-3 bg-[#22C55E] text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
-                  {video.subject}
-                </div>
-              </div>
-              <div className="p-5">
-                <h4 className="font-bold text-slate-900 group-hover:text-[#22C55E] transition-colors mb-1">
-                  {video.title}
-                </h4>
-                <p className="text-xs text-slate-400 font-medium">{video.views} views · 2 days ago</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* YouTube Popup Modal */}
-      <AnimatePresence>
-        {activeVideo && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActiveVideo(null)}
-            className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 28 }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-[#0f0f0f] rounded-3xl overflow-hidden w-full max-w-3xl shadow-2xl"
-            >
-              {/* 16:9 iframe */}
-              <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
-                <iframe
-                  className="absolute inset-0 w-full h-full"
-                  src={`https://www.youtube.com/embed/${activeVideo.id}?autoplay=1`}
-                  title={activeVideo.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-              {/* Info bar */}
-              <div className="flex items-center justify-between px-6 py-4 gap-4">
-                <div className="min-w-0">
-                  <h4 className="font-bold text-white text-base truncate">{activeVideo.title}</h4>
-                  <p className="text-slate-400 text-xs mt-0.5">{activeVideo.views} views · {activeVideo.duration}</p>
-                </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <a
-                    href={`https://www.youtube.com/watch?v=${activeVideo.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors"
-                  >
-                    <PlayCircle className="w-4 h-4" />
-                    Buka di YouTube
-                  </a>
-                  <button
-                    onClick={() => setActiveVideo(null)}
-                    className="w-9 h-9 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors"
-                  >
-                    <X className="w-4 h-4 text-white" />
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-}
-
-function QuickActionsSection() {
-  const { t } = useLanguage();
-  const sliderRef = useRef<HTMLDivElement>(null);
-  const isDragging = useRef(false);
-  const startX = useRef(0);
-  const scrollLeftValue = useRef(0);
-  const didDrag = useRef(false);
-  const router = useRouter();
-
-  // Scroll Indicators State
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-
-  const checkScroll = useCallback(() => {
-    if (!sliderRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = sliderRef.current;
-    setCanScrollLeft(scrollLeft > 10);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 10);
-  }, []);
-
-  useEffect(() => {
-    checkScroll();
-    // Re-check after a brief delay to ensure content is measured
-    const timer = setTimeout(checkScroll, 100);
-    window.addEventListener('resize', checkScroll);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('resize', checkScroll);
-    };
-  }, [checkScroll]);
-
-  const onMouseDown = (e: React.MouseEvent) => {
-    isDragging.current = true;
-    didDrag.current = false;
-    startX.current = e.pageX - (sliderRef.current?.offsetLeft || 0);
-    scrollLeftValue.current = sliderRef.current?.scrollLeft || 0;
-  };
-
-  const onMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging.current || !sliderRef.current) return;
-    const x = e.pageX - sliderRef.current.offsetLeft;
-    const walk = x - startX.current;
-    if (Math.abs(walk) > 5) didDrag.current = true;
-    sliderRef.current.scrollLeft = scrollLeftValue.current - walk;
-    checkScroll();
-  };
-
-  const onMouseUp = () => { isDragging.current = false; };
-
-  const handleCardClick = (e: React.MouseEvent, href: string) => {
-    if (didDrag.current) {
-      e.preventDefault();
-    } else {
-      router.push(href);
-    }
-  };
-
-  return (
-    <div className="md:col-span-3 relative group">
-      {/* Indicators Overlay */}
-      <AnimatePresence>
-        {canScrollLeft && (
-          <motion.div 
-            key="qa-left-indicator"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-20 pointer-events-none"
-          >
-            <div className="bg-white/40 backdrop-blur-md p-2 rounded-r-xl border-y border-r border-white/20 shadow-lg shadow-green-100/10">
-              <ChevronLeft className="w-5 h-5 text-[#22C55E] opacity-50" />
-            </div>
-          </motion.div>
-        )}
-        {canScrollRight && (
-          <motion.div 
-            key="qa-right-indicator"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 pointer-events-none"
-          >
-            <div className="bg-white/40 backdrop-blur-md p-2 rounded-l-xl border-y border-l border-white/20 shadow-lg shadow-green-100/10">
-              <ChevronRight className="w-5 h-5 text-[#22C55E] opacity-50" />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div 
-        ref={sliderRef}
-        onMouseDown={onMouseDown}
-        onMouseMove={onMouseMove}
-        onMouseUp={onMouseUp}
-        onMouseLeave={onMouseUp}
-        onScroll={checkScroll}
-        className="flex gap-3 overflow-x-auto cursor-grab active:cursor-grabbing select-none pb-2"
-        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-      >
-        {[
-          { href: "/practice",    icon: BrainCircuit, label: t('common.practice'),    sub: t('dashboard.jumpIn'),       iconBg: "bg-[#DCFCE7]",      iconColor: "text-[#22C55E]", featured: false },
-          { href: "/tryout",      icon: Target,       label: t('common.tryout'),       sub: t('dashboard.irtSystem'),    iconBg: "bg-[#E0F2FE]",      iconColor: "text-[#0EA5E9]", featured: false },
-          { href: "/leaderboard", icon: Trophy,       label: t('common.leaderboard'),  sub: t('dashboard.globalRanking'),iconBg: "bg-amber-50",       iconColor: "text-amber-500",  featured: false },
-          { href: "/duel",        icon: Zap,          label: "Duel 1v1",               sub: "Tantang siswa lain",         iconBg: "bg-[#22C55E]/20",   iconColor: "text-green-300",  featured: true  },
-          { href: "/mastery",     icon: BarChart3,    label: t('common.mastery'),      sub: t('dashboard.trackProgress'),iconBg: "bg-[#DCFCE7]",      iconColor: "text-[#22C55E]", featured: false },
-        ].map(({ href, icon: Icon, label, sub, iconBg, iconColor, featured }, i) => (
-          <motion.a
-            key={href}
-            href={href}
-            onClick={(e) => handleCardClick(e, href)}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.07, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -3, transition: { duration: 0.18 } }}
-            className={`min-w-[140px] flex-1 flex flex-col gap-3 p-4 rounded-2xl border transition-shadow cursor-pointer select-none ${
-              featured
-                ? "bg-[#1A2E1F] border-white/10 hover:shadow-[0_8px_24px_rgba(26,46,31,0.4)]"
-                : "bg-white border-[#E2F0E8] hover:border-[#22C55E]/40 hover:shadow-raised"
-            }`}
-          >
-            <div className={`w-10 h-10 ${iconBg} rounded-xl flex items-center justify-center`}>
-              <Icon className={`w-5 h-5 ${iconColor}`} />
-            </div>
-            <div>
-              <p className={`font-bold text-sm ${featured ? "text-white" : "text-slate-900"}`}>{label}</p>
-              <p className={`text-xs mt-0.5 ${featured ? "text-green-300/60" : "text-slate-400"}`}>{sub}</p>
-            </div>
-            <ArrowUpRight className={`w-4 h-4 mt-auto self-end ${featured ? "text-[#22C55E]" : "text-slate-300"}`} />
-          </motion.a>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-const MODULES_LIST = [
-  "Penalaran Umum",
-  "Pengetahuan Kuantitatif",
-  "Pemahaman Umum",
-  "PBM",
-  "Lit. Bahasa Indonesia",
-  "Lit. Bahasa Inggris",
-  "Penalaran Matematika",
-  "Matematika SMA"
-];
+// MODULES_LIST derived from DOMAIN_KEYS (imported above)
 
 export default function DashboardPage() {
   const { user, metadata, loading } = useAuth();
@@ -411,7 +56,7 @@ export default function DashboardPage() {
   const weakTopics = useMemo(() => {
     if (!userProfile) return [];
     const proficiencies: any = userProfile.domainProficiency || {};
-    return MODULES_LIST
+    return DOMAIN_KEYS
       .map(topic => ({ topic, proficiency: Math.round((proficiencies[topic] as number) || 0) }))
       .sort((a, b) => a.proficiency - b.proficiency)
       .slice(0, 3);
@@ -1328,3 +973,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   

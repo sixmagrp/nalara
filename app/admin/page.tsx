@@ -12,6 +12,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { IS_DEV } from "@/lib/env";
 
 interface PlatformStats {
   totalUsers: number;
@@ -51,7 +52,6 @@ export default function AdminOverviewPage() {
         );
       if (error) throw error;
 
-      const IS_DEV = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
       const rawUsers = data || [];
       const users = (rawUsers.length === 0 && IS_DEV) ? [
         {

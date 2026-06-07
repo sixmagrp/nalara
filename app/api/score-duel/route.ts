@@ -1,20 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-async function logActivityAdmin(
-  supabase: ReturnType<typeof createAdminClient>,
-  actorId: string,
-  type: string,
-  metadata: Record<string, any>,
-  targetId?: string
-) {
-  await supabase.from("activity_feed").insert({
-    actor_id: actorId,
-    activity_type: type,
-    metadata,
-    ...(targetId ? { target_id: targetId } : {}),
-  });
-}
+import { logActivity } from "@/lib/services/feed";
 
 export async function POST(req: Request) {
   try {
@@ -214,24 +200,24 @@ export async function POST(req: Request) {
 
     if (p1Id) {
       const p1Type = !p2Id || winnerId === p1Id ? "duel_win" : (winnerId === null ? "duel_draw" : "duel_loss");
-      await logActivityAdmin(supabase, p1Id, p1Type, {
+      await logActivity(p1Id, p1Type, {
         opponent: p2Name,
         score: p1Score,
         opponent_score: p2Score,
         subtest,
         duel_id: sessionId,
-      }, p2Id ?? undefined);
+      }, p2Id ?? undefined, supabase);
     }
 
     if (p2Id) {
       const p2Type = winnerId === p2Id ? "duel_win" : (winnerId === null ? "duel_draw" : "duel_loss");
-      await logActivityAdmin(supabase, p2Id, p2Type, {
+      await logActivity(p2Id, p2Type, {
         opponent: p1Name,
         score: p2Score,
         opponent_score: p1Score,
         subtest,
         duel_id: sessionId,
-      }, p1Id);
+      }, p1Id, supabase);
     }
 
     return NextResponse.json({

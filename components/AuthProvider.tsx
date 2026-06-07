@@ -10,6 +10,7 @@ import {
   legacyMetadataToDbPatch,
   profileToLegacyMetadata,
 } from "@/lib/types";
+import { IS_DEV } from "@/lib/env";
 
 interface AuthContextType {
   user: AppUser | null;
@@ -50,9 +51,7 @@ const AuthContext = createContext<AuthContextType>({
 
 export const useAuth = () => useContext(AuthContext);
 
-// IS_DEV: hanya aktif di localhost. Di production selalu false.
-// Mock profile hanya untuk dev tanpa koneksi Supabase sama sekali.
-const IS_DEV = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+// IS_DEV imported from @/lib/env — see that file for definition.
 
 const MOCK_USER: AppUser = {
   uid: "mock-user-id-12345",

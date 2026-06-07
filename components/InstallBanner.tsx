@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Download, X } from "lucide-react";
-import { useInstallPrompt } from "@/lib/useInstallPrompt";
+import { useInstallPrompt } from "@/hooks/use-install-prompt";
 
 export function InstallBanner() {
   const { canInstall, isInstalled, install } = useInstallPrompt();
