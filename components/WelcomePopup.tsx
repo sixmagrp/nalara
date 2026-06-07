@@ -3,9 +3,9 @@
 import { useState, useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
-import WelcomeCard from "./WelcomeCard";
+import WelcomeCard from "@/components/welcome/WelcomeCard";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/lib/supabase/client";
+import { createClient } from "@/lib/supabase/client";
 
 interface WelcomeCardConfig {
   id: string;
@@ -42,6 +42,7 @@ export default function WelcomePopup({
   // Build cards based on conditions
   useEffect(() => {
     const buildCards = async () => {
+      const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
@@ -142,6 +143,8 @@ export default function WelcomePopup({
 
   // Handle dismiss
   const handleDismiss = async () => {
+    const supabase = createClient();
+    
     // Mark feature as seen if it's a new feature
     if (hasNewFeature) {
       const { data: { session } } = await supabase.auth.getSession();

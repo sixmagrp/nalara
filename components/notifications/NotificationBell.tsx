@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase/client";
+import { createClient } from "@/lib/supabase/client";
 import NotificationPanel from "./NotificationPanel";
 import { Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -9,11 +9,13 @@ import { cn } from "@/lib/utils";
 export default function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const supabase = createClient();
 
   // Fetch initial unread count
   useEffect(() => {
     const fetchUnreadCount = async () => {
       try {
+        const supabase = createClient();
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) return;
 
@@ -36,6 +38,7 @@ export default function NotificationBell() {
   // Subscribe to real-time notifications
   useEffect(() => {
     const subscribeToNotifications = async () => {
+      const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 

@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase/client";
+import { createClient } from "@/lib/supabase/client";
 import NotificationItem from "./NotificationItem";
-import { Button } from "@/components/ui/button";
 import { X, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -29,12 +28,14 @@ export default function NotificationPanel({ isOpen, onClose }: NotificationPanel
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const supabase = createClient();
 
   useEffect(() => {
     if (!isOpen) return;
     
     const fetchNotifications = async () => {
       try {
+        const supabase = createClient();
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) return;
 
@@ -63,6 +64,7 @@ export default function NotificationPanel({ isOpen, onClose }: NotificationPanel
 
   const handleMarkAsRead = async (id: string) => {
     try {
+      const supabase = createClient();
       await supabase
         .from("notifications")
         .update({ read_at: new Date().toISOString() })
@@ -79,6 +81,7 @@ export default function NotificationPanel({ isOpen, onClose }: NotificationPanel
 
   const handleMarkAllAsRead = async () => {
     try {
+      const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
@@ -181,9 +184,9 @@ export default function NotificationPanel({ isOpen, onClose }: NotificationPanel
             <div className="p-4 text-center text-gray-500 py-8">
               <p className="mb-4">Tidak ada pesan baru</p>
               <Link href="/chat">
-                <Button variant="outline" size="sm">
+                <button className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm font-medium">
                   Buka Chat
-                </Button>
+                </button>
               </Link>
             </div>
           )}

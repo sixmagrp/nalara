@@ -49,17 +49,20 @@ export default function DashboardPage() {
   const router = useRouter();
   const { t } = useLanguage();
   const [selectedLevel, setSelectedLevel] = useState<any>(null);
-  const [showWelcomePopup, setShowWelcomePopup] = useState(true);
+  const [showWelcomePopup, setShowWelcomePopup] = useState(() => {
+    // Check if popup was dismissed today
+    if (typeof window !== 'undefined') {
+      const dismissedDate = localStorage.getItem("welcome_popup_dismissed_date");
+      const today = new Date().toDateString();
+      if (dismissedDate === today || sessionStorage.getItem("welcome_popup_dismissed")) {
+        return false;
+      }
+    }
+    return true;
+  });
   const userProfile = metadata;
   useEffect(() => {
     if (!loading && !user) router.push("/auth");
-    
-    // Check if popup was dismissed today
-    const dismissedDate = localStorage.getItem("welcome_popup_dismissed_date");
-    const today = new Date().toDateString();
-    if (dismissedDate === today || sessionStorage.getItem("welcome_popup_dismissed")) {
-      setShowWelcomePopup(false);
-    }
   }, [user, loading, router]);
 
   const weakTopics = useMemo(() => {

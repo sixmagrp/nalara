@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase/client";
+import { createClient } from "@/lib/supabase/client";
 import NotificationItem from "@/components/notifications/NotificationItem";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -24,10 +24,12 @@ export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [filter, setFilter] = useState<FilterType>("all");
   const [loading, setLoading] = useState(true);
+  const supabase = createClient();
 
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
+        const supabase = createClient();
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) return;
 
@@ -56,6 +58,7 @@ export default function NotificationsPage() {
 
   const handleMarkAsRead = async (id: string) => {
     try {
+      const supabase = createClient();
       await supabase
         .from("notifications")
         .update({ read_at: new Date().toISOString() })
@@ -71,6 +74,7 @@ export default function NotificationsPage() {
 
   const handleMarkAllAsRead = async () => {
     try {
+      const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 

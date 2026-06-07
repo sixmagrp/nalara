@@ -1,8 +1,21 @@
 import Link from "next/link";
-import { formatDistanceToNow } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+
+// Simple time formatter
+const formatTimeAgo = (dateStr: string): string => {
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+  
+  if (diffMins < 1) return 'Baru saja';
+  if (diffMins < 60) return `${diffMins}m`;
+  if (diffHours < 24) return `${diffHours}h`;
+  if (diffDays < 7) return `${diffDays}d`;
+  return date.toLocaleDateString('id-ID');
+};
 
 interface NotificationItemProps {
   id: string;
@@ -39,10 +52,7 @@ export default function NotificationItem({
   onAction,
 }: NotificationItemProps) {
   const isUnread = !read_at;
-  const timeAgo = formatDistanceToNow(new Date(created_at), {
-    addSuffix: false,
-    locale: idLocale,
-  });
+  const timeAgo = formatTimeAgo(created_at);
 
   const handleClick = () => {
     if (isUnread && onMarkAsRead) {
