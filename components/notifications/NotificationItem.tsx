@@ -94,7 +94,6 @@ export default function NotificationItem({
           {title}
         </p>
         {body && <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mt-1">{body}</p>}
-        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{timeAgo}</p>
       </div>
 
       {/* Time badge */}
@@ -104,7 +103,7 @@ export default function NotificationItem({
 
   if (action_url) {
     return (
-      <Link href={action_url} onClick={() => handleClick()}>
+      <Link href={action_url}>
         {content}
       </Link>
     );

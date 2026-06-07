@@ -37,12 +37,13 @@ export default function NotificationBell() {
 
   // Subscribe to real-time notifications
   useEffect(() => {
+    let channelRef: ReturnType<typeof supabase.channel> | null = null;
+
     const subscribeToNotifications = async () => {
-      const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      const channel = supabase
+      channelRef = supabase
         .channel(`notifications:${session.user.id}`)
         .on(
           "postgres_changes",
@@ -52,7 +53,7 @@ export default function NotificationBell() {
             table: "notifications",
             filter: `user_id=eq.${session.user.id}`,
           },
-          (payload) => {
+          () => {
             setUnreadCount((prev) => prev + 1);
           }
         )
@@ -71,14 +72,14 @@ export default function NotificationBell() {
           }
         )
         .subscribe();
-
-      return () => {
-        channel.unsubscribe();
-      };
     };
 
     subscribeToNotifications();
-  }, []);
+
+    return () => {
+      channelRef?.unsubscribe();
+    };
+  }, [supabase]);
 
   return (
     <>
