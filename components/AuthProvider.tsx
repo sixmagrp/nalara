@@ -234,11 +234,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = async (redirectTo?: string) => {
     const callbackUrl = new URL("/auth/callback", window.location.origin);
-    if (redirectTo) callbackUrl.searchParams.set("next", redirectTo);
+    if (redirectTo?.startsWith("/") && !redirectTo.startsWith("//")) {
+      callbackUrl.searchParams.set("next", redirectTo);
+    }
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: callbackUrl.toString(),
+        skipBrowserRedirect: false,
       },
     });
   };
