@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NALARA — Product Brief</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --green: #22C55E;
+    --green-dark: #16A34A;
+    --forest: #1A2E1F;
+    --bg: #F7FEFB;
+    --mint: #DCFCE7;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* COVER */
+  .cover {
+    background: linear-gradient(135deg, var(--forest) 0%, #0f4c25 60%, #22C55E 100%);
+    color: white;
+    padding: 80px 60px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: rgba(34,197,94,0.1);
+    border-radius: 50%;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 350px; height: 350px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: rgba(34,197,94,0.25);
+    border: 1px solid rgba(34,197,94,0.5);
+    color: #86efac;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+  .cover h1 {
+    font-size: 72px;
+    font-weight: 900;
+    letter-spacing: -3px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .cover-tagline {
+    font-size: 20px;
+    color: #86efac;
+    font-weight: 500;
+    margin-bottom: 40px;
+  }
+  .cover-meta {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .cover-meta-item {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+  }
+  .cover-meta-item span {
+    display: block;
+    font-weight: 700;
+    color: white;
+    font-size: 15px;
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 60px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  section:last-child { border-bottom: none; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green-dark);
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--forest);
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+  }
+
+  h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--forest);
+    margin: 28px 0 10px;
+  }
+
+  p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 14px;
+    line-height: 1.75;
+  }
+
+  strong { color: var(--text); }
+
+  /* HIGHLIGHT BOX */
+  .highlight {
+    background: var(--mint);
+    border-left: 4px solid var(--green);
+    border-radius: 0 12px 12px 0;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+  .highlight p { margin: 0; color: var(--forest); font-weight: 500; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 24px 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin: 24px 0; }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .card-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+  .card h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 6px;
+  }
+  .card p {
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* STAT CARDS */
+  .stat-card {
+    background: var(--forest);
+    color: white;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+  }
+  .stat-card .num {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--green);
+    letter-spacing: -1px;
+  }
+  .stat-card .label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    background: var(--mint);
+    color: var(--green-dark);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    margin: 3px;
+  }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 14px;
+  }
+  th {
+    background: var(--forest);
+    color: white;
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+  th:first-child { border-radius: 10px 0 0 0; }
+  th:last-child { border-radius: 0 10px 0 0; }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+  }
+  tr:hover td { background: var(--mint); }
+  td strong { color: var(--text); }
+
+  /* TIMELINE */
+  .timeline { margin: 24px 0; }
+  .timeline-item {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .timeline-dot {
+    width: 36px;
+    height: 36px;
+    background: var(--green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .timeline-content h4 {
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 4px;
+  }
+  .timeline-content p {
+    font-size: 13px;
+    margin: 0;
+  }
+
+  /* USER PERSONA */
+  .persona {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .persona::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--green), var(--green-dark));
+  }
+  .persona-avatar {
+    font-size: 40px;
+    margin-bottom: 12px;
+  }
+  .persona h4 {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--forest);
+    margin-bottom: 4px;
+  }
+  .persona-role {
+    font-size: 12px;
+    color: var(--green-dark);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .persona p { font-size: 13px; margin-bottom: 8px; }
+  .persona-pains { margin-top: 16px; }
+  .persona-pains h5 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .pain-item {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .pain-item::before { content: '⚠️'; font-size: 12px; }
+
+  /* FEATURE ROW */
+  .feature-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+  .feature-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--mint);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .feature-text h4 { font-size: 15px; font-weight: 700; color: var(--forest); margin-bottom: 4px; }
+  .feature-text p { font-size: 13px; margin: 0; }
+
+  /* FOOTER */
+  .doc-footer {
+    background: var(--forest);
+    color: white;
+    padding: 40px 60px;
+    text-align: center;
+  }
+  .doc-footer p { color: rgba(255,255,255,0.5); font-size: 13px; margin: 0; }
+  .doc-footer strong { color: var(--green); }
+
+  /* PRINT */
+  @media print {
+    .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div style="max-width:900px; margin:0 auto; position:relative; z-index:1;">
+    <div class="cover-badge">Product Brief · v1.0</div>
+    <h1>NALARA</h1>
+    <p class="cover-tagline">Platform Persiapan UTBK Berbasis Gamifikasi untuk Generasi Z Indonesia</p>
+    <div class="cover-meta">
+      <div class="cover-meta-item">Dokumen<span>Product Overview</span></div>
+      <div class="cover-meta-item">Versi<span>1.0.0</span></div>
+      <div class="cover-meta-item">Tanggal<span>Juni 2026</span></div>
+      <div class="cover-meta-item">Status<span>🟢 Active Development</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- WHAT IS NALARA -->
+<div class="container">
+<section>
+  <div class="section-label">01 · Tentang Platform</div>
+  <h2>Apa itu NALARA?</h2>
+  <p><strong>NALARA</strong> adalah platform digital persiapan UTBK/SNBT (Ujian Tulis Berbasis Komputer / Seleksi Nasional Berbasis Tes) yang menggabungkan <strong>adaptive learning</strong> dengan mekanisme <strong>gamifikasi mendalam</strong>. Platform ini dirancang untuk membantu siswa SMA kelas 12 dan peserta gap year di Indonesia mempersiapkan ujian masuk perguruan tinggi negeri (PTN) dengan cara yang lebih menyenangkan, konsisten, dan terukur.</p>
+
+  <div class="highlight">
+    <p>💡 <strong>One-liner:</strong> NALARA mengubah proses belajar UTBK yang melelahkan menjadi pengalaman seperti bermain game — dengan streaks harian, duel antar teman, badge, level, dan analitik mendalam — sehingga siswa belajar lebih konsisten tanpa terasa seperti "belajar".</p>
+  </div>
+
+  <p>Nama <strong>NALARA</strong> terinspirasi dari <em>Nalanda</em> — universitas tertua di dunia yang berdiri di India pada abad ke-5, simbol puncak pencarian ilmu pengetahuan. Mascot platform ini adalah seekor <strong>gurita (octopus)</strong> yang melambangkan kecerdasan multidimensi, adaptasi, dan rasa ingin tahu — nilai-nilai inti yang ingin ditanamkan pada setiap pengguna.</p>
+
+  <div class="grid-3">
+    <div class="stat-card">
+      <div class="num">8</div>
+      <div class="label">Domain UTBK</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">10+</div>
+      <div class="label">Fitur Aktif</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">25+</div>
+      <div class="label">Badge & Achievement</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM STATEMENT -->
+<section>
+  <div class="section-label">02 · Masalah</div>
+  <h2>Problem Statement</h2>
+  <p>Persiapan UTBK adalah salah satu momen paling kritis dalam hidup siswa Indonesia — hasilnya menentukan apakah mereka diterima di PTN impian atau tidak. Namun, cara belajar konvensional yang tersedia saat ini penuh dengan friksi:</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">😩</div>
+      <h4>Belajar Terasa Membosankan & Monoton</h4>
+      <p>Mengerjakan ribuan soal tanpa umpan balik langsung, tanpa progress yang terlihat, dan tanpa reward membuat motivasi siswa cepat anjlok.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📉</div>
+      <h4>Konsistensi Belajar Sangat Sulit Dijaga</h4>
+      <p>Tanpa struktur harian dan sistem akuntabilitas, sebagian besar siswa hanya belajar intensif menjelang ujian (cramming) — metode yang terbukti tidak efektif.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🤷</div>
+      <h4>Tidak Tahu Kelemahan Diri</h4>
+      <p>Platform latihan konvensional tidak memberikan analitik yang cukup. Siswa tidak tahu domain mana yang paling lemah dan harus difokuskan.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">💸</div>
+      <h4>Bimbel Mahal & Tidak Fleksibel</h4>
+      <p>Bimbingan belajar tatap muka (Ganesha, Primagama, dll.) biayanya tinggi dan tidak dapat diakses 24/7. Banyak siswa dari keluarga menengah bawah tidak bisa menjangkaunya.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏝️</div>
+      <h4>Belajar Sendiri Terasa Sepi</h4>
+      <p>Tidak ada komponen sosial. Tidak ada yang mengajak kompetisi, tidak ada teman belajar, tidak ada rasa "kita bareng-bareng berjuang".</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <h4>Soal Tidak Adaptif terhadap Level User</h4>
+      <p>Siswa dipaksa mengerjakan soal dengan tingkat kesulitan yang sama, padahal setiap orang memiliki profil kemampuan yang berbeda di setiap domain.</p>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <p>🔍 <strong>Core Insight:</strong> Masalah utama bukan kurangnya materi belajar — internet sudah penuh materi. Masalah utamanya adalah <strong>motivasi, konsistensi, dan sistem umpan balik</strong> yang membuat siswa terus belajar setiap hari.</p>
+  </div>
+</section>
+
+<!-- TARGET USER -->
+<section>
+  <div class="section-label">03 · Pengguna</div>
+  <h2>Target User</h2>
+  <p>NALARA dirancang untuk tiga segmen pengguna utama:</p>
+
+  <div class="grid-3" style="margin-bottom:32px;">
+    <div class="persona">
+      <div class="persona-avatar">👨‍🎓</div>
+      <h4>Arif, 17 tahun</h4>
+      <div class="persona-role">Primary · Siswa Kelas 12</div>
+      <p>Siswa SMA jurusan IPA, ingin masuk Teknik Informatika UI. Aktif di media sosial, terbiasa dengan game mobile dan konten TikTok. Belajar di sela-sela jadwal padat.</p>
+      <div class="persona-pains">
+        <h5>Pain Points</h5>
+        <div class="pain-item">Tidak konsisten belajar, sering overthinking</div>
+        <div class="pain-item">Tidak tahu harus mulai dari mana</div>
+        <div class="pain-item">Terpengaruh teman yang tidak serius</div>
+        <div class="pain-item">Takut gagal dan stress tinggi</div>
+      </div>
+    </div>
+    <div class="persona">
+      <div class="persona-avatar">👩‍💻</div>
+      <h4>Sinta, 19 tahun</h4>
+      <div class="persona-role">Primary · Gap Year Warrior</div>
+      <p>Tahun lalu gagal UTBK, sekarang belajar mandiri. Punya waktu lebih banyak tapi motivasinya fluktuatif. Butuh struktur dan komunitas untuk tetap on-track.</p>
+      <div class="persona-pains">
+        <h5>Pain Points</h5>
+        <div class="pain-item">Motivasi mudah drop tanpa tekanan sekolah</div>
+        <div class="pain-item">Biaya bimbel tidak terjangkau</div>
+        <div class="pain-item">Merasa tertinggal dari teman yang sudah kuliah</div>
+        <div class="pain-item">Tidak ada benchmark kemampuan diri</div>
+      </div>
+    </div>
+    <div class="persona">
+      <div class="persona-avatar">👨‍👩‍👦</div>
+      <h4>Pak Budi, 45 tahun</h4>
+      <div class="persona-role">Secondary · Orang Tua</div>
+      <p>Orang tua yang mengharapkan anaknya masuk PTN favorit. Tidak punya banyak waktu untuk mengawasi belajar anaknya. Ingin platform yang bisa dibuktikan efektivitasnya.</p>
+      <div class="persona-pains">
+        <h5>Pain Points</h5>
+        <div class="pain-item">Tidak tahu seberapa serius anak belajar</div>
+        <div class="pain-item">Biaya bimbel terlalu mahal</div>
+        <div class="pain-item">Khawatir anaknya buang waktu di HP</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Demografis Target</h3>
+  <div class="grid-2">
+    <div>
+      <table>
+        <tr><th colspan="2">Profil Pengguna</th></tr>
+        <tr><td>Usia</td><td><strong>16–20 tahun</strong></td></tr>
+        <tr><td>Lokasi</td><td><strong>Seluruh Indonesia (focus Jawa)</strong></td></tr>
+        <tr><td>Jenjang</td><td><strong>SMA Kelas 11–12, Gap Year</strong></td></tr>
+        <tr><td>Device</td><td><strong>Mobile-first (Android/iOS)</strong></td></tr>
+        <tr><td>Behavior</td><td><strong>Daily active, social media heavy</strong></td></tr>
+      </table>
+    </div>
+    <div>
+      <table>
+        <tr><th colspan="2">Market Context</th></tr>
+        <tr><td>Peserta UTBK/th</td><td><strong>~900.000 siswa</strong></td></tr>
+        <tr><td>Daya tampung PTN</td><td><strong>~200.000 kursi (~22%)</strong></td></tr>
+        <tr><td>Persaingan</td><td><strong>Sangat ketat (4,5:1)</strong></td></tr>
+        <tr><td>Pengguna Bimbel</td><td><strong>~60% siswa kelas 12</strong></td></tr>
+        <tr><td>TAM Edtech Indo</td><td><strong>$3.5B (2025)</strong></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- GOALS -->
+<section>
+  <div class="section-label">04 · Tujuan</div>
+  <h2>Goals & Objectives</h2>
+
+  <h3>🎯 Tujuan Utama Platform</h3>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot">🧠</div>
+      <div class="timeline-content">
+        <h4>Tingkatkan Kualitas Belajar</h4>
+        <p>Bantu siswa memahami profil kemampuan mereka di 8 domain UTBK secara real-time dan arahkan mereka ke soal yang tepat sesuai level — tidak terlalu mudah, tidak terlalu sulit (Zone of Proximal Development).</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">🔥</div>
+      <div class="timeline-content">
+        <h4>Bangun Kebiasaan Belajar Harian</h4>
+        <p>Melalui streak sistem, daily challenge, dan reminder — jadikan belajar 10 menit/hari bersama NALARA sebagai ritual wajib, bukan beban. Target: 70% pengguna aktif memiliki streak >7 hari.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">🏆</div>
+      <div class="timeline-content">
+        <h4>Ciptakan Motivasi Intrinsik via Kompetisi Sosial</h4>
+        <p>Leaderboard, duel PvP, dan student card publik membuat belajar terasa kompetitif dan sosial — mendorong motivasi ekstrinsik yang secara bertahap berubah menjadi intrinsik.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">📊</div>
+      <div class="timeline-content">
+        <h4>Berikan Analitik yang Bisa Ditindaklanjuti</h4>
+        <p>Domain radar chart, akurasi per domain, dan recommendation engine berbasis AI memastikan setiap siswa tahu persis di mana harus fokus — bukan belajar membabi buta.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">💰</div>
+      <div class="timeline-content">
+        <h4>Jadikan Akses Belajar Berkualitas Lebih Terjangkau</h4>
+        <p>Alternatif bimbel konvensional yang mahal dengan fitur adaptif dan AI tutoring yang dapat diakses dari smartphone kapan saja dan di mana saja.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>📈 Success Metrics (KPI)</h3>
+  <table>
+    <tr>
+      <th>Kategori</th>
+      <th>Metrik</th>
+      <th>Target</th>
+    </tr>
+    <tr>
+      <td><strong>Engagement</strong></td>
+      <td>DAU/MAU Ratio</td>
+      <td>> 40%</td>
+    </tr>
+    <tr>
+      <td><strong>Retention</strong></td>
+      <td>D7 Retention</td>
+      <td>> 50%</td>
+    </tr>
+    <tr>
+      <td><strong>Learning</strong></td>
+      <td>Avg. Questions Answered/User/Day</td>
+      <td>> 10 soal</td>
+    </tr>
+    <tr>
+      <td><strong>Streak</strong></td>
+      <td>% user dengan streak ≥ 7 hari</td>
+      <td>> 35%</td>
+    </tr>
+    <tr>
+      <td><strong>Competition</strong></td>
+      <td>Duel sessions per week</td>
+      <td>> 2/user</td>
+    </tr>
+    <tr>
+      <td><strong>Quality</strong></td>
+      <td>Avg. accuracy improvement (30 days)</td>
+      <td>> +15%</td>
+    </tr>
+    <tr>
+      <td><strong>Growth</strong></td>
+      <td>NPS Score</td>
+      <td>> 50</td>
+    </tr>
+  </table>
+</section>
+
+<!-- VALUE PROPOSITION -->
+<section>
+  <div class="section-label">05 · Nilai</div>
+  <h2>Value Proposition</h2>
+
+  <div class="highlight">
+    <p>🚀 <strong>Untuk siswa yang ingin masuk PTN terbaik Indonesia</strong>, NALARA adalah satu-satunya platform persiapan UTBK yang menggunakan <strong>gamifikasi level Duolingo</strong> dikombinasikan dengan <strong>adaptive AI learning</strong> — sehingga belajar terasa seperti bermain game, bukan kerja keras.</p>
+  </div>
+
+  <h3>Diferensiasi vs. Kompetitor</h3>
+  <table>
+    <tr>
+      <th>Fitur</th>
+      <th>NALARA</th>
+      <th>Zenius</th>
+      <th>Ruangguru</th>
+      <th>Bimbel Konvensional</th>
+    </tr>
+    <tr>
+      <td><strong>Adaptive Difficulty</strong></td>
+      <td>✅ Auto per domain</td>
+      <td>❌</td>
+      <td>⚠️ Terbatas</td>
+      <td>❌</td>
+    </tr>
+    <tr>
+      <td><strong>Gamifikasi Mendalam</strong></td>
+      <td>✅ Level, badge, gems, duel</td>
+      <td>❌</td>
+      <td>⚠️ Basic</td>
+      <td>❌</td>
+    </tr>
+    <tr>
+      <td><strong>PvP Duel Real-time</strong></td>
+      <td>✅</td>
+      <td>❌</td>
+      <td>❌</td>
+      <td>❌</td>
+    </tr>
+    <tr>
+      <td><strong>Domain Radar Chart</strong></td>
+      <td>✅ 8 domain UTBK</td>
+      <td>⚠️</td>
+      <td>⚠️</td>
+      <td>❌</td>
+    </tr>
+    <tr>
+      <td><strong>Daily Challenge Harian</strong></td>
+      <td>✅ Seeded, rotate domain</td>
+      <td>❌</td>
+      <td>⚠️</td>
+      <td>❌</td>
+    </tr>
+    <tr>
+      <td><strong>AI Tutor</strong></td>
+      <td>✅ Gemini-powered</td>
+      <td>❌</td>
+      <td>⚠️</td>
+      <td>❌</td>
+    </tr>
+    <tr>
+      <td><strong>Harga</strong></td>
+      <td>Freemium</td>
+      <td>Berbayar</td>
+      <td>Berbayar</td>
+      <td>Mahal (Rp 3–10jt/th)</td>
+    </tr>
+  </table>
+</section>
+
+<!-- FITUR -->
+<section>
+  <div class="section-label">06 · Fitur</div>
+  <h2>Fitur Utama</h2>
+
+  <div class="grid-2">
+    <div class="feature-row">
+      <div class="feature-icon">📚</div>
+      <div class="feature-text">
+        <h4>Adaptive Practice</h4>
+        <p>Latihan soal 8 domain UTBK dengan difficulty yang otomatis menyesuaikan profisiensi user. Soal diambil dari bank ribuan soal, dirotasi agar tidak repetitif.</p>
+      </div>
+    </div>
+    <div class="feature-row">
+      <div class="feature-icon">🔥</div>
+      <div class="feature-text">
+        <h4>Daily Challenge</h4>
+        <p>5 soal eksklusif per hari yang rotate domain sesuai hari dalam seminggu. Reward 30 gems untuk nilai sempurna. Reset tiap tengah malam WIB.</p>
+      </div>
+    </div>
+    <div class="feature-row">
+      <div class="feature-icon">⚔️</div>
+      <div class="feature-text">
+        <h4>Duel PvP Real-time</h4>
+        <p>Tantang pengguna lain dalam pertarungan soal 10 pertanyaan. Pilih domain spesifik. Menang dapat gems + XP, kalah dapat consolation gems.</p>
+      </div>
+    </div>
+    <div class="feature-row">
+      <div class="feature-icon">🏆</div>
+      <div class="feature-text">
+        <h4>Leaderboard + Zone of Competition</h4>
+        <p>Lihat ranking global + "zona kompetisi" yang menampilkan 5 rank di atas dan 5 rank di bawah user — selalu merasa reachable.</p>
+      </div>
+    </div>
+    <div class="feature-row">
+      <div class="feature-icon">🕸️</div>
+      <div class="feature-text">
+        <h4>Domain Radar Chart</h4>
+        <p>Visualisasi kemampuan 8 domain UTBK sebagai radar — user bisa melihat "shape" kemampuan mereka dan tahu domain mana yang paling lemah.</p>
+      </div>
+    </div>
+    <div class="feature-row">
+      <div class="feature-icon">🎖️</div>
+      <div class="feature-text">
+        <h4>Badge & Achievement System</h4>
+        <p>25+ badge di 8 kategori (streak, ekonomi, level, grind, akurasi, mastery, tryout, secret). Badge unlock dirayakan dengan animasi full-screen.</p>
+      </div>
+    </div>
+    <div class="feature-row">
+      <div class="feature-icon">📊</div>
+      <div class="feature-text">
+        <h4>Before/After Accuracy Screen</h4>
+        <p>Setelah setiap 10 soal, tampilkan perubahan akurasi dan domain proficiency — beri user bukti nyata bahwa mereka berkembang dalam satu sesi.</p>
+      </div>
+    </div>
+    <div class="feature-row">
+      <div class="feature-icon">🤖</div>
+      <div class="feature-text">
+        <h4>AI Tutor (Gemini)</h4>
+        <p>Asisten belajar berbasis Gemini AI yang bisa menjawab pertanyaan tentang materi UTBK, menjelaskan konsep, dan memberikan tips belajar personal.</p>
+      </div>
+    </div>
+    <div class="feature-row">
+      <div class="feature-icon">🎓</div>
+      <div class="feature-text">
+        <h4>Scholar's Path</h4>
+        <p>Visualisasi peta belajar bergaya Duolingo dengan 10 level, 4 chapter (Fondasi → Apex). Setiap node bisa diklik untuk latihan atau assessment.</p>
+      </div>
+    </div>
+    <div class="feature-row">
+      <div class="feature-icon">🎥</div>
+      <div class="feature-text">
+        <h4>Video Learning Module</h4>
+        <p>8 modul video pelajaran dengan transcript, dukungan LaTeX untuk rumus matematika, dan pelacak progres lesson yang divisualisasikan di dashboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAMIFIKASI -->
+<section>
+  <div class="section-label">07 · Gamifikasi</div>
+  <h2>Sistem Gamifikasi</h2>
+  <p>NALARA menerapkan <strong>psychology-driven gamification</strong> yang dirancang untuk menciptakan loop motivasi yang self-sustaining:</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">⭐</div>
+      <h4>Points & Level System (10 Level)</h4>
+      <p>Poin diperoleh dari setiap soal yang dijawab benar. Level yang lebih tinggi memberikan multiplier poin dan gems (L1: 1.0x → L20: 2.0x). Setiap level up dirayakan dengan confetti dan suara.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">💎</div>
+      <h4>Gem Economy</h4>
+      <p>Mata uang in-app yang diperoleh dari latihan, streak milestone, duel, dan daily challenge. Digunakan untuk membeli streak freeze, tema eksklusif, dan tryout premium.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔥</div>
+      <h4>Streak System (WIB)</h4>
+      <p>Belajar ≥10 soal per hari = +1 streak. Milestone streak (5, 7, 10, 25, 100 hari) memberikan bonus gems. Streak Freeze mencegah streak putus jika skip 1 hari.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <h4>Zone of Proximal Development</h4>
+      <p>Difficulty soal otomatis disesuaikan: profisiensi &lt;35% → Easy, 35-69% → Medium, ≥70% → Hard. Sistem adaptif per domain memastikan user selalu di "sweet spot" tantangan.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <h4>Zeigarnik Effect</h4>
+      <p>Module progress bar ("7/10 lesson selesai") selalu terlihat di dashboard — memanfaatkan efek psikologis bahwa otak tidak bisa melepaskan tugas yang belum selesai.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎪</div>
+      <h4>Social Competition</h4>
+      <p>Leaderboard publik, student card yang bisa dishare, dan duel PvP menciptakan kompetisi sosial positif yang mendorong motivasi ekstrinsik → intrinsik.</p>
+    </div>
+  </div>
+
+  <h3>Reward Breakdown</h3>
+  <table>
+    <tr>
+      <th>Aksi</th>
+      <th>Poin</th>
+      <th>Gems</th>
+      <th>Trigger Lain</th>
+    </tr>
+    <tr>
+      <td>Jawab Benar (Easy)</td>
+      <td>100</td>
+      <td>1 💎</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>Jawab Benar (Medium)</td>
+      <td>250</td>
+      <td>2 💎</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>Jawab Benar (Hard)</td>
+      <td>500</td>
+      <td>5 💎</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>Daily Challenge Sempurna</td>
+      <td>—</td>
+      <td>30 💎</td>
+      <td>Badge check</td>
+    </tr>
+    <tr>
+      <td>Duel Win</td>
+      <td>200 + akurasi bonus</td>
+      <td>50 + 25 bonus 💎</td>
+      <td>Duel streak++</td>
+    </tr>
+    <tr>
+      <td>Duel Loss</td>
+      <td>40</td>
+      <td>10 💎</td>
+      <td>Tetap dapat reward</td>
+    </tr>
+    <tr>
+      <td>Streak Milestone (10 hari)</td>
+      <td>—</td>
+      <td>50 💎</td>
+      <td>Badge unlock</td>
+    </tr>
+    <tr>
+      <td>Streak Milestone (100 hari)</td>
+      <td>—</td>
+      <td>1.000 💎</td>
+      <td>Badge unlock</td>
+    </tr>
+  </table>
+</section>
+
+<!-- TECH STACK -->
+<section>
+  <div class="section-label">08 · Teknologi</div>
+  <h2>Tech Stack</h2>
+
+  <div class="grid-2">
+    <div>
+      <h3>Frontend</h3>
+      <div>
+        <span class="tag">Next.js 15 (App Router)</span>
+        <span class="tag">React 19</span>
+        <span class="tag">TypeScript</span>
+        <span class="tag">Tailwind CSS v4</span>
+        <span class="tag">Framer Motion</span>
+        <span class="tag">KaTeX</span>
+        <span class="tag">Lucide Icons</span>
+        <span class="tag">PWA</span>
+      </div>
+
+      <h3>Backend & Database</h3>
+      <div>
+        <span class="tag">Supabase (PostgreSQL)</span>
+        <span class="tag">Supabase Auth</span>
+        <span class="tag">Supabase Realtime</span>
+        <span class="tag">Next.js API Routes</span>
+      </div>
+    </div>
+    <div>
+      <h3>AI & Services</h3>
+      <div>
+        <span class="tag">Google Gemini AI</span>
+        <span class="tag">Papa Parse (CSV)</span>
+      </div>
+
+      <h3>Deployment & Infrastructure</h3>
+      <div>
+        <span class="tag">Vercel</span>
+        <span class="tag">Supabase Cloud</span>
+        <span class="tag">PWA (Service Worker)</span>
+        <span class="tag">WIB Timezone (UTC+7)</span>
+      </div>
+
+      <h3>Arsitektur</h3>
+      <div>
+        <span class="tag">Server Components</span>
+        <span class="tag">Client Components</span>
+        <span class="tag">Real-time Subscriptions</span>
+        <span class="tag">Adaptive Learning Engine</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section>
+  <div class="section-label">09 · Roadmap</div>
+  <h2>Roadmap & Fitur Potensial</h2>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-icon">✅</div>
+      <h4>Sudah Live (v1.0)</h4>
+      <p style="font-size:12px; line-height:1.8;">
+        ✅ Adaptive Practice<br>
+        ✅ Daily Challenge<br>
+        ✅ PvP Duel + Domain Selection<br>
+        ✅ Leaderboard + Zone of Competition<br>
+        ✅ Domain Radar Chart<br>
+        ✅ Badge System + Unlock Modal<br>
+        ✅ Level + Gem Economy<br>
+        ✅ Before/After Accuracy Screen<br>
+        ✅ Module Progress Bar<br>
+        ✅ Scholar's Path<br>
+        ✅ AI Tutor (Gemini)<br>
+        ✅ Video Learning
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔨</div>
+      <h4>Prioritas Berikutnya (v1.1)</h4>
+      <p style="font-size:12px; line-height:1.8;">
+        🔲 Weekly Progress Notification<br>
+        🔲 Push notification harian<br>
+        🔲 Guild / Study Group<br>
+        🔲 Tournament Mode<br>
+        🔲 Tryout UTBK Full Simulation<br>
+        🔲 Referral Program<br>
+        🔲 Dark Mode<br>
+        🔲 Offline Practice Mode
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🚀</div>
+      <h4>Jangka Panjang (v2.0)</h4>
+      <p style="font-size:12px; line-height:1.8;">
+        🔲 Native App (iOS + Android)<br>
+        🔲 AI Personalized Learning Path<br>
+        🔲 Live Group Study Session<br>
+        🔲 Parent Dashboard<br>
+        🔲 Content Creator Tools<br>
+        🔲 Premium Subscription Model<br>
+        🔲 B2B (Sekolah, Bimbel)
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- DOMAIN UTBK -->
+<section>
+  <div class="section-label">10 · Konten</div>
+  <h2>8 Domain UTBK yang Dicakup</h2>
+
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Domain</th>
+      <th>Deskripsi</th>
+      <th>Tipe Soal</th>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td><strong>Penalaran Umum</strong></td>
+      <td>Kemampuan berpikir logis dan analitis</td>
+      <td>Logika, pola, inferensi</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><strong>Pengetahuan Kuantitatif</strong></td>
+      <td>Kemampuan aritmetika dan konsep matematika dasar</td>
+      <td>Hitung, rasio, persentase</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><strong>Pemahaman Umum</strong></td>
+      <td>Pengetahuan umum tentang sains, sosial, budaya</td>
+      <td>Multiple choice, faktual</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><strong>PBM (Membaca & Menulis)</strong></td>
+      <td>Pemahaman bacaan dan kemampuan menulis</td>
+      <td>Reading comprehension, EYD</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><strong>Literasi Bahasa Indonesia</strong></td>
+      <td>Pemahaman teks berbahasa Indonesia</td>
+      <td>Analisis teks, inferensi</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td><strong>Literasi Bahasa Inggris</strong></td>
+      <td>Pemahaman teks berbahasa Inggris</td>
+      <td>Reading, vocabulary, grammar</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td><strong>Penalaran Matematika</strong></td>
+      <td>Matematika terapan dan pemecahan masalah</td>
+      <td>Word problems, data interpretation</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td><strong>Matematika SMA</strong></td>
+      <td>Matematika lanjutan (kalkulus, aljabar, geometri)</td>
+      <td>Soal formal, LaTeX rendering</td>
+    </tr>
+  </table>
+</section>
+
+</div><!-- /container -->
+
+<!-- FOOTER -->
+<div class="doc-footer">
+  <p><strong>NALARA</strong> — Platform Persiapan UTBK Berbasis Gamifikasi</p>
+  <p style="margin-top:8px;">Dokumen ini dibuat otomatis berdasarkan analisis codebase · Juni 2026 · Confidential</p>
+</div>
+
+</body>
+</html>

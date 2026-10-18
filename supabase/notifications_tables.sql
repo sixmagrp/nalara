@@ -59,3 +59,6 @@ INSERT INTO feature_flags (id, title, description, cta_label, cta_url, active) V
   ('chat_launch_v1', 'Chat Feature Launch', 'Fitur Chat sudah hadir! Sekarang kamu bisa kirim pesan ke teman yang saling follow.', 'Coba Sekarang', '/chat', true),
   ('activity_feed_v1', 'Activity Feed Update', 'Lihat aktivitas teman-teman kamu di satu tempat!', 'Lihat Aktivitas', '/activity', true)
 ON CONFLICT DO NOTHING;
+
+-- Enable Realtime for notification subscriptions
+ALTER PUBLICATION supabase_realtime ADD TABLE public.notifications;

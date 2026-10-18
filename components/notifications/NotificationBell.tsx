@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
 import NotificationPanel from "./NotificationPanel";
 import { Bell } from "lucide-react";
@@ -9,10 +9,14 @@ import { cn } from "@/lib/utils";
 export default function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
-  const supabase = createClient();
+  const supabaseRef = useRef<ReturnType<typeof createClient> | null>(null);
+  if (!supabaseRef.current) supabaseRef.current = createClient();
+  const supabase = supabaseRef.current;
 
   // Fetch initial unread count
   useEffect(() => {
+    let active = true;
+
     const fetchUnreadCount = async () => {
       try {
         const supabase = createClient();
@@ -26,24 +30,29 @@ export default function NotificationBell() {
           .is("read_at", null);
 
         if (error) throw error;
-        setUnreadCount(count || 0);
+        if (active) setUnreadCount(count || 0);
       } catch (error) {
         console.error("Error fetching unread count:", error);
       }
     };
 
     fetchUnreadCount();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Subscribe to real-time notifications
   useEffect(() => {
+    let active = true;
     let channelRef: ReturnType<typeof supabase.channel> | null = null;
 
     const subscribeToNotifications = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
+      if (!active || !session) return;
 
-      channelRef = supabase
+      const channel = supabase
         .channel(`notifications:${session.user.id}`)
         .on(
           "postgres_changes",
@@ -54,7 +63,7 @@ export default function NotificationBell() {
             filter: `user_id=eq.${session.user.id}`,
           },
           () => {
-            setUnreadCount((prev) => prev + 1);
+            if (active) setUnreadCount((prev) => prev + 1);
           }
         )
         .on(
@@ -66,18 +75,23 @@ export default function NotificationBell() {
             filter: `user_id=eq.${session.user.id}`,
           },
           (payload) => {
-            if (payload.new.read_at && !payload.old.read_at) {
+            if (active && payload.new.read_at && !payload.old.read_at) {
               setUnreadCount((prev) => Math.max(0, prev - 1));
             }
           }
-        )
-        .subscribe();
+        );
+
+      // Store the channel before subscribe so cleanup can always remove it.
+      channelRef = channel;
+      if (active) channel.subscribe();
+      else await supabase.removeChannel(channel);
     };
 
     subscribeToNotifications();
 
     return () => {
-      channelRef?.unsubscribe();
+      active = false;
+      if (channelRef) void supabase.removeChannel(channelRef);
     };
   }, [supabase]);
 

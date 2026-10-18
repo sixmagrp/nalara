@@ -10,7 +10,6 @@ import {
   legacyMetadataToDbPatch,
   profileToLegacyMetadata,
 } from "@/lib/types";
-import { IS_DEV } from "@/lib/env";
 
 interface AuthContextType {
   user: AppUser | null;
@@ -53,68 +52,8 @@ export const useAuth = () => useContext(AuthContext);
 
 // IS_DEV imported from @/lib/env — see that file for definition.
 
-const MOCK_USER: AppUser = {
-  uid: "mock-user-id-12345",
-  email: "mockscholar@nalara.edu",
-  displayName: "Mock Scholar",
-  photoURL: "https://api.dicebear.com/7.x/avataaars/svg?seed=MockScholar&backgroundColor=131b2e",
-};
-
-const DEFAULT_MOCK_PROFILE: UserProfile = {
-  id: "mock-user-id-12345",
-  email: "mockscholar@nalara.edu",
-  display_name: "Mock Scholar",
-  photo_url: "https://api.dicebear.com/7.x/avataaars/svg?seed=MockScholar&backgroundColor=131b2e",
-  role: "admin",
-  gems: 1000,
-  streak_count: 5,
-  daily_questions_done: 2,
-  total_questions_done: 50,
-  total_points: 3500,
-  accuracy: 85,
-  current_level: 3,
-  mastery: 45,
-  learning_path_progress: 30,
-  domain_proficiency: {
-    "Penalaran Umum": 60,
-    "Pengetahuan Kuantitatif": 40,
-    "Pemahaman Umum": 20,
-    "PBM": 30,
-    "Lit. Bahasa Indonesia": 80,
-    "Lit. Bahasa Inggris": 50,
-    "Penalaran Matematika": 10,
-    "Matematika SMA": 5,
-  },
-  inventory: {
-    streakFreezes: 2,
-    unlockedThemes: ["default"],
-    unlockedTryouts: ["snbt-2024-1"],
-  },
-  earned_secret_badges: ["alpha_tester"],
-  card_config: {
-    themeId: "default",
-    badgeIds: ["alpha_tester"],
-  },
-  is_public_card: true,
-  completed_lessons: {
-    "01": [1, 2],
-  },
-  preferences: {
-    thinkMode: true,
-    tryoutScores: {
-      "snbt-2024-1": 680,
-    },
-    dailyStats: {},
-  },
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
-};
-
 function sessionToAppUser(session: Session | null, profile: UserProfile | null): AppUser | null {
-  if (IS_DEV && !session) {
-    return MOCK_USER;
-  }
-  if (!session?.user) return null;
+if (!session?.user) return null;
   return {
     uid: session.user.id,
     email: session.user.email || null,
@@ -264,16 +203,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else {
         // No session/user
         if (mounted) {
-          if (IS_DEV) {
-            const stored = localStorage.getItem("nalara_mock_profile");
-            let mockP: UserProfile;
-            try { mockP = stored ? JSON.parse(stored) : DEFAULT_MOCK_PROFILE; }
-            catch { mockP = DEFAULT_MOCK_PROFILE; }
-            if (!stored) localStorage.setItem("nalara_mock_profile", JSON.stringify(DEFAULT_MOCK_PROFILE));
-            setProfile(mockP);
-          } else {
-            setProfile(null);
-          }
+          setProfile(null);
           stillLoadingRef.current = false;
           setLoading(false);
         }
@@ -347,24 +277,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (Object.keys(dbPatch).length === 0) return;
 
     // ─────────────────────────────────────────────────────────────────────────
-    // FIX #2: Pisahkan path dev (localStorage) dan production (Supabase).
-    // Sebelumnya, ketika session null (akibat race condition), production juga
-    // masuk ke path ini dan return diam-diam tanpa menyimpan apapun ke DB.
-    // ─────────────────────────────────────────────────────────────────────────
-
-    if (IS_DEV && !session?.user) {
-      // Dev-only: simpan ke localStorage sebagai mock
-      if (profile) {
-        const updatedProfile = { ...profile, ...dbPatch } as UserProfile;
-        setProfile(updatedProfile);
-        localStorage.setItem("nalara_mock_profile", JSON.stringify(updatedProfile));
-      }
-      return;
-    }
-
-    // Production: harus ada session. Jika tidak ada, throw agar caller tahu.
     if (!session?.user) {
-      throw new Error("[UPDATEPROFILE] No active session — user must be logged in to save data.");
+      throw new Error("[UPDATEPROFILE] No active Supabase session. Please sign in before saving profile changes.");
     }
 
     const { data, error, status } = await supabase
