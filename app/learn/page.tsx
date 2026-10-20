@@ -1,23 +1,11 @@
 "use client";
 
 import Link from 'next/link';
-import { Clock, Play, BrainCircuit, CheckCircle2 } from 'lucide-react';
+import { Clock, Play, CheckCircle2, ChevronRight } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { MODULES, ModuleData } from '@/lib/modules';
-
-// Per-module gradient cover themes
-const MODULE_THEMES: Record<string, string> = {
-  "01": "from-blue-900 via-blue-800 to-slate-900",
-  "02": "from-cyan-900 via-sky-800 to-blue-900",
-  "03": "from-amber-800 via-orange-800 to-orange-900",
-  "04": "from-teal-800 via-emerald-800 to-teal-900",
-  "05": "from-rose-800 via-pink-800 to-rose-900",
-  "06": "from-violet-900 via-purple-800 to-violet-900",
-  "07": "from-[#1A2E1F] via-emerald-900 to-[#0D1F15]",
-  "08": "from-orange-800 via-red-800 to-orange-900",
-};
 
 // Sum lesson durations → formatted string
 function getTotalDuration(module: ModuleData): string {
@@ -44,7 +32,6 @@ function Skeleton() {
 export default function LearnPage() {
   const { user, metadata, loading: authLoading } = useAuth();
   const router = useRouter();
-  const domainProficiency = metadata?.domainProficiency || {};
   const completedMap = (metadata?.completedLessons as Record<string, number[]>) || {};
 
   useEffect(() => {
@@ -55,121 +42,77 @@ export default function LearnPage() {
 
   return (
     <div className="font-sans pb-20">
+      <div className="mx-auto w-full max-w-[1240px] px-4 py-6 sm:px-6 sm:py-8 md:px-10">
+        <header className="mb-6 rounded-2xl border border-[var(--border)] bg-white p-5 shadow-card sm:mb-8 sm:p-7">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--brand-800)]">NALARA · UTBK</p>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">Learning Path</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            Pelajari materi secara bertahap dan lanjutkan dari progres terakhir.
+          </p>
+        </header>
 
-      {/* ── Top Banner ── */}
-      <div className="bg-white border-b border-[#E2F0E8] px-6 py-8 text-center">
-        <p className="text-[#4B6B57] text-[15px] max-w-2xl mx-auto leading-relaxed">
-          Percepat persiapan UTBK dengan modul yang dirancang secara adaptif.
-          Setiap perjalanan membawa kamu dari pemahaman dasar ke kemampuan master.
-        </p>
-      </div>
-
-      <div className="w-full max-w-[1240px] mx-auto px-6 py-8 md:px-10">
-
-        {/* ── Section Title ── */}
-        <div className="mb-7">
-          <h2 className="text-2xl font-black text-[#0D1F15]">Modul yang Kamu Ikuti</h2>
-          <p className="text-[#4B6B57] text-sm mt-1">Lanjutkan belajar dari pelajaran terakhirmu</p>
+        <div className="mb-4 flex flex-col gap-1 sm:mb-5">
+          <h2 className="text-lg font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">Modul belajar</h2>
+          <p className="text-sm text-[var(--text-secondary)]">Pilih modul untuk melihat materi dan pelajarannya.</p>
         </div>
 
-        {/* ── Module Grid ── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 2xl:grid-cols-3">
           {MODULES.map(module => {
-            const gradient = MODULE_THEMES[module.id] || MODULE_THEMES["01"];
-            const prof     = Math.round(domainProficiency[module.domainKey] || 0);
-            const done     = completedMap[module.id]?.length || 0;
-            const dur      = getTotalDuration(module);
-            const Icon     = module.icon;
+            const done = Math.min(completedMap[module.id]?.length || 0, module.totalLessons);
+            const progress = module.totalLessons > 0 ? Math.round((done / module.totalLessons) * 100) : 0;
+            const dur = getTotalDuration(module);
+            const Icon = module.icon;
+            const complete = module.totalLessons > 0 && done >= module.totalLessons;
 
             return (
-              <div
+              <Link
                 key={module.id}
-                className="bg-white rounded-2xl overflow-hidden border border-[#E2F0E8] shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 group"
+                href={`/learn/${module.id}`}
+                className="group relative flex min-w-0 flex-col rounded-2xl border border-[var(--border)] bg-white p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transform-none motion-reduce:transition-none sm:p-5"
               >
-                {/* ── Cover ── */}
-                <div className={`relative h-48 bg-gradient-to-br ${gradient} overflow-hidden`}>
-                  {/* Large translucent icon */}
-                  <div className="absolute inset-0 flex items-center justify-center opacity-[0.07] pointer-events-none">
-                    <Icon className="w-56 h-56" />
+                <div className="absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-[var(--brand-600)]" aria-hidden="true" />
+                <div className="flex min-w-0 items-start gap-3">
+                  <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-100)] text-[var(--brand-800)]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-
-                  {/* Status chips — top left */}
-                  <div className="absolute top-3 left-3 flex gap-1.5">
-                    {module.status === 'featured' && (
-                      <span className="bg-white/90 backdrop-blur-sm text-[#0D1F15] text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
-                        Unggulan
-                      </span>
-                    )}
-                    {prof === 100 && (
-                      <span className="bg-[#22C55E]/90 backdrop-blur-sm text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1">
-                        <CheckCircle2 className="w-2.5 h-2.5" /> Selesai
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Nalara branding — top right */}
-                  <div className="absolute top-3 right-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-3 py-1 flex items-center gap-1.5">
-                    <BrainCircuit className="w-3 h-3 text-white/80" />
-                    <span className="text-white/80 text-[10px] font-black tracking-wider">Nalara</span>
-                  </div>
-
-                  {/* Title overlay — bottom */}
-                  <div className="absolute bottom-0 left-0 right-0 px-4 py-3 bg-gradient-to-t from-black/65 to-transparent">
-                    <p className="text-white/55 text-[9px] font-bold uppercase tracking-[0.18em] mb-0.5">
-                      Modul {module.id}
-                    </p>
-                    <h3 className="text-white font-black text-base leading-tight group-hover:text-green-200 transition-colors">
-                      {module.title}
-                    </h3>
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[var(--surface-subtle)] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">Modul {module.id}</span>
+                      {module.status === 'featured' && (
+                        <span className="rounded-full bg-[var(--brand-100)] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--brand-800)]">Unggulan</span>
+                      )}
+                      {complete && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--brand-100)] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--brand-800)]">
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> Selesai
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-base font-bold leading-snug text-[var(--text-primary)] sm:text-lg">{module.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)] line-clamp-2">{module.description}</p>
                   </div>
                 </div>
 
-                {/* ── Card Body ── */}
-                <div className="p-5">
-                  {/* Duration + CTA row */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-1.5 text-[#4B6B57] text-sm">
-                      <Clock className="w-4 h-4" />
-                      <span className="font-medium">{dur}</span>
-                    </div>
-                    <Link
-                      href={`/learn/${module.id}`}
-                      className="bg-[#22C55E] hover:bg-[#16A34A] text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors active:scale-95"
-                    >
-                      <Play className="w-3.5 h-3.5 fill-white" />
-                      {prof > 0 ? 'Lanjutkan' : 'Mulai Belajar'}
-                    </Link>
+                <div className="mt-4 rounded-xl bg-[var(--surface-subtle)] px-3 py-2.5">
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">Pelajaran selesai</span>
+                    <span className="shrink-0 text-sm font-bold tabular-nums text-[var(--text-primary)]">{done}/{module.totalLessons}</span>
                   </div>
+                  <div role="progressbar" aria-label={`Pelajaran selesai: ${done} dari ${module.totalLessons}`} aria-valuemin={0} aria-valuemax={module.totalLessons} aria-valuenow={done} className="h-2 overflow-hidden rounded-full bg-[var(--neutral-200)]">
+                    <div className="h-full rounded-full bg-[var(--brand-600)] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                    <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{dur}</span>
+                    <span>{module.domainKey}</span>
+                  </div>
+                </div>
 
-                  {/* Description */}
-                  <p className="text-[#4B6B57] text-sm leading-relaxed mb-4">
-                    {module.description}
-                  </p>
-
-                  {/* Progress bar — only if started */}
-                  {prof > 0 && (
-                    <div className="mb-4">
-                      <div className="flex justify-between text-[10px] font-bold text-[#4B6B57] mb-1.5">
-                        <span>{done} dari {module.totalLessons} pelajaran</span>
-                        <span className="text-[#22C55E]">{prof}%</span>
-                      </div>
-                      <div className="flex gap-1">
-                        {[...Array(module.totalLessons)].map((_, i) => (
-                          <div
-                            key={i}
-                            className={`h-1 flex-1 rounded-full ${i < done ? 'bg-[#22C55E]' : 'bg-[#E2F0E8]'}`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Domain tag */}
-                  <span className="inline-block text-[11px] border border-[#E2F0E8] text-[#4B6B57] px-2.5 py-1 rounded-full font-medium">
-                    {module.domainKey}
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
+                  <span className="text-sm font-semibold text-[var(--brand-800)]">{done > 0 ? 'Lanjutkan belajar' : 'Mulai belajar'}</span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--brand-100)] text-[var(--brand-800)] transition-transform group-hover:translate-x-0.5" aria-hidden="true">
+                    {done > 0 ? <Play className="h-3.5 w-3.5 fill-current" /> : <ChevronRight className="h-4 w-4" />}
                   </span>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>

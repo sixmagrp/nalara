@@ -61,7 +61,8 @@ export default function DashboardPage() {
     if (!userProfile) return [];
     const proficiencies: any = userProfile.domainProficiency || {};
     return DOMAIN_KEYS
-      .map(topic => ({ topic, proficiency: Math.round((proficiencies[topic] as number) || 0) }))
+      .filter(topic => typeof proficiencies[topic] === "number")
+      .map(topic => ({ topic, proficiency: Math.round(proficiencies[topic] as number) }))
       .sort((a, b) => a.proficiency - b.proficiency)
       .slice(0, 3);
   }, [userProfile]);
@@ -95,7 +96,8 @@ export default function DashboardPage() {
         desc: lang === "id" ? "Latihan bertahap untuk meningkatkan ketepatan menjawab." : "Practice steadily to improve answer accuracy.",
         icon: Archery,
         tag: lang === "id" ? "Latihan" : "Practice",
-        metricLabel: lang === "id" ? "akurasi" : "accuracy",
+        metricLabel: lang === "id" ? "Akurasi latihan" : "Practice accuracy",
+        metricValue: `${accuracy}%`,
         iconBg: "bg-amber-100", iconColor: "text-amber-600",
         accent: "border-l-amber-400", progress: accuracy, progressColor: "bg-amber-400",
         href: "/practice"
@@ -107,7 +109,8 @@ export default function DashboardPage() {
         desc: lang === "id" ? "Kerjakan lebih banyak soal untuk melatih pengenalan pola." : "Answer more questions to practice pattern recognition.",
         icon: Flash,
         tag: lang === "id" ? "Konsistensi" : "Consistency",
-        metricLabel: lang === "id" ? "menuju 50 soal" : "toward 50 questions",
+        metricLabel: lang === "id" ? "Soal latihan" : "Practice questions",
+        metricValue: `${Math.min(totalQuestions, 50)}/50`,
         iconBg: "bg-[#DCFCE7]", iconColor: "text-[#15803D]",
         accent: "border-l-[#22C55E]", progress: Math.round((totalQuestions / 50) * 100), progressColor: "bg-[#15803D]",
         href: "/practice"
@@ -116,17 +119,19 @@ export default function DashboardPage() {
     weakTopics.slice(0, 2).forEach(({ topic, proficiency }) => {
       options.push({
         title: topic,
-        desc: lang === "id" ? `Akurasi latihan ${proficiency}% — lanjutkan latihan untuk membangun pemahaman.` : `${proficiency}% practice accuracy — continue practicing to build understanding.`,
+        desc: lang === "id" ? `Skor penguasaan topik ${proficiency}/100. Latihan lagi untuk memperkuat pemahaman.` : `Topic mastery score ${proficiency}/100. Practice to strengthen your understanding.`,
         icon: BrainElectricity,
         tag: lang === "id" ? "Latihan" : "Practice",
-        metricLabel: lang === "id" ? "indikator topik" : "topic indicator",
+        metricLabel: lang === "id" ? "Skor penguasaan topik" : "Topic mastery score",
+        metricValue: `${proficiency}/100`,
         iconBg: "bg-[#DCFCE7]", iconColor: "text-[#16A34A]",
         accent: "border-l-[#16A34A]", progress: proficiency, progressColor: "bg-[#15803D]",
         href: `/practice?topic=${encodeURIComponent(topic)}`
       });
     });
     const weakModules = MODULES_DATA
-      .map(m => ({ ...m, proficiency: Math.round((domainProficiency[m.domainKey] as number) || 0) }))
+      .filter(m => typeof domainProficiency[m.domainKey] === "number")
+      .map(m => ({ ...m, proficiency: Math.round(domainProficiency[m.domainKey] as number) }))
       .sort((a, b) => a.proficiency - b.proficiency);
     weakModules.slice(0, 2).forEach(m => {
       options.push({
@@ -134,7 +139,8 @@ export default function DashboardPage() {
         desc: lang === "id" ? "Tinjau kembali materi untuk memperkuat pemahaman." : "Review the material to strengthen your understanding.",
         icon: Book,
         tag: lang === "id" ? "Materi" : "Study",
-        metricLabel: lang === "id" ? "progres modul" : "module progress",
+        metricLabel: lang === "id" ? "Skor penguasaan topik" : "Topic mastery score",
+        metricValue: `${m.proficiency}/100`,
         iconBg: "bg-slate-100", iconColor: "text-slate-600",
         accent: "border-l-slate-400", progress: m.proficiency, progressColor: "bg-slate-400",
         href: `/learn/${m.id}`
@@ -407,9 +413,9 @@ export default function DashboardPage() {
 
       {/* ── Recommendations ── */}
       <section className="space-y-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h3 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               {t('dashboard.improvementOptions')}
             </h3>
             <span className="px-2.5 py-1 bg-[var(--brand-100)] text-[var(--brand-800)] text-xs font-semibold rounded-full">{t('dashboard.aiRecommended')}</span>
@@ -418,42 +424,52 @@ export default function DashboardPage() {
             {t('dashboard.fullReport')} <ChevronRight className="w-3 h-3" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-4">
           {improvementOptions.map((opt, i) => (
             <Link
               href={opt.href}
               key={i}
-              className={`group relative bg-white border border-[var(--border)] border-l-4 ${opt.accent} rounded-2xl p-4 sm:p-5 flex items-start gap-4 hover:shadow-raised hover:border-r-[var(--border)] hover:border-t-[var(--border)] hover:border-b-[var(--border)] transition-all active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]`}
+              className="group relative min-w-0 rounded-2xl border border-[var(--border)] bg-white p-4 sm:p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-raised active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transform-none motion-reduce:transition-none"
             >
-              {/* Icon */}
-              <div className={`w-11 h-11 rounded-xl ${opt.iconBg} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
-                <opt.icon className={`w-5 h-5 ${opt.iconColor}`} strokeWidth={1.8} aria-hidden="true" />
-              </div>
-
-              {/* Content */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className={`text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full ${opt.iconBg} ${opt.iconColor}`}>
-                    {opt.tag}
-                  </span>
+              <div className={`absolute inset-x-0 top-0 h-1 rounded-t-2xl ${opt.progressColor}`} aria-hidden="true" />
+              <div className="flex min-w-0 items-start gap-3">
+                <div className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${opt.iconBg}`}>
+                  <opt.icon className={`h-5 w-5 ${opt.iconColor}`} strokeWidth={1.8} aria-hidden="true" />
                 </div>
-                <h4 className="font-bold text-sm text-[var(--text-primary)] truncate">{opt.title}</h4>
-                <p className="text-sm text-[var(--text-secondary)] mt-0.5 line-clamp-2">{opt.desc}</p>
 
-                {opt.metricLabel && (
-                  <>
-                    <div className="mt-3 h-1.5 bg-[var(--neutral-100)] rounded-full overflow-hidden" aria-hidden="true">
-                      <div
-                        className={`h-full rounded-full transition-all duration-700 ${opt.progressColor}`}
-                        style={{ width: `${Math.max(3, Math.min(100, opt.progress))}%` }}
-                      />
-                    </div>
-                    <p className="text-xs text-[var(--text-secondary)] font-medium mt-1">{opt.progress}% · {opt.metricLabel}</p>
-                  </>
-                )}
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className={`inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] ${opt.iconBg} ${opt.iconColor}`}>
+                    {opt.tag}
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-[var(--neutral-400)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--brand-800)]" aria-hidden="true" />
+                  </div>
+                  <h4 className="text-base font-bold leading-snug text-[var(--text-primary)]">{opt.title}</h4>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)] line-clamp-2">{opt.desc}</p>
+                </div>
               </div>
 
-              <ChevronRight className="w-4 h-4 text-[var(--text-secondary)] group-hover:text-[var(--brand-800)] shrink-0 mt-1 transition-colors" />
+              {opt.metricLabel && (
+                <div className="mt-4 rounded-xl bg-[var(--surface-subtle)] px-3 py-2.5">
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">{opt.metricLabel}</span>
+                    <span className="shrink-0 text-sm font-bold tabular-nums text-[var(--text-primary)]">{opt.metricValue}</span>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-label={`${opt.metricLabel}: ${opt.metricValue}`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.max(0, Math.min(100, opt.progress))}
+                    className="h-2 overflow-hidden rounded-full bg-[var(--neutral-200)]"
+                  >
+                      <div
+                        className={`h-full rounded-full transition-[width] duration-500 ease-out ${opt.progressColor} motion-reduce:transition-none`}
+                        style={{ width: `${Math.max(0, Math.min(100, opt.progress))}%` }}
+                      />
+                  </div>
+                </div>
+              )}
             </Link>
           ))}
         </div>

@@ -607,7 +607,7 @@ function PracticeContent() {
   }
 
   return (
-    <div className="w-full max-w-[1240px] mx-auto px-4 py-6 sm:px-6 sm:py-8 md:px-10 lg:py-14 space-y-6 sm:space-y-10 relative">
+    <div className="relative mx-auto w-full max-w-[1240px] space-y-6 px-4 py-5 sm:space-y-8 sm:px-6 sm:py-8 md:px-10 lg:py-10">
       {/* Points Gain Animation */}
       <div className="fixed top-[40%] md:top-1/2 left-1/2 -translate-x-1/2 z-[200] pointer-events-none">
         <AnimatePresence>
@@ -670,43 +670,53 @@ function PracticeContent() {
       )}
 
       {/* Setup */}
-      <section className="mb-10 lg:mb-12">
+      <section className="mb-8 space-y-4 sm:mb-10 sm:space-y-5">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          className="px-1"
         >
-          <p className="text-xs font-black tracking-[0.2em] text-[#22C55E] uppercase mb-2">Practice Session</p>
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
-            Think Mode
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--brand-800)]">Latihan · UTBK</p>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl lg:text-4xl">
+            Latihan Terarah
           </h1>
-          <p className="text-slate-500 font-medium mt-3 max-w-md leading-relaxed">
-            Calibrate your focus. Choose a domain and difficulty to begin your cognitive exercise.
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            Pilih topik dan tingkat kesulitan untuk memulai sesi latihan.
           </p>
         </motion.div>
 
-        <div className="space-y-4">
-          <div onClick={() => setIsTopicModalOpen(true)} className="flex items-center justify-between p-6 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors active:scale-[0.98] group">
-            <div className="flex flex-col">
-              <span className="text-slate-500 text-xs font-medium">TOPIC</span>
-              <span className="text-slate-900 font-bold text-lg group-hover:text-[#22C55E] transition-colors">{selectedTopic}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[#22C55E] opacity-0 group-hover:opacity-100 transition-opacity">Change Topic</span>
-              <ChevronDown className="w-5 h-5 text-[#22C55E] group-hover:-rotate-90 transition-transform" />
-            </div>
-          </div>
-          <div onClick={() => setIsDiffModalOpen(true)} className="flex items-center justify-between p-6 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors active:scale-[0.98] group">
-            <div className="flex flex-col">
-              <span className="text-slate-500 text-xs font-medium">
-                DIFFICULTY
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+          <button
+            type="button"
+            onClick={() => setIsTopicModalOpen(true)}
+            aria-haspopup="dialog"
+            className="group flex min-h-20 min-w-0 items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-white p-4 text-left shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] active:scale-[0.99] motion-reduce:transform-none motion-reduce:transition-none sm:p-5"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-100)] text-[var(--brand-800)]"><BrainCircuit className="h-5 w-5" aria-hidden="true" /></span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">Topik</span>
+                <span className="truncate text-base font-bold text-[var(--text-primary)] sm:text-lg">{selectedTopic}</span>
               </span>
-              <span className="text-slate-900 font-bold text-lg group-hover:text-[#22C55E] transition-colors">{selectedDifficulty}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[#22C55E] opacity-0 group-hover:opacity-100 transition-opacity">Change Difficulty</span>
-              <SlidersHorizontal className="w-5 h-5 text-[#22C55E] group-hover:scale-110 transition-transform" />
-            </div>
-          </div>
+            </span>
+            <ChevronDown className="h-5 w-5 shrink-0 text-[var(--brand-800)] transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsDiffModalOpen(true)}
+            aria-haspopup="dialog"
+            className="group flex min-h-20 min-w-0 items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-white p-4 text-left shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] active:scale-[0.99] motion-reduce:transform-none motion-reduce:transition-none sm:p-5"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--info-50)] text-[var(--info-700)]"><SlidersHorizontal className="h-5 w-5" aria-hidden="true" /></span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">Tingkat kesulitan</span>
+                <span className="truncate text-base font-bold text-[var(--text-primary)] sm:text-lg">{selectedDifficulty}</span>
+              </span>
+            </span>
+            <ChevronDown className="h-5 w-5 shrink-0 text-[var(--brand-800)] transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+          </button>
         </div>
       </section>
 
@@ -720,7 +730,7 @@ function PracticeContent() {
             exit={{ opacity: 0, x: -50 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
           >
-            <Card className="p-5 sm:p-8">
+            <Card className="border-[var(--border)] p-4 shadow-card sm:p-7 lg:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
                 <div className="flex items-center gap-2">
                   <div className="h-1.5 w-8 bg-[#22C55E] rounded-full"></div>
@@ -743,7 +753,7 @@ function PracticeContent() {
                     <BrainCircuit className="w-3.5 h-3.5 text-[#0EA5E9]" />
                     Ask AI
                   </Button>
-                  <span className="text-xs font-bold text-slate-500">
+                  <span className="text-xs font-bold text-[var(--text-secondary)]">
                     SOAL #{sessionCount + 1}
                   </span>
                 </div>
