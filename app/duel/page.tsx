@@ -10,7 +10,7 @@ import WaitingScreen from "@/components/duel/WaitingScreen";
 import ChallengeTab from "@/components/duel/ChallengeTab";
 import FindPeopleTab from "@/components/duel/FindPeopleTab";
 import StudentCardModal from "@/components/StudentCardModal";
-import { Swords, Zap, Search, Users } from "lucide-react";
+import { Gamepad, Flash, Search, Group } from "iconoir-react";
 import ActivityFeed from "@/components/dashboard/ActivityFeed";
 
 export default function DuelHubPage() {
@@ -216,7 +216,7 @@ export default function DuelHubPage() {
   if (authLoading || loadingHistory) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-slate-500">
-        <Swords className="w-10 h-10 animate-bounce text-[#22C55E]" />
+        <Gamepad className="w-10 h-10 animate-pulse text-[var(--brand-700)]" strokeWidth={1.8} aria-hidden="true" />
         <p className="text-sm font-bold">Menyiapkan arena duel...</p>
       </div>
     );
@@ -235,50 +235,50 @@ export default function DuelHubPage() {
   return (
     <>
       {/* Tab switcher */}
-      <div className="w-full max-w-4xl mx-auto px-4 pt-6 pb-1">
-        <div className="inline-flex bg-slate-100 rounded-2xl p-1 gap-0.5">
+      <div className="w-full max-w-4xl mx-auto px-4 pt-6 pb-1 overflow-x-auto">
+        <div role="group" aria-label="Bagian fitur Duel" className="inline-flex bg-[var(--surface-subtle)] border border-[var(--border)] rounded-2xl p-1 gap-0.5">
           <button
             onClick={() => setActiveTab("arena")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black transition-all duration-200 ${
               activeTab === "arena"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-400 hover:text-slate-600"
+                ? "bg-white text-[var(--text-primary)] shadow-card"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
-            <Swords className="w-4 h-4" />
+            <Gamepad className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
             Arena
           </button>
           <button
             onClick={() => setActiveTab("tantang")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black transition-all duration-200 ${
               activeTab === "tantang"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-400 hover:text-slate-600"
+                ? "bg-white text-[var(--text-primary)] shadow-card"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
-            <Zap className="w-4 h-4" />
+            <Flash className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
             Tantang
           </button>
           <button
             onClick={() => setActiveTab("cari")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black transition-all duration-200 ${
               activeTab === "cari"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-400 hover:text-slate-600"
+                ? "bg-white text-[var(--text-primary)] shadow-card"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
             Cari
           </button>
           <button
             onClick={() => setActiveTab("teman")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black transition-all duration-200 ${
               activeTab === "teman"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-400 hover:text-slate-600"
+                ? "bg-white text-[var(--text-primary)] shadow-card"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
-            <Users className="w-4 h-4" />
+            <Group className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
             Teman
           </button>
         </div>

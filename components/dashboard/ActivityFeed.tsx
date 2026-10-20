@@ -3,13 +3,41 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { RefreshCw, Users, ChevronDown, ChevronUp } from "lucide-react";
-import { getFeed, timeAgo, feedItemText, type FeedItem } from "@/lib/feed";
+import { RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
+import { Book, FireFlame, Flash, Group, Medal, Rocket, Trophy, XmarkCircle } from "iconoir-react";
+import { getFeed, timeAgo, type FeedItem } from "@/lib/feed";
 
 const MAX_VISIBLE = 5;
 
 interface ActivityFeedProps {
   userId: string;
+}
+
+function ActivityMessage({ item }: { item: FeedItem }) {
+  const name = item.actor?.display_name || "Scholar";
+  const metadata = item.metadata ?? {};
+  const iconClass = "w-4 h-4 shrink-0 mt-0.5";
+
+  switch (item.activity_type) {
+    case "duel_win":
+      return <span className="inline-flex items-start gap-2"><Trophy className={`${iconClass} text-amber-600`} aria-hidden="true" />{name} menang duel melawan {metadata.opponent ?? "lawan"}</span>;
+    case "duel_loss":
+      return <span className="inline-flex items-start gap-2"><XmarkCircle className={`${iconClass} text-[#53645A]`} aria-hidden="true" />{name} kalah duel melawan {metadata.opponent ?? "lawan"}</span>;
+    case "duel_draw":
+      return <span className="inline-flex items-start gap-2"><Group className={`${iconClass} text-[#0369A1]`} aria-hidden="true" />{name} seri duel melawan {metadata.opponent ?? "lawan"}</span>;
+    case "level_up":
+      return <span className="inline-flex items-start gap-2"><Rocket className={`${iconClass} text-[#0369A1]`} aria-hidden="true" />{name} naik ke Level {metadata.level ?? "baru"}!</span>;
+    case "badge_earned":
+      return <span className="inline-flex items-start gap-2"><Medal className={`${iconClass} text-amber-600`} aria-hidden="true" />{name} mendapat badge {metadata.badge ?? "baru"}</span>;
+    case "streak_milestone":
+      return <span className="inline-flex items-start gap-2"><FireFlame className={`${iconClass} text-amber-600`} aria-hidden="true" />{name} streak {metadata.days ?? "?"} hari!</span>;
+    case "module_completed":
+      return <span className="inline-flex items-start gap-2"><Book className={`${iconClass} text-[#15803D]`} aria-hidden="true" />{name} menyelesaikan modul {metadata.module ?? ""}</span>;
+    case "followed_you":
+      return <span className="inline-flex items-start gap-2"><Group className={`${iconClass} text-[#15803D]`} aria-hidden="true" />{name} mulai mengikutimu</span>;
+    default:
+      return <span className="inline-flex items-start gap-2"><Flash className={`${iconClass} text-[#53645A]`} aria-hidden="true" />{name} melakukan sesuatu</span>;
+  }
 }
 
 export default function ActivityFeed({ userId }: ActivityFeedProps) {
@@ -45,15 +73,15 @@ export default function ActivityFeed({ userId }: ActivityFeedProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Users className="w-4 h-4 text-[#22C55E]" />
+          <Group className="w-5 h-5 text-[#15803D]" strokeWidth={1.8} aria-hidden="true" />
           <h3 className="text-xl font-bold tracking-tight text-slate-900">Aktivitas Teman</h3>
         </div>
         <button
           onClick={load}
           disabled={loading}
-          className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#22C55E] transition-colors disabled:opacity-40"
+          className="flex items-center gap-1.5 text-sm font-semibold text-[#53645A] hover:text-[#15803D] transition-colors disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0369A1]"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} strokeWidth={1.8} aria-hidden="true" />
           Refresh
         </button>
       </div>
@@ -67,16 +95,16 @@ export default function ActivityFeed({ userId }: ActivityFeedProps) {
 
       {/* Error */}
       {!loading && error && (
-        <div className="bg-red-50 border border-red-100 rounded-2xl p-5 text-center text-sm text-red-500 font-medium">
+        <div role="alert" className="bg-red-50 border border-red-200 rounded-2xl p-5 text-center text-sm text-red-700 font-medium">
           Gagal memuat aktivitas. Coba refresh.
         </div>
       )}
 
       {/* Empty */}
       {!loading && !error && items.length === 0 && (
-        <div className="bg-slate-50 border border-slate-100 rounded-2xl p-8 text-center space-y-1">
-          <p className="text-slate-500 text-sm font-medium">Belum ada aktivitas.</p>
-          <p className="text-slate-400 text-xs">Follow teman dari Leaderboard!</p>
+        <div className="bg-[#F0F7F2] border border-[#DDE6DF] rounded-2xl p-8 text-center space-y-1">
+          <p className="text-[#3D4D43] text-sm font-medium">Belum ada aktivitas.</p>
+          <p className="text-[#53645A] text-sm">Follow teman dari Leaderboard!</p>
         </div>
       )}
 
@@ -92,9 +120,9 @@ export default function ActivityFeed({ userId }: ActivityFeedProps) {
               return (
                 <li
                   key={item.id}
-                  className="flex items-start gap-3 p-3 bg-white border border-slate-100 rounded-2xl hover:border-[#22C55E]/30 transition-colors"
+                  className="flex items-start gap-3 p-3 bg-white border border-[#DDE6DF] rounded-2xl hover:border-[#16A34A]/50 transition-colors"
                 >
-                  <Link href={`/profile/${item.actor_id}`} className="shrink-0">
+                  <Link href={`/profile/${item.actor_id}`} aria-label={`Lihat profil ${name}`} className="shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0369A1]">
                     <div className="w-10 h-10 rounded-full bg-slate-900 overflow-hidden border-2 border-white shadow-sm">
                       <Image
                         src={avatar}
@@ -109,9 +137,9 @@ export default function ActivityFeed({ userId }: ActivityFeedProps) {
                   </Link>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-slate-700 leading-snug">
-                      {feedItemText(item)}
+                      <ActivityMessage item={item} />
                     </p>
-                    <p className="text-[11px] text-slate-400 font-medium mt-0.5">
+                    <p className="text-xs text-[#53645A] font-medium mt-0.5">
                       {timeAgo(item.created_at)}
                     </p>
                   </div>
@@ -124,16 +152,16 @@ export default function ActivityFeed({ userId }: ActivityFeedProps) {
           {hasMore && (
             <button
               onClick={() => setShowAll(v => !v)}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl border border-[#E2F0E8] text-sm font-bold text-[#4B6B57] hover:bg-[#DCFCE7] hover:text-[#22C55E] hover:border-[#22C55E]/40 transition-all"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-[#DDE6DF] text-sm font-semibold text-[#3D4D43] hover:bg-[#F0FDF4] hover:text-[#15803D] hover:border-[#16A34A]/50 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0369A1]"
             >
               {showAll ? (
                 <>
-                  <ChevronUp className="w-4 h-4" />
+                  <ChevronUp className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
                   Sembunyikan
                 </>
               ) : (
                 <>
-                  <ChevronDown className="w-4 h-4" />
+                  <ChevronDown className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
                   Lihat Semua Aktivitas
                   <span className="bg-[#DCFCE7] text-[#22C55E] text-[10px] font-black px-2 py-0.5 rounded-full">
                     +{hiddenCount}

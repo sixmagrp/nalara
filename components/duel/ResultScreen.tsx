@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Award, Zap, ChevronDown, Check, X as CloseIcon, RotateCcw, Home, Award as TrophyIcon } from "lucide-react";
+import { Award, ChevronDown, Check, X as CloseIcon, RotateCcw, Home, Gem } from "lucide-react";
+import { Flash, Trophy as TrophyIcon } from "iconoir-react";
 import MathRenderer from "@/components/MathRenderer";
 
 interface ResultScreenProps {
@@ -94,13 +95,13 @@ export default function ResultScreen({
 
   // Determine Title Banner styling
   let bannerBg = "from-[#1A2E1F] via-[#22C55E] to-[#16A34A]";
-  let resultTitle = "Hasil Seri! 🤝";
+  let resultTitle = "Hasil Seri";
   if (isWin) {
     bannerBg = "from-[#22C55E] via-[#16A34A] to-[#15803d]";
-    resultTitle = "Kamu Menang! 🏆";
+    resultTitle = "Kamu Menang!";
   } else if (isLoss) {
     bannerBg = "from-slate-800 via-slate-900 to-[#1A2E1F] border border-slate-700";
-    resultTitle = "Tetap Semangat! 💪";
+    resultTitle = "Tetap Semangat!";
   }
 
   const myAccuracy = Math.round(((myScore || 0) / questions.length) * 100) || 0;
@@ -113,7 +114,7 @@ export default function ResultScreen({
         
         {isWin && (
           <div className="relative z-10 animate-bounce mb-4 inline-block">
-            <TrophyIcon className="w-16 h-16 text-yellow-300 drop-shadow-[0_0_12px_rgba(253,224,71,0.5)] fill-yellow-300" />
+            <TrophyIcon className="w-16 h-16 text-amber-300 drop-shadow-[0_0_12px_rgba(253,224,71,0.5)]" strokeWidth={1.6} aria-hidden="true" />
           </div>
         )}
 
@@ -141,7 +142,7 @@ export default function ResultScreen({
               <span>+{rewards.xp || 30} XP</span>
             </div>
             <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm border border-white/30 text-white px-5 py-2.5 rounded-full font-black text-sm shadow-lg">
-              <span className="text-xl">💎</span>
+              <Gem className="w-5 h-5 text-sky-200" strokeWidth={1.8} aria-hidden="true" />
               <span>+{rewards.gems || 0} Gems</span>
               {isWin && <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full ml-1">WINNER</span>}
               {isDraw && <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full ml-1">DRAW</span>}
@@ -150,7 +151,7 @@ export default function ResultScreen({
           </div>
           {isWin && (
             <p className="text-white/70 text-xs font-bold tracking-wider">
-              🎯 Akurasi bonus termasuk dalam reward
+              Akurasi bonus termasuk dalam reward
             </p>
           )}
         </div>
@@ -309,7 +310,7 @@ export default function ResultScreen({
             className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#22C55E] to-[#16A34A] hover:from-[#16A34A] hover:to-[#15803d] text-white px-8 py-4 rounded-full font-black text-base shadow-lg shadow-green-500/20 active:scale-95 transition-all w-full sm:w-auto"
           >
             <RotateCcw className="w-4 h-4" />
-            Main Lagi ⚡
+            Main Lagi <Flash className="w-4 h-4" aria-hidden="true" />
           </button>
           <button
             onClick={onGoHome}

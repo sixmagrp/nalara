@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7fefb" />
+  <title>NALARA — Design System Review</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f7fefb;
+      --surface: #ffffff;
+      --surface-subtle: #f0f7f2;
+      --text: #14251a;
+      --text-secondary: #53645a;
+      --border: #dde6df;
+      --green: #15803d;
+      --green-hover: #166534;
+      --green-soft: #dcfce7;
+      --green-bright: #22c55e;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --blue: #0369a1;
+      --blue-soft: #f0f9ff;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --radius: 16px;
+      --shadow: 0 8px 28px rgb(20 37 26 / 8%);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    button, input { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+    .wrap { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      background: rgb(255 255 255 / 92%); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .wordmark { color: var(--green); font-size: 20px; letter-spacing: -.06em; font-weight: 850; }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    nav a { color: var(--text-secondary); text-decoration: none; font-size: 13px; font-weight: 650; }
+    nav a:hover { color: var(--green); }
+    .hero { padding: 72px 0 52px; }
+    .eyebrow { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { max-width: 820px; margin: 12px 0 16px; font-size: clamp(40px, 7vw, 76px); line-height: .98; letter-spacing: -.065em; }
+    h2 { margin: 0; font-size: clamp(25px, 4vw, 36px); line-height: 1.12; letter-spacing: -.045em; }
+    h3 { margin: 0; font-size: 18px; line-height: 1.3; letter-spacing: -.025em; }
+    p { margin: 0; }
+    .lead { max-width: 700px; color: var(--text-secondary); font-size: 18px; }
+    .proposal { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; padding: 8px 12px; border-radius: 999px; background: var(--amber-soft); color: var(--amber); font-size: 12px; font-weight: 750; }
+    main { padding-bottom: 80px; }
+    section { scroll-margin-top: 88px; margin-top: 26px; padding: 30px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .section-head p { max-width: 510px; color: var(--text-secondary); font-size: 14px; }
+    .grid { display: grid; gap: 14px; }
+    .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .swatch { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+    .swatch-color { min-height: 74px; display: flex; align-items: start; justify-content: end; padding: 9px; }
+    .swatch-color code { padding: 3px 6px; border-radius: 6px; background: rgb(255 255 255 / 82%); color: #14251a; font-size: 11px; }
+    .swatch-meta { padding: 11px 12px; }
+    .swatch-meta strong { display: block; font-size: 13px; }
+    .swatch-meta span { color: var(--text-secondary); font-size: 11px; }
+    .callout { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--blue-soft); color: #075985; font-size: 13px; }
+    .contrast-list { display: grid; gap: 10px; }
+    .contrast-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 13px 14px; border: 1px solid var(--border); border-radius: 12px; }
+    .contrast-preview { display: inline-flex; align-items: center; gap: 9px; }
+    .contrast-chip { width: 25px; height: 25px; border: 1px solid var(--border); border-radius: 7px; }
+    .contrast-ratio { text-align: right; }
+    .contrast-ratio strong { display: block; font-size: 14px; }
+    .pass { color: var(--green); } .fail { color: var(--red); }
+    .type-demo { padding: 22px; border-radius: 16px; background: var(--surface-subtle); }
+    .type-display { font-size: clamp(38px, 7vw, 66px); line-height: .98; letter-spacing: -.065em; font-weight: 850; }
+    .type-body { max-width: 620px; margin-top: 18px; color: var(--text-secondary); font-size: 16px; line-height: 1.65; }
+    .type-caption { margin-top: 16px; color: var(--text-secondary); font-size: 12px; font-weight: 650; }
+    .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .btn { min-height: 44px; padding: 10px 17px; border: 1px solid transparent; border-radius: 12px; cursor: pointer; font-weight: 700; transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--green); color: white; box-shadow: 0 4px 12px rgb(21 128 61 / 18%); }
+    .btn-primary:hover { background: var(--green-hover); }
+    .btn-secondary { border-color: var(--border); background: white; color: var(--text); }
+    .btn-secondary:hover { background: var(--surface-subtle); }
+    .btn-ghost { background: transparent; color: var(--green); }
+    .btn-ghost:hover { background: var(--green-soft); }
+    .btn-danger { background: var(--red-soft); color: var(--red); }
+    .btn:disabled { cursor: not-allowed; background: #eef3ef; color: #718078; box-shadow: none; }
+    .card { padding: 20px; border: 1px solid var(--border); border-radius: 16px; background: white; }
+    .card p { margin-top: 8px; color: var(--text-secondary); font-size: 14px; }
+    .tag { display: inline-flex; align-items: center; min-height: 25px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 750; }
+    .tag.green { background: var(--green-soft); color: #166534; }
+    .tag.amber { background: var(--amber-soft); color: #92400e; }
+    .tag.blue { background: var(--blue-soft); color: #075985; }
+    .tag.red { background: var(--red-soft); color: #991b1b; }
+    .input-demo { max-width: 420px; }
+    label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+    input { width: 100%; min-height: 46px; padding: 10px 13px; border: 1px solid #9aaa9f; border-radius: 12px; background: white; color: var(--text); }
+    input::placeholder { color: #65756b; }
+    .helper { margin-top: 6px; color: var(--text-secondary); font-size: 12px; }
+    .state-error input { border-color: var(--red); }
+    .state-error .helper { color: var(--red); }
+    .direction-card { position: relative; overflow: hidden; min-height: 275px; padding: 24px; border: 1px solid var(--border); border-radius: 20px; }
+    .direction-card.green { background: linear-gradient(145deg, #f0fdf4, #fff 64%); }
+    .direction-card.indigo { background: linear-gradient(145deg, #eef2ff, #fff 64%); }
+    .direction-name { font-size: 11px; letter-spacing: .13em; text-transform: uppercase; font-weight: 800; opacity: .8; }
+    .direction-card h3 { margin-top: 24px; font-size: 29px; letter-spacing: -.045em; }
+    .direction-card p { max-width: 430px; margin-top: 9px; color: var(--text-secondary); }
+    .direction-action { display: inline-flex; margin-top: 22px; min-height: 42px; align-items: center; padding: 8px 14px; border-radius: 11px; color: white; font-weight: 700; font-size: 13px; }
+    .green .direction-name, .green .direction-card h3 { color: #14532d; }
+    .green .direction-action { background: #15803d; }
+    .indigo .direction-name, .indigo h3 { color: #312e81; }
+    .indigo .direction-action { background: #4338ca; }
+    .vote-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
+    .vote { padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: white; color: var(--text); cursor: pointer; font-size: 13px; font-weight: 700; }
+    .vote[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); color: #14532d; }
+    .decision { margin-top: 12px; color: var(--text-secondary); font-size: 13px; }
+    .inline-edit { display: inline-block; min-width: 85px; padding: 2px 5px; border-radius: 4px; background: #fffbe6; color: inherit; outline: 1px dashed #d6a736; }
+    .review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .review-item { padding: 15px; border: 1px solid var(--border); border-radius: 12px; }
+    .review-item label { margin: 0 0 8px; }
+    textarea { width: 100%; min-height: 76px; resize: vertical; padding: 10px; border: 1px solid #9aaa9f; border-radius: 10px; background: white; color: var(--text); }
+    footer { padding: 26px 0 38px; color: var(--text-secondary); font-size: 12px; }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 28px, 1180px); }
+      .topbar-inner { padding: 10px 0; align-items: flex-start; flex-direction: column; gap: 4px; }
+      nav { gap: 13px; }
+      .hero { padding: 52px 0 28px; }
+      .lead { font-size: 16px; }
+      section { padding: 21px 17px; border-radius: 18px; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 9px; }
+      .two, .three, .four, .review-grid { grid-template-columns: 1fr 1fr; }
+      .contrast-row { grid-template-columns: 1fr; }
+      .contrast-ratio { text-align: left; }
+    }
+    @media (max-width: 460px) {
+      .two, .three, .four, .review-grid { grid-template-columns: 1fr; }
+      .topbar nav { overflow-x: auto; max-width: 100%; flex-wrap: nowrap; padding-bottom: 4px; }
+      .type-demo { padding: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @media print {
+      .topbar { position: static; }
+      section { break-inside: avoid; box-shadow: none; }
+      .vote-bar, .proposal { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="wordmark">NALARA <span style="color:#53645a;font-size:12px;font-weight:650;letter-spacing:0">/ DS REVIEW</span></div>
+      <nav aria-label="Navigasi review design system">
+        <a href="#direction">Arah</a><a href="#colors">Warna</a><a href="#contrast">Kontras</a><a href="#type">Tipografi</a><a href="#components">Komponen</a><a href="#correction">Koreksi</a>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Review visual · Baseline 1.0</div>
+      <h1>Design system untuk belajar dengan fokus.</h1>
+      <p class="lead">Baseline design system NALARA sudah disetujui. Halaman ini membantu mengoreksi detail visual; struktur Learning Path, Profile/Settings, dan Practice ditetapkan untuk dipertahankan.</p>
+      <span class="proposal">Warna merek: hijau · disetujui</span>
+    </header>
+
+    <main>
+      <section id="direction">
+        <div class="section-head"><h2>Arah merek</h2><p>Dokumen yang ada berbeda: UI berjalan memakai hijau, sedangkan dokumen Axiom mengusulkan indigo. Bandingkan penerapannya pada hero dan tombol.</p></div>
+        <div class="grid two">
+          <article class="direction-card green">
+            <div class="direction-name">A · Green learning</div>
+            <h3>Lolos UTBK<br />Bukan Hafal.</h3>
+            <p>Terasa segar, dekat dengan UI sekarang, dan memberi ruang untuk amber sebagai reward.</p>
+            <span class="direction-action">Mulai Gratis →</span>
+          </article>
+          <article class="direction-card indigo">
+            <div class="direction-name">B · Intellectual indigo</div>
+            <h3>Belajar lebih<br />mendalam.</h3>
+            <p>Terasa lebih editorial dan akademis, tetapi perlu migrasi dari banyak komponen hijau yang aktif.</p>
+            <span class="direction-action">Mulai Gratis →</span>
+          </article>
+        </div>
+        <div class="vote-bar" role="group" aria-label="Catat pilihan atau ajukan revisi arah warna">
+          <button class="vote" data-vote="Hijau" aria-pressed="false">Pilih hijau</button>
+          <button class="vote" data-vote="Indigo" aria-pressed="false">Pilih indigo</button>
+          <button class="vote" data-vote="Campuran" aria-pressed="false">Campuran / lainnya</button>
+        </div>
+        <p class="decision" id="direction-choice" aria-live="polite">Keputusan aktif: hijau sebagai warna merek. Pilihan di bawah hanya menyusun usulan revisi lokal.</p>
+      </section>
+
+      <section id="preserved">
+        <div class="section-head"><h2>Area yang dipertahankan</h2><p>Penyelarasan visual boleh dilakukan. Struktur, navigasi, dan alur utama produk tetap sama.</p></div>
+        <div class="grid three">
+          <article class="card"><span class="tag green">Dilindungi</span><h3 style="margin-top:12px">Learning Path</h3><p>Pertahankan struktur penemuan modul dan alur masuk ke pembelajaran.</p></article>
+          <article class="card"><span class="tag green">Dilindungi</span><h3 style="margin-top:12px">Settings / Profile</h3><p>Pertahankan alur profil dan preferensi belajar.</p></article>
+          <article class="card"><span class="tag green">Dilindungi</span><h3 style="margin-top:12px">Practice</h3><p>Pertahankan pemilihan topik, pengerjaan soal, umpan balik, dan alur sesi.</p></article>
+        </div>
+      </section>
+
+      <section id="colors">
+        <div class="section-head"><h2>Palet semantik</h2><p>Warna menunjukkan peran. Hijau terang cocok untuk aksen; warna aksi utama dibuat lebih gelap supaya teks putih terbaca.</p></div>
+        <h3 style="margin-bottom:12px">Brand & surfaces</h3>
+        <div class="grid four">
+          <div class="swatch"><div class="swatch-color" style="background:#22c55e"><code>#22C55E</code></div><div class="swatch-meta"><strong>Brand accent</strong><span>Aksen / grafik</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#15803d"><code>#15803D</code></div><div class="swatch-meta"><strong>Primary action</strong><span>Tombol, teks merek</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#dcfce7"><code>#DCFCE7</code></div><div class="swatch-meta"><strong>Selection</strong><span>Permukaan terpilih</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#f7fefb"><code>#F7FEFB</code></div><div class="swatch-meta"><strong>Page canvas</strong><span>Latar aplikasi</span></div></div>
+        </div>
+        <h3 style="margin:22px 0 12px">Feedback & utility</h3>
+        <div class="grid four">
+          <div class="swatch"><div class="swatch-color" style="background:#b45309"><code>#B45309</code></div><div class="swatch-meta"><strong>Reward / warning</strong><span>Reward, peringatan</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#0369a1"><code>#0369A1</code></div><div class="swatch-meta"><strong>Info / focus</strong><span>Informasi, keyboard focus</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#b91c1c"><code>#B91C1C</code></div><div class="swatch-meta"><strong>Error</strong><span>Kesalahan / destructive</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#14251a"><code style="background:#fff">#14251A</code></div><div class="swatch-meta"><strong>Primary text</strong><span>Judul, isi utama</span></div></div>
+        </div>
+        <div class="callout"><strong>Aturan koreksi:</strong> reward amber bukan warna tombol utama; warna bukan satu-satunya penanda status; hijau terang tidak digunakan untuk teks kecil di atas putih.</div>
+      </section>
+
+      <section id="contrast">
+        <div class="section-head"><h2>Keterbacaan warna</h2><p>Rasio dihitung untuk kombinasi contoh. Target minimum: 4.5:1 untuk teks normal dan 3:1 untuk teks besar.</p></div>
+        <div class="contrast-list">
+          <div class="contrast-row"><div class="contrast-preview"><span class="contrast-chip" style="background:#15803d"></span><span style="color:#15803d;font-weight:700">Teks brand pada putih</span></div><div class="contrast-ratio"><strong class="pass">5.02:1 · AA</strong><small>#15803D / #FFFFFF</small></div></div>
+          <div class="contrast-row"><div class="contrast-preview"><span class="contrast-chip" style="background:#22c55e"></span><span style="color:#22c55e;font-weight:700">Teks hijau terang pada putih</span></div><div class="contrast-ratio"><strong class="fail">2.28:1 · Gagal</strong><small>#22C55E / #FFFFFF</small></div></div>
+          <div class="contrast-row"><div class="contrast-preview"><span class="contrast-chip" style="background:#b45309"></span><span style="color:#b45309;font-weight:700">Teks reward pada putih</span></div><div class="contrast-ratio"><strong class="pass">5.02:1 · AA</strong><small>#B45309 / #FFFFFF</small></div></div>
+          <div class="contrast-row"><div class="contrast-preview"><span class="contrast-chip" style="background:#0369a1"></span><span style="color:#0369a1;font-weight:700">Teks info pada putih</span></div><div class="contrast-ratio"><strong class="pass">5.93:1 · AA</strong><small>#0369A1 / #FFFFFF</small></div></div>
+          <div class="contrast-row"><div class="contrast-preview"><span class="contrast-chip" style="background:#b91c1c"></span><span style="color:#b91c1c;font-weight:700">Teks error pada putih</span></div><div class="contrast-ratio"><strong class="pass">6.47:1 · AA</strong><small>#B91C1C / #FFFFFF</small></div></div>
+        </div>
+        <div class="callout">Catatan: cek ulang kombinasi setelah token benar-benar dipakai pada komponen. Nilai rasio ini adalah evaluasi warna contoh, bukan sertifikasi seluruh aplikasi.</div>
+      </section>
+
+      <section id="type">
+        <div class="section-head"><h2>Tipografi</h2><p>Inter saat ini menjadi font produk. Hirarki memberi perbedaan yang jelas antara headline, isi belajar, dan metadata.</p></div>
+        <div class="type-demo">
+          <div class="eyebrow">Penalaran umum · Modul 01</div>
+          <div class="type-display" style="margin-top:10px">Pahami pola.<br /><span style="color:#15803d">Bukan menghafal.</span></div>
+          <p class="type-body">Latihan ini membantu kamu menarik kesimpulan dari informasi yang tersedia. Baca premisnya, tentukan apa yang benar-benar bisa disimpulkan, lalu periksa pilihan jawaban.</p>
+          <div class="type-caption">BODY 16 / 1.65 · LABEL 12 / 1.35 · Inter</div>
+        </div>
+      </section>
+
+      <section id="components">
+        <div class="section-head"><h2>Komponen dasar</h2><p>Contoh menunjukkan peran dan status yang perlu distandardisasi. Coba tab untuk melihat focus ring.</p></div>
+        <h3 style="margin-bottom:12px">Buttons</h3>
+        <div class="button-row">
+          <button class="btn btn-primary">Mulai latihan</button>
+          <button class="btn btn-secondary">Lihat materi</button>
+          <button class="btn btn-ghost">Lewati</button>
+          <button class="btn btn-danger">Hapus progres</button>
+          <button class="btn btn-primary" disabled>Memuat…</button>
+        </div>
+        <h3 style="margin:24px 0 12px">Learning card & status</h3>
+        <div class="grid three">
+          <article class="card"><span class="tag green">Siap dipelajari</span><h3 style="margin-top:12px">Penalaran Umum</h3><p>Latih logika, pola, dan analisis informasi.</p></article>
+          <article class="card"><span class="tag amber">Progres · 6/10 soal</span><h3 style="margin-top:12px">Pengetahuan Kuantitatif</h3><p>Progress adalah aktivitas, bukan klaim penguasaan.</p></article>
+          <article class="card"><span class="tag blue">Rekomendasi</span><h3 style="margin-top:12px">Lanjutkan latihan</h3><p>Status dilabeli dengan teks dan ikon, bukan warna saja.</p></article>
+        </div>
+        <h3 style="margin:24px 0 12px">Input states</h3>
+        <div class="grid two">
+          <div class="input-demo"><label for="topic">Topik yang ingin dipelajari</label><input id="topic" placeholder="Contoh: peluang dan kombinatorika" /><p class="helper">Label tetap terlihat setelah pengguna mulai mengetik.</p></div>
+          <div class="input-demo state-error"><label for="email">Email</label><input id="email" aria-invalid="true" aria-describedby="email-error" value="alamat-belum-valid" /><p id="email-error" class="helper">Periksa format alamat email.</p></div>
+        </div>
+      </section>
+
+      <section id="correction">
+        <div class="section-head"><h2>Koreksi draft</h2><p>Pilih arah utama dan beri masukan. Teks berwarna krem bisa diedit langsung sebelum kamu menyalin koreksinya ke chat.</p></div>
+        <div class="review-grid">
+          <div class="review-item"><label for="brand-edit">Warna merek utama yang kamu inginkan</label><p contenteditable="true" class="inline-edit" id="brand-edit" spellcheck="false">Hijau</p><p class="helper">Contoh: hijau, indigo, biru, atau lainnya.</p></div>
+          <div class="review-item"><label for="personality-edit">Karakter visual yang diinginkan</label><p contenteditable="true" class="inline-edit" id="personality-edit">tenang, modern, energik</p><p class="helper">Edit langsung teks yang disorot.</p></div>
+        <div class="review-item"><label for="keep">Bagian UI yang wajib dipertahankan</label><textarea id="keep">Learning Path (/learn), Settings/Profile (/profile), dan Practice (/practice): pertahankan struktur, navigasi, serta alur inti.</textarea></div>
+          <div class="review-item"><label for="change">Bagian UI yang ingin diubah</label><textarea id="change">Dashboard (/dashboard), Duel (/duel), dan AI Assistant (/assistant): terapkan visual system baru.</textarea></div>
+          <div class="review-item" style="grid-column:1/-1"><label for="notes">Catatan lain</label><textarea id="notes" placeholder="Tulis ketidaksetujuan, contoh referensi, atau keputusan lain yang perlu dicoba."></textarea></div>
+        </div>
+        <div class="button-row" style="margin-top:16px"><button id="copy-review" class="btn btn-primary">Salin koreksi</button><span id="copy-status" class="helper" aria-live="polite"></span></div>
+      </section>
+    </main>
+    <footer>Review lokal satu file · Tidak mengirim atau menyimpan masukan ke server. Salin koreksi secara manual untuk dibagikan.</footer>
+  </div>
+  <script>
+    const voteButtons = [...document.querySelectorAll('[data-vote]')];
+    const choiceText = document.getElementById('direction-choice');
+    voteButtons.forEach((button) => button.addEventListener('click', () => {
+      voteButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      choiceText.textContent = `Pilihan sementara: ${button.dataset.vote} — masih bisa berubah setelah review.`;
+    }));
+    document.getElementById('copy-review').addEventListener('click', async () => {
+      const value = (id) => document.getElementById(id).value.trim() || '(belum diisi)';
+      const text = [
+        'Koreksi Design System NALARA',
+        `Arah merek: ${choiceText.textContent}`,
+        `Warna utama: ${document.getElementById('brand-edit').innerText.trim()}`,
+        `Karakter visual: ${document.getElementById('personality-edit').innerText.trim()}`,
+        `Pertahankan: ${value('keep')}`,
+        `Ubah: ${value('change')}`,
+        `Catatan: ${value('notes')}`,
+      ].join('\n');
+      const status = document.getElementById('copy-status');
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = 'Koreksi tersalin. Tempelkan di chat.';
+      } catch {
+        status.textContent = 'Clipboard tidak tersedia. Pilih lalu salin teks masukan secara manual.';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
-import { Search, Swords, UserPlus, Loader2 } from "lucide-react";
+import { Search, Gamepad, UserPlus } from "iconoir-react";
+import { Loader2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { searchUsers, followUser, toNalaraId, type FollowListItem } from "@/lib/social";
 import { sendChallenge } from "@/lib/challenges";
@@ -81,20 +82,20 @@ export default function FindPeopleTab() {
     <div className="space-y-6 pb-8">
       {/* Search input */}
       <div className="relative">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)] pointer-events-none" strokeWidth={1.8} aria-hidden="true" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari nama atau ID nal-xxxxxx"
-          className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:border-transparent transition-shadow"
+          className="w-full pl-11 pr-4 py-3 bg-white border border-[var(--border)] rounded-2xl text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-200)] focus:border-[var(--action-primary)] transition-shadow"
         />
       </div>
 
       {/* States */}
       {isSearching && (
         <div className="flex justify-center py-10">
-          <Loader2 className="w-7 h-7 text-[#22C55E] animate-spin" />
+          <Loader2 className="w-7 h-7 text-[var(--brand-700)] animate-spin" />
         </div>
       )}
 
@@ -127,11 +128,11 @@ export default function FindPeopleTab() {
             return (
               <li
                 key={u.id}
-                className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-2xl hover:border-[#22C55E]/30 transition-colors"
+                className="flex items-center gap-3 p-3 bg-white border border-[var(--border)] rounded-2xl hover:border-[var(--brand-400)] transition-colors"
               >
                 <button
                   onClick={() => setProfileModal({ userId: u.id, profile: u })}
-                  className="w-11 h-11 rounded-full bg-slate-900 overflow-hidden border-2 border-white shadow-sm shrink-0 focus:outline-none focus:ring-2 focus:ring-[#22C55E]"
+                  className="w-11 h-11 rounded-full bg-slate-900 overflow-hidden border-2 border-white shadow-sm shrink-0 focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
                 >
                   <Image
                     src={avatar}
@@ -166,14 +167,14 @@ export default function FindPeopleTab() {
                         : "bg-[#1A2E1F] hover:bg-[#22C55E] text-white active:scale-95"
                     } disabled:opacity-60`}
                   >
-                    <Swords className="w-4 h-4" />
+                    <Gamepad className="w-4 h-4" aria-hidden="true" />
                     {u.hasPendingChallenge ? "Menunggu..." : "Tantang"}
                   </button>
                 ) : (
                   <button
                     onClick={() => handleFollow(u.id)}
                     disabled={isPending}
-                    className="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 bg-[#22C55E] hover:bg-[#16A34A] text-white active:scale-95 transition-all shrink-0 disabled:opacity-60"
+                    className="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 bg-[var(--action-primary)] hover:bg-[var(--action-primary-hover)] text-white active:scale-95 transition-all shrink-0 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                   >
                     <UserPlus className="w-4 h-4" />
                     Follow

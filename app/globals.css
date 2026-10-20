@@ -8,27 +8,59 @@
    Neutral: green-tinted surfaces
 ──────────────────────────────────────────────────────────── */
 :root {
-  --brand-primary: #22C55E;
-  --brand-deep: #16A34A;
+  --brand-50: #F0FDF4;
+  --brand-100: #DCFCE7;
+  --brand-200: #BBF7D0;
+  --brand-400: #4ADE80;
+  --brand-500: #22C55E;
+  --brand-600: #16A34A;
+  --brand-700: #15803D;
+  --brand-800: #166534;
+  --brand-900: #14532D;
+  --reward-50: #FFFBEB;
+  --reward-700: #B45309;
+  --info-50: #F0F9FF;
+  --info-700: #0369A1;
+  --danger-50: #FEF2F2;
+  --danger-700: #B91C1C;
+  --neutral-0: #FFFFFF;
+  --neutral-50: #F8FAF9;
+  --neutral-100: #EEF3EF;
+  --neutral-200: #DDE6DF;
+  --neutral-400: #8A9A8F;
+  --neutral-600: #53645A;
+  --neutral-700: #3D4D43;
+  --neutral-900: #14251A;
+
+  --brand-primary: #15803D;
+  --brand-deep: #166534;
   --brand-surface: #DCFCE7;
-  --brand-anchor: #1A2E1F;
-  --energy-fire: #F59E0B;
-  --energy-surface: #FEF3C7;
-  --calm-blue: #0EA5E9;
-  --calm-surface: #E0F2FE;
-  --feedback-danger: #F43F5E;
-  --feedback-warning: #FB923C;
+  --brand-anchor: #14532D;
+  --energy-fire: #B45309;
+  --energy-surface: #FFFBEB;
+  --calm-blue: #0369A1;
+  --calm-surface: #F0F9FF;
+  --feedback-danger: #B91C1C;
+  --feedback-warning: #B45309;
   --surface-page: #F7FEFB;
   --surface-card: #FFFFFF;
-  --text-primary: #0D1F15;
-  --text-secondary: #4B6B57;
-  --text-muted: #9DBDAA;
-  --border-default: #E2F0E8;
+  --text-muted: #53645A;
+  --border-default: #DDE6DF;
+  --surface: #FFFFFF;
+  --surface-subtle: #F0F7F2;
+  --text-primary: #14251A;
+  --text-secondary: #53645A;
+  --text-readable-muted: #53645A;
+  --border: #DDE6DF;
+  --action-primary: #15803D;
+  --action-primary-hover: #166534;
+  --on-action-primary: #FFFFFF;
+  --focus-ring: #0369A1;
 }
 
 @theme {
   --font-sans:
-    var(--font-sans), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    var(--font-inter), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
@@ -57,6 +89,17 @@ body {
 
 .bottom-nav {
   padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ─── Touch ───────────────────────────────────────────── */

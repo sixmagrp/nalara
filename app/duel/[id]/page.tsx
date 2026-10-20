@@ -8,7 +8,7 @@ import { subscribeToDuel, submitAnswers, scoreDuel } from "@/lib/duel";
 import CountdownScreen from "@/components/duel/CountdownScreen";
 import BattleScreen from "@/components/duel/BattleScreen";
 import ResultScreen from "@/components/duel/ResultScreen";
-import { Swords } from "lucide-react";
+import { Gamepad } from "iconoir-react";
 
 export default function DuelRoomPage() {
   const params = useParams();
@@ -151,7 +151,7 @@ export default function DuelRoomPage() {
   if (authLoading || loadingSession) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-slate-500">
-        <Swords className="w-10 h-10 animate-bounce text-[#22C55E]" />
+        <Gamepad className="w-10 h-10 animate-pulse text-[var(--brand-700)]" strokeWidth={1.8} aria-hidden="true" />
         <p className="text-sm font-bold">Menghubungkan ke server duel...</p>
       </div>
     );
@@ -238,7 +238,7 @@ export default function DuelRoomPage() {
         <div className="flex flex-col items-center justify-center min-h-[80vh] text-center gap-6 px-6 font-sans">
           <div className="relative">
             <div className="w-20 h-20 rounded-full border-4 border-[#22C55E]/20 flex items-center justify-center bg-[#DCFCE7] animate-pulse">
-              <Swords className="w-10 h-10 text-[#22C55E] animate-spin" style={{ animationDuration: "3s" }} />
+              <Gamepad className="w-10 h-10 text-[var(--brand-700)] animate-pulse" strokeWidth={1.8} aria-hidden="true" />
             </div>
           </div>
           <div className="space-y-2">

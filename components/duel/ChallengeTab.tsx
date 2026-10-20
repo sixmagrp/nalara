@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
-import { Swords, Clock, CheckCircle2, XCircle, BellRing, Users, Send, ChevronRight, Trophy } from "lucide-react";
+import { BellNotification, CheckCircle, Gamepad, Group, NavArrowRight, SendDiagonal, Timer, Trophy, XmarkCircle } from "iconoir-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import {
@@ -115,7 +115,7 @@ export default function ChallengeTab() {
     return (
       <div className="text-center py-16 space-y-3 max-w-xs mx-auto">
         <div className="w-14 h-14 bg-amber-50 rounded-2xl flex items-center justify-center mx-auto">
-          <Swords className="w-7 h-7 text-amber-500" />
+          <Gamepad className="w-7 h-7 text-amber-600" strokeWidth={1.8} aria-hidden="true" />
         </div>
         <h3 className="font-black text-slate-900">Migration Belum Dijalankan</h3>
         <p className="text-slate-500 text-sm">
@@ -139,7 +139,7 @@ export default function ChallengeTab() {
       {/* ── Incoming challenges ─────────────────────────────────────────── */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <BellRing className="w-4 h-4 text-[#22C55E]" />
+          <BellNotification className="w-4 h-4 text-[#15803D]" strokeWidth={1.8} aria-hidden="true" />
           <h3 className="font-black text-slate-900 text-sm uppercase tracking-widest">
             Tantangan Masuk
           </h3>
@@ -174,7 +174,7 @@ export default function ChallengeTab() {
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-slate-900 text-sm truncate">{name}</p>
                     <p className="text-[11px] text-[#22C55E] font-medium flex items-center gap-1 mt-0.5">
-                      <Clock className="w-3 h-3" />
+                      <Timer className="w-3 h-3" aria-hidden="true" />
                       {timeLeft(challenge.expires_at)}
                     </p>
                   </div>
@@ -184,14 +184,14 @@ export default function ChallengeTab() {
                       disabled={isPending}
                       className="p-2 rounded-xl bg-white border border-red-200 hover:bg-red-50 text-red-500 transition-colors disabled:opacity-50"
                     >
-                      <XCircle className="w-5 h-5" />
+                      <XmarkCircle className="w-5 h-5" aria-hidden="true" />
                     </button>
                     <button
                       onClick={() => handleAccept(challenge)}
                       disabled={isPending}
                       className="px-4 py-2 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-white font-bold text-sm flex items-center gap-1.5 transition-colors disabled:opacity-50"
                     >
-                      <CheckCircle2 className="w-4 h-4" />
+                      <CheckCircle className="w-4 h-4" aria-hidden="true" />
                       Terima
                     </button>
                   </div>
@@ -205,7 +205,7 @@ export default function ChallengeTab() {
       {/* ── Sent challenges (pending + accepted) ────────────────────────── */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Send className="w-4 h-4 text-[#22C55E]" />
+          <SendDiagonal className="w-4 h-4 text-[#15803D]" aria-hidden="true" />
           <h3 className="font-black text-slate-900 text-sm uppercase tracking-widest">
             Tantangan Dikirim
           </h3>
@@ -244,7 +244,7 @@ export default function ChallengeTab() {
                     <p className="font-bold text-slate-900 text-sm truncate">{name}</p>
                     {isAccepted && isDuelFinished ? (
                       <p className="text-[11px] text-slate-500 font-bold mt-0.5 flex items-center gap-1">
-                        <Trophy className="w-3 h-3 text-amber-500" />
+                        <Trophy className="w-3 h-3 text-amber-600" aria-hidden="true" />
                         Pertandingan selesai
                       </p>
                     ) : isAccepted ? (
@@ -253,7 +253,7 @@ export default function ChallengeTab() {
                       </p>
                     ) : (
                       <p className="text-[11px] text-slate-400 font-medium flex items-center gap-1 mt-0.5">
-                        <Clock className="w-3 h-3" />
+                        <Timer className="w-3 h-3" aria-hidden="true" />
                         Menunggu · {timeLeft(c.expires_at)}
                       </p>
                     )}
@@ -270,12 +270,12 @@ export default function ChallengeTab() {
                       {isDuelFinished ? (
                         <>
                           Lihat Hasil
-                          <ChevronRight className="w-3 h-3" />
+                          <NavArrowRight className="w-3 h-3" aria-hidden="true" />
                         </>
                       ) : (
                         <>
                           Main
-                          <ChevronRight className="w-3 h-3" />
+                          <NavArrowRight className="w-3 h-3" aria-hidden="true" />
                         </>
                       )}
                     </button>
@@ -290,7 +290,7 @@ export default function ChallengeTab() {
       {/* ── Following list — send new challenge ─────────────────────────── */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Users className="w-4 h-4 text-[#22C55E]" />
+          <Group className="w-4 h-4 text-[#15803D]" aria-hidden="true" />
           <h3 className="font-black text-slate-900 text-sm uppercase tracking-widest">
             Tantang Following
           </h3>
@@ -332,7 +332,7 @@ export default function ChallengeTab() {
                         : "bg-[#1A2E1F] hover:bg-[#22C55E] text-white active:scale-95"
                     } disabled:opacity-60`}
                   >
-                    <Swords className="w-4 h-4" />
+                    <Gamepad className="w-4 h-4" aria-hidden="true" />
                     {u.hasPendingChallenge ? "Menunggu..." : "Tantang"}
                   </button>
                 </li>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Zap, X, HelpCircle } from "lucide-react";
+import { X, HelpCircle } from "lucide-react";
+import { Flash } from "iconoir-react";
 import Image from "next/image";
 
 interface WaitingScreenProps {
@@ -32,15 +33,12 @@ export default function WaitingScreen({
   const userAvatar = userProfile?.photo_url || userProfile?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}`;
   const userLevel = userProfile?.current_level || userProfile?.currentLevel || 1;
 
-  // Visual simulation of matchmaking logic searches
-  const progressPercent = Math.min(95, Math.floor(seconds * 3.5) + (Math.sin(seconds) * 5) + 10);
-
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-between py-12 px-6 overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-950 text-white font-sans">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-between py-12 px-6 overflow-hidden bg-gradient-to-br from-[#102519] via-[#183b29] to-[#102519] text-white font-sans">
       {/* Ambient Radial Glows */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-0 opacity-30">
-        <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-indigo-600 blur-[160px] rounded-full" />
-        <div className="absolute -bottom-[20%] -right-[10%] w-[50%] h-[50%] bg-purple-600 blur-[140px] rounded-full" />
+        <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-emerald-600 blur-[160px] rounded-full" />
+        <div className="absolute -bottom-[20%] -right-[10%] w-[50%] h-[50%] bg-green-700 blur-[140px] rounded-full" />
       </div>
 
       {/* Twinkling Stars */}
@@ -53,9 +51,9 @@ export default function WaitingScreen({
 
       {/* Top Banner: Category */}
       <header className="relative z-10 w-full flex flex-col items-center gap-12">
-        <div className="bg-indigo-950/80 border border-indigo-500/30 backdrop-blur-md px-6 py-2 rounded-full flex items-center gap-2 shadow-[0_0_20px_rgba(79,70,229,0.3)]">
+        <div className="bg-white/10 border border-white/15 backdrop-blur-md px-6 py-2 rounded-full flex items-center gap-2">
           <span className="text-white text-xs md:text-sm font-black tracking-widest flex items-center gap-2 uppercase">
-            <Zap className="w-4 h-4 fill-yellow-400 text-yellow-400 animate-pulse" />
+            <Flash className="w-4 h-4 text-amber-300 animate-pulse" strokeWidth={1.8} aria-hidden="true" />
             {subtest}
           </span>
         </div>
@@ -65,7 +63,7 @@ export default function WaitingScreen({
           {/* User Side */}
           <div className="flex flex-col items-center gap-4 z-10">
             <div className="relative">
-              <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-indigo-500 p-1 shadow-[0_0_20px_rgba(79,70,229,0.4)] overflow-hidden bg-slate-900">
+              <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-emerald-500 p-1 shadow-[0_0_20px_rgba(34,197,94,0.25)] overflow-hidden bg-slate-900">
                 <Image
                   src={userAvatar}
                   alt="You"
@@ -75,7 +73,7 @@ export default function WaitingScreen({
                   unoptimized
                 />
               </div>
-              <div className="absolute -bottom-2 right-0 bg-indigo-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg border border-indigo-400 shadow-lg">
+              <div className="absolute -bottom-2 right-0 bg-emerald-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg border border-emerald-400 shadow-lg">
                 LEVEL {userLevel}
               </div>
             </div>
@@ -100,7 +98,7 @@ export default function WaitingScreen({
               <div className="absolute -inset-2">
                 <svg className="animate-spin w-full h-full opacity-35" viewBox="0 0 100 100">
                   <circle
-                    className="text-indigo-400"
+                    className="text-emerald-300"
                     cx="50"
                     cy="50"
                     fill="none"
@@ -112,7 +110,7 @@ export default function WaitingScreen({
                 </svg>
               </div>
             </div>
-            <span className="text-indigo-300 font-bold text-xs animate-pulse">Mencari lawan...</span>
+            <span className="text-emerald-200 font-bold text-xs animate-pulse">Mencari lawan...</span>
           </div>
         </div>
       </header>
@@ -120,9 +118,9 @@ export default function WaitingScreen({
       {/* Status Messages */}
       <main className="relative z-10 w-full max-w-lg flex flex-col items-center text-center">
         <div className="flex gap-2.5 mb-6">
-          <div className="w-2.5 h-2.5 bg-indigo-500 rounded-full animate-bounce" style={{ animationDelay: "0.1s" }} />
-          <div className="w-2.5 h-2.5 bg-purple-500 rounded-full animate-bounce" style={{ animationDelay: "0.2s" }} />
-          <div className="w-2.5 h-2.5 bg-indigo-300 rounded-full animate-bounce" style={{ animationDelay: "0.3s" }} />
+          <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: "0.1s" }} />
+          <div className="w-2.5 h-2.5 bg-green-300 rounded-full animate-bounce" style={{ animationDelay: "0.2s" }} />
+          <div className="w-2.5 h-2.5 bg-emerald-200 rounded-full animate-bounce" style={{ animationDelay: "0.3s" }} />
         </div>
         <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-2 tracking-tight">
           Mencari lawan yang sepadan...
@@ -131,12 +129,9 @@ export default function WaitingScreen({
           Mencocokkan peringkat dan tingkat kemampuan Anda.
         </p>
 
-        {/* Progress Bar */}
-        <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden relative border border-white/5 shadow-inner">
-          <div
-            className="absolute left-0 top-0 h-full bg-gradient-to-r from-indigo-600 via-indigo-400 to-purple-600 transition-all duration-1000 ease-out rounded-full"
-            style={{ width: `${progressPercent}%` }}
-          />
+        {/* Indeterminate activity indicator: matchmaking has no measurable percentage. */}
+        <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden" aria-hidden="true">
+          <div className="h-full w-full rounded-full bg-emerald-400/70 animate-pulse" />
         </div>
       </main>
 

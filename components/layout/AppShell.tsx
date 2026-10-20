@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import GlobalNav from "./GlobalNav";
-import { BrainCircuit, ChevronLeft } from "lucide-react";
+import { BrainCircuit, ChevronLeft, Gem } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
@@ -158,7 +158,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setIsStoreOpen(true)}
               className="flex items-center gap-2 px-3.5 py-2 bg-[#FEF3C7] border border-[#fde68a] rounded-full hover:bg-[#fde68a] transition-colors"
             >
-              <span className="text-base leading-none">💎</span>
+              <Gem className="w-4 h-4 text-[#0369A1]" strokeWidth={2} aria-hidden="true" />
               <span className="text-sm font-black text-[#d97706]">
                 {userProfile?.gems?.toLocaleString() ?? 0}
               </span>

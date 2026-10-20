@@ -5,27 +5,18 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
 import {
-  BookOpen,
-  Flame,
-  Target,
-  MessageSquare,
   ChevronRight,
   X,
-  Trophy,
-  Zap,
-  TrendingUp,
-  Flag,
-  Check,
   CheckCircle2,
   Lock,
-  Award,
-  Brain,
   Loader2,
+  Gem,
 } from "lucide-react";
+import { Archery, Book, BrainElectricity, FireFlame, Flash, Medal, StatsUpSquare, Trophy as TrophyIcon } from "iconoir-react";
 import ActivityFeed from "@/components/dashboard/ActivityFeed";
 import { MODULES as MODULES_DATA, DOMAIN_KEYS } from "@/lib/modules";
 import { LEVELS } from "@/lib/data/levels";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
@@ -47,7 +38,8 @@ import WelcomePopup from "@/components/WelcomePopup";
 export default function DashboardPage() {
   const { user, metadata, loading } = useAuth();
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const [selectedLevel, setSelectedLevel] = useState<any>(null);
   const [showWelcomePopup, setShowWelcomePopup] = useState(() => {
     // Check if popup was dismissed today
@@ -88,10 +80,10 @@ export default function DashboardPage() {
     const score = Math.round(domainProficiency[p.key] || 0);
     return {
       name: p.name,
-      score: score === 100 ? "Mastered" : `${score}%`,
+      score: `${score}%`,
       val: score,
-      color: score === 100 ? "bg-gradient-to-r from-[#22C55E] to-[#16A34A]" : "bg-[#22C55E]",
-      textClass: score === 100 ? "text-[#22C55E]" : "text-[#0D1F15]"
+      color: score === 100 ? "bg-gradient-to-r from-[#15803D] to-[#16A34A]" : "bg-[#15803D]",
+      textClass: score === 100 ? "text-[#15803D]" : "text-[#14251A]"
     };
   }), [domainProficiency]);
 
@@ -99,10 +91,11 @@ export default function DashboardPage() {
     const options: any[] = [];
     if (accuracy < 70 && accuracy > 0) {
       options.push({
-        title: "Accuracy Boost",
-        desc: "Focus on Easy questions to build confidence and precision.",
-        icon: Target,
-        tag: "Performance",
+        title: lang === "id" ? "Perkuat akurasi" : "Improve accuracy",
+        desc: lang === "id" ? "Latihan bertahap untuk meningkatkan ketepatan menjawab." : "Practice steadily to improve answer accuracy.",
+        icon: Archery,
+        tag: lang === "id" ? "Latihan" : "Practice",
+        metricLabel: lang === "id" ? "akurasi" : "accuracy",
         iconBg: "bg-amber-100", iconColor: "text-amber-600",
         accent: "border-l-amber-400", progress: accuracy, progressColor: "bg-amber-400",
         href: "/practice"
@@ -110,59 +103,62 @@ export default function DashboardPage() {
     }
     if (totalQuestions < 50) {
       options.push({
-        title: "Volume Training",
-        desc: "Solve more problems to improve your pattern recognition.",
-        icon: Zap,
-        tag: "Grind",
-        iconBg: "bg-[#DCFCE7]", iconColor: "text-[#22C55E]",
-        accent: "border-l-[#22C55E]", progress: Math.round((totalQuestions / 50) * 100), progressColor: "bg-[#22C55E]",
+        title: lang === "id" ? "Tambah latihan" : "Build practice volume",
+        desc: lang === "id" ? "Kerjakan lebih banyak soal untuk melatih pengenalan pola." : "Answer more questions to practice pattern recognition.",
+        icon: Flash,
+        tag: lang === "id" ? "Konsistensi" : "Consistency",
+        metricLabel: lang === "id" ? "menuju 50 soal" : "toward 50 questions",
+        iconBg: "bg-[#DCFCE7]", iconColor: "text-[#15803D]",
+        accent: "border-l-[#22C55E]", progress: Math.round((totalQuestions / 50) * 100), progressColor: "bg-[#15803D]",
         href: "/practice"
       });
     }
     weakTopics.slice(0, 2).forEach(({ topic, proficiency }) => {
       options.push({
         title: topic,
-        desc: `Proficiency ${proficiency}% — latihan sekarang untuk meningkat.`,
-        icon: Brain,
-        tag: "Practice",
+        desc: lang === "id" ? `Akurasi latihan ${proficiency}% — lanjutkan latihan untuk membangun pemahaman.` : `${proficiency}% practice accuracy — continue practicing to build understanding.`,
+        icon: BrainElectricity,
+        tag: lang === "id" ? "Latihan" : "Practice",
+        metricLabel: lang === "id" ? "indikator topik" : "topic indicator",
         iconBg: "bg-[#DCFCE7]", iconColor: "text-[#16A34A]",
-        accent: "border-l-[#16A34A]", progress: proficiency, progressColor: "bg-[#22C55E]",
+        accent: "border-l-[#16A34A]", progress: proficiency, progressColor: "bg-[#15803D]",
         href: `/practice?topic=${encodeURIComponent(topic)}`
       });
     });
     const weakModules = MODULES_DATA
-      .map(m => ({ ...m, proficiency: Math.round((domainProficiency[m.title] as number) || 0) }))
+      .map(m => ({ ...m, proficiency: Math.round((domainProficiency[m.domainKey] as number) || 0) }))
       .sort((a, b) => a.proficiency - b.proficiency);
     weakModules.slice(0, 2).forEach(m => {
       options.push({
         title: m.title,
-        desc: "Tonton video untuk perkuat fondasi teori kamu.",
-        icon: BookOpen,
-        tag: "Learn",
+        desc: lang === "id" ? "Tinjau kembali materi untuk memperkuat pemahaman." : "Review the material to strengthen your understanding.",
+        icon: Book,
+        tag: lang === "id" ? "Materi" : "Study",
+        metricLabel: lang === "id" ? "progres modul" : "module progress",
         iconBg: "bg-slate-100", iconColor: "text-slate-600",
-        accent: "border-l-slate-400", progress: Math.round((domainProficiency[m.title] as number) || 0), progressColor: "bg-slate-400",
+        accent: "border-l-slate-400", progress: m.proficiency, progressColor: "bg-slate-400",
         href: `/learn/${m.id}`
       });
     });
     if (options.length === 0) {
       options.push({
-        title: "Maintain Excellence",
-        desc: "Kamu sudah bagus! Jaga streak harian untuk tetap tajam.",
-        icon: Award,
-        tag: "Top Form",
-        iconBg: "bg-[#DCFCE7]", iconColor: "text-[#22C55E]",
-        accent: "border-l-[#22C55E]", progress: 100, progressColor: "bg-[#22C55E]",
+        title: lang === "id" ? "Pertahankan ritme belajar" : "Keep your learning rhythm",
+        desc: lang === "id" ? "Lanjutkan latihan sesuai tujuan belajarmu hari ini." : "Continue practicing at a pace that works for you.",
+        icon: Medal,
+        tag: lang === "id" ? "Lanjutkan" : "Continue",
+        iconBg: "bg-[#DCFCE7]", iconColor: "text-[#15803D]",
+        accent: "border-l-[#22C55E]", progress: 100, progressColor: "bg-[#15803D]",
         href: "/practice"
       });
     }
     return options;
-  }, [accuracy, totalQuestions, weakTopics, domainProficiency]);
+  }, [accuracy, totalQuestions, weakTopics, domainProficiency, lang]);
 
   if (loading || !user) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-8 h-8 text-[#22C55E] animate-spin mb-4" />
-        <p className="text-slate-500 font-medium">Entering Command Center...</p>
+        <Loader2 className="w-8 h-8 text-[#15803D] animate-spin mb-4" />
+        <p className="text-[var(--text-secondary)] font-medium">Memuat dashboard…</p>
       </div>
     );
   }
@@ -190,7 +186,9 @@ export default function DashboardPage() {
   // Weekly Streak Calculation
   const past7Days = [];
   const now = new Date();
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const dayNames = lang === "id"
+    ? ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
+    : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(now.getTime() - (i * 86400000) + (7 * 60 * 60 * 1000));
     const dateStr = d.toISOString().split('T')[0];
@@ -219,7 +217,7 @@ export default function DashboardPage() {
     : accuracy; // fallback to lifetime accuracy if no data this week
 
   return (
-    <div className="w-full max-w-[1240px] mx-auto px-4 py-6 sm:px-6 sm:py-8 md:px-10 lg:py-14 space-y-6 sm:space-y-10">
+    <div className="w-full max-w-[1280px] mx-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10 space-y-7 sm:space-y-9 text-[var(--text-primary)]">
       <style jsx global>{`
         @keyframes dashFadeUp {
           from { opacity: 0; transform: translateY(14px); }
@@ -228,6 +226,9 @@ export default function DashboardPage() {
         .dash-fade-up {
           opacity: 0;
           animation: dashFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .dash-fade-up { opacity: 1; animation: none; }
         }
       `}</style>
       {/* Welcome Popup */}
@@ -243,12 +244,12 @@ export default function DashboardPage() {
       <InstallBanner />
 
       {/* ── Hero & Quick Actions ── */}
-      <section className="space-y-8 dash-fade-up">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <div className="flex items-center gap-5">
+      <section className="space-y-6">
+        <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5 rounded-3xl border border-[var(--border)] bg-white p-5 sm:p-6 lg:p-8 shadow-card">
+          <div className="flex items-center gap-4 min-w-0 flex-1">
             <Link
               href="/profile"
-              className="w-16 h-16 md:w-20 md:h-20 rounded-full border-4 border-white shadow-xl overflow-hidden shrink-0 relative bg-gradient-to-br from-[#DCFCE7] to-[#bbf7d0] cursor-pointer hover:scale-105 active:scale-95 transition-all block"
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-[var(--border)] overflow-hidden shrink-0 relative bg-[var(--brand-100)] cursor-pointer hover:scale-[1.03] active:scale-[0.98] transition-transform block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
                {user.photoURL ? (
                  <Image 
@@ -260,66 +261,64 @@ export default function DashboardPage() {
                    unoptimized
                  />
                ) : (
-                 <div className="w-full h-full flex items-center justify-center text-[#22C55E] font-bold text-3xl">
+                <div className="w-full h-full flex items-center justify-center text-[var(--brand-800)] font-bold text-2xl">
                    {(displayName || "S").charAt(0).toUpperCase()}
                  </div>
                )}
             </Link>
-            <div>
-              <p className="text-xs font-black tracking-[0.2em] text-[#22C55E] uppercase mb-1">{t('profile.scholarLevel')} {level}</p>
-              <h1 className="text-3xl md:text-5xl font-black tracking-tight text-slate-900 leading-tight">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold tracking-[0.12em] text-[var(--brand-800)] uppercase mb-1">{t('profile.scholarLevel')} {level}</p>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight [overflow-wrap:anywhere]">
                 {t('dashboard.welcomeBack')}, {displayName}!
               </h1>
             </div>
           </div>
-          <div className="flex items-center gap-2 bg-slate-100/50 p-1 rounded-full border border-slate-200/60 backdrop-blur-sm">
-              <div className="flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-red-500 rounded-full px-4 py-2 text-white shadow-sm shadow-orange-100">
-                 <Flame className="w-4 h-4 fill-white" />
-                 <span className="font-black text-[10px] sm:text-xs whitespace-nowrap">{streak} {t('common.streak')}</span>
+          <div className="flex items-center gap-2 self-start xl:self-auto shrink-0">
+              <div className="flex items-center gap-1.5 bg-[var(--reward-50)] border border-amber-200 rounded-full px-3.5 py-2 text-[var(--reward-700)]">
+                 <FireFlame className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
+                 <span className="font-bold text-xs whitespace-nowrap">{streak} {t('common.streak')}</span>
               </div>
-              <button
-                onClick={() => window.dispatchEvent(new Event("open-store"))}
-                className="flex items-center gap-1.5 bg-white rounded-full px-4 py-2 text-slate-700 shadow-sm hover:bg-[#DCFCE7] hover:text-[#16A34A] transition-colors active:scale-95"
-              >
-                 <span className="text-sm leading-none">💎</span>
-                 <span className="font-black text-[10px] sm:text-xs whitespace-nowrap">{gems} {t('common.gems')}</span>
-              </button>
           </div>
         </div>
-        <QuickActionsSection />
+        <div className="space-y-3">
+          <h2 className="text-sm font-bold text-[var(--text-secondary)]">{t('dashboard.quickActions')}</h2>
+          <QuickActionsSection />
+        </div>
       </section>
 
       {/* ── Daily Briefing & Core Stats ── */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 dash-fade-up" style={{ animationDelay: '0.08s' }}>
-        <Card className="lg:col-span-1 p-5 sm:p-6 bg-white border border-[#E2F0E8] shadow-sm relative flex flex-col justify-between gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-5 min-w-0">
+        <Card className="min-w-0 lg:col-span-1 p-5 sm:p-6 bg-white border border-[var(--border)] shadow-card relative flex flex-col justify-between gap-6 rounded-2xl">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${isDailyGoalMet ? 'bg-orange-50' : 'bg-emerald-50'}`}>
-                {isDailyGoalMet ? <Flame className="w-5 h-5 text-orange-500" /> : <Zap className="w-5 h-5 text-emerald-600" />}
+              <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${isDailyGoalMet ? 'bg-[var(--reward-50)]' : 'bg-[var(--brand-50)]'}`}>
+                {isDailyGoalMet ? <FireFlame className="w-5 h-5 text-[var(--reward-700)]" strokeWidth={1.8} aria-hidden="true" /> : <Flash className="w-5 h-5 text-[var(--brand-800)]" strokeWidth={1.8} aria-hidden="true" />}
               </div>
               <div>
-                <h4 className="text-base font-black text-slate-900">{isDailyGoalMet ? "Goal Completed!" : "Daily Goal"}</h4>
-                <p className="text-slate-400 text-[11px] font-bold tracking-wider uppercase mt-0.5">
-                  {isDailyGoalMet ? "Streak Extended" : `${10 - Math.min(10, dailyDone)} Questions Left`}
+                <h4 className="text-base font-bold text-[var(--text-primary)]">{isDailyGoalMet ? (lang === "id" ? "Target tercapai" : "Goal reached") : (lang === "id" ? "Target harian" : "Daily goal")}</h4>
+                <p className="text-[var(--text-secondary)] text-xs font-medium mt-0.5">
+                  {isDailyGoalMet
+                    ? (lang === "id" ? "Target 10 soal selesai" : "10-question target complete")
+                    : (lang === "id" ? `Sisa ${10 - Math.min(10, dailyDone)} soal` : `${10 - Math.min(10, dailyDone)} questions remaining`)}
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-black tracking-widest px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full">
+            <span className="text-xs font-bold px-3 py-1.5 bg-[var(--brand-50)] text-[var(--brand-800)] rounded-full">
               {Math.min(10, dailyDone)}/10
             </span>
           </div>
           {/* Weekly Streak Calendar */}
-          <div className="mt-auto bg-slate-50 rounded-xl p-3 border border-slate-100 w-full">
-            <div className="flex justify-center items-end gap-1.5 md:gap-3 lg:gap-1 xl:gap-2 w-full">
+          <div className="mt-auto bg-[var(--surface-subtle)] rounded-xl p-3 border border-[var(--border)] w-full min-w-0 overflow-hidden" aria-label="Aktivitas target harian selama tujuh hari terakhir">
+            <div className="grid grid-cols-7 justify-items-center items-end gap-1 w-full">
               {past7Days.map((day, idx) => (
                 <div key={idx} className="flex flex-col items-center gap-1 sm:gap-2">
-                  <span className={`text-[8px] font-bold uppercase tracking-wider ${day.isToday ? 'text-emerald-600' : 'text-slate-400'}`}>
+                  <span className={`text-[10px] font-semibold uppercase tracking-wide ${day.isToday ? 'text-[var(--brand-800)]' : 'text-[var(--text-secondary)]'}`}>
                     {day.dayName.slice(0, 2)}
                   </span>
                   <motion.div
-                    initial={{ scale: 0 }}
+                    initial={reduceMotion ? false : { scale: 0 }}
                     animate={{ scale: 1 }}
-                    transition={{ delay: 0.2 + idx * 0.06, type: 'spring', stiffness: 300, damping: 18 }}
+                    transition={reduceMotion ? { duration: 0 } : { delay: 0.2 + idx * 0.06, type: 'spring', stiffness: 300, damping: 18 }}
                     className={`w-6 h-6 md:w-7 md:h-7 lg:w-5 lg:h-5 xl:w-6 xl:h-6 rounded-full flex items-center justify-center shrink-0
                       ${day.isMet
                         ? 'bg-gradient-to-tr from-orange-400 to-red-500 shadow-[0_0_12px_rgba(249,115,22,0.4)]'
@@ -328,7 +327,7 @@ export default function DashboardPage() {
                           : 'bg-white border border-slate-200'
                       }`}
                   >
-                    {day.isMet ? <Flame className="w-3 h-3 text-white" /> : null}
+                    {day.isMet ? <FireFlame className="w-3 h-3 text-white" strokeWidth={1.8} aria-hidden="true" /> : null}
                   </motion.div>
                 </div>
               ))}
@@ -342,62 +341,64 @@ export default function DashboardPage() {
           const isDone = dc?.completed;
           return (
             <Link href="/daily-challenge" className="lg:col-span-3 group block">
-              <Card className={`p-5 border-2 transition-all ${isDone ? "border-[#22C55E]/30 bg-[#f0fdf4]" : "border-amber-200 bg-amber-50 hover:border-amber-400 hover:shadow-md"}`}>
+              <Card className={`p-5 sm:p-6 border transition-all rounded-2xl ${isDone ? "border-[var(--brand-200)] bg-[var(--brand-50)]" : "border-amber-200 bg-[var(--reward-50)] hover:border-amber-400 hover:shadow-raised"}`}>
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl ${isDone ? "bg-[#DCFCE7]" : "bg-amber-100"}`}>
-                      {isDone ? "✅" : "🔥"}
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isDone ? "bg-[#DCFCE7] text-[var(--brand-800)]" : "bg-amber-100 text-[var(--reward-700)]"}`}>
+                      {isDone ? <CheckCircle2 className="w-6 h-6" strokeWidth={1.8} aria-hidden="true" /> : <FireFlame className="w-7 h-7" strokeWidth={1.8} aria-hidden="true" />}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-black text-slate-900 text-sm">Daily Challenge</span>
-                        <span className="text-[10px] font-black px-2 py-0.5 bg-amber-400 text-white rounded-full uppercase">2× Gems</span>
+                        <span className="font-bold text-[var(--text-primary)] text-sm">{lang === "id" ? "Tantangan Harian" : "Daily Challenge"}</span>
+                        <span className="text-[10px] font-black px-2 py-0.5 bg-[var(--reward-700)] text-white rounded-full">2× Gems</span>
                       </div>
                       <p className="text-xs text-slate-500 font-medium mt-0.5">
-                        {isDone ? `Selesai! Skor ${dc.score}/5 · +${dc.gems || 0} 💎` : "5 soal eksklusif · Reset tiap tengah malam WIB"}
+                      {isDone
+                        ? <span className="inline-flex items-center gap-1">{lang === "id" ? `Selesai! Skor ${dc.score}/5 · +${dc.gems || 0}` : `Completed! Score ${dc.score}/5 · +${dc.gems || 0}`} <Gem className="w-3.5 h-3.5 text-[var(--info-700)]" aria-hidden="true" /></span>
+                        : (lang === "id" ? "5 soal · Reset tiap tengah malam WIB" : "5 questions · Resets at midnight WIB")}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className={`w-5 h-5 shrink-0 ${isDone ? "text-[#22C55E]" : "text-amber-500"} group-hover:translate-x-1 transition-transform`} />
+                  <ChevronRight className={`w-5 h-5 shrink-0 ${isDone ? "text-[#15803D]" : "text-amber-500"} group-hover:translate-x-1 transition-transform`} />
                 </div>
               </Card>
             </Link>
           );
         })()}
 
-        <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="min-w-0 lg:col-span-4 grid grid-cols-2 xl:grid-cols-4 gap-3">
           {([
             {
-              label: "Points", value: points.toLocaleString(), icon: Trophy,
-              soft: "bg-amber-50", tone: "text-amber-600",
+              label: lang === "id" ? "Poin" : "Points", value: points.toLocaleString(), icon: TrophyIcon,
+              soft: "bg-[var(--reward-50)]", tone: "text-[var(--reward-700)]",
             },
             {
-              label: "Solved", value: totalQuestions.toLocaleString(), icon: TrendingUp,
-              soft: "bg-emerald-50", tone: "text-emerald-600",
+              label: lang === "id" ? "Soal dijawab" : "Questions answered", value: totalQuestions.toLocaleString(), icon: StatsUpSquare,
+              soft: "bg-[var(--brand-50)]", tone: "text-[var(--brand-800)]",
             },
             {
-              label: "Accuracy", value: `${accuracy}%`, icon: Target,
-              soft: "bg-teal-50", tone: "text-teal-600",
+              label: lang === "id" ? "Akurasi" : "Accuracy", value: `${accuracy}%`, icon: Archery,
+              soft: "bg-[var(--info-50)]", tone: "text-[var(--info-700)]",
             },
             {
-              label: "Level", value: level, icon: Award,
-              soft: "bg-violet-50", tone: "text-violet-600",
+              label: "Level", value: level, icon: Medal,
+              soft: "bg-[var(--neutral-100)]", tone: "text-[var(--neutral-700)]",
             },
           ] as const).map(({ label, value, icon: Icon, soft, tone }, i) => (
             <motion.div
               key={label}
-              initial={{ opacity: 0, y: 14 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.15 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -3 }}
-              className="bg-white border border-[#E2F0E8] rounded-xl p-4 flex flex-col gap-3 cursor-default select-none transition-shadow hover:shadow-md"
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.35, delay: 0.08 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={reduceMotion ? undefined : { y: -2 }}
+              className="bg-white border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col gap-3 cursor-default select-none transition-shadow hover:shadow-raised"
             >
               <div className={`w-9 h-9 rounded-lg ${soft} flex items-center justify-center`}>
-                <Icon className={`w-4.5 h-4.5 w-[18px] h-[18px] ${tone}`} />
+                <Icon className={`w-[18px] h-[18px] ${tone}`} strokeWidth={1.8} aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xl font-black text-slate-900 leading-none mb-1">{value}</p>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{label}</p>
+                <p className="text-xl font-bold text-[var(--text-primary)] leading-none mb-1 tabular-nums">{value}</p>
+                <p className="text-xs font-semibold text-[var(--text-secondary)]">{label}</p>
               </div>
             </motion.div>
           ))}
@@ -405,15 +406,15 @@ export default function DashboardPage() {
       </section>
 
       {/* ── Recommendations ── */}
-      <section className="space-y-6 dash-fade-up" style={{ animationDelay: '0.16s' }}>
+      <section className="space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h3 className="text-xl font-bold tracking-tight text-slate-900">
+            <h3 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
               {t('dashboard.improvementOptions')}
             </h3>
-            <span className="px-2 py-0.5 bg-[#DCFCE7] text-[#22C55E] text-[10px] font-black rounded-full uppercase tracking-tighter">{t('dashboard.aiRecommended')}</span>
+            <span className="px-2.5 py-1 bg-[var(--brand-100)] text-[var(--brand-800)] text-xs font-semibold rounded-full">{t('dashboard.aiRecommended')}</span>
           </div>
-          <Link href="/mastery" className="text-xs font-bold text-[#22C55E] hover:underline flex items-center gap-1">
+          <Link href="/mastery" className="text-sm font-semibold text-[var(--brand-800)] hover:underline flex items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]">
             {t('dashboard.fullReport')} <ChevronRight className="w-3 h-3" />
           </Link>
         </div>
@@ -422,11 +423,11 @@ export default function DashboardPage() {
             <Link
               href={opt.href}
               key={i}
-              className={`group relative bg-white border border-[#E2F0E8] border-l-4 ${opt.accent} rounded-2xl p-4 sm:p-5 flex items-start gap-4 hover:shadow-md hover:border-r-[#E2F0E8] hover:border-t-[#E2F0E8] hover:border-b-[#E2F0E8] transition-all active:scale-[0.98]`}
+              className={`group relative bg-white border border-[var(--border)] border-l-4 ${opt.accent} rounded-2xl p-4 sm:p-5 flex items-start gap-4 hover:shadow-raised hover:border-r-[var(--border)] hover:border-t-[var(--border)] hover:border-b-[var(--border)] transition-all active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]`}
             >
               {/* Icon */}
               <div className={`w-11 h-11 rounded-xl ${opt.iconBg} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
-                <opt.icon className={`w-5 h-5 ${opt.iconColor}`} />
+                <opt.icon className={`w-5 h-5 ${opt.iconColor}`} strokeWidth={1.8} aria-hidden="true" />
               </div>
 
               {/* Content */}
@@ -436,41 +437,44 @@ export default function DashboardPage() {
                     {opt.tag}
                   </span>
                 </div>
-                <h4 className="font-bold text-sm text-slate-900 truncate">{opt.title}</h4>
-                <p className="text-xs text-slate-400 font-medium mt-0.5 line-clamp-1">{opt.desc}</p>
+                <h4 className="font-bold text-sm text-[var(--text-primary)] truncate">{opt.title}</h4>
+                <p className="text-sm text-[var(--text-secondary)] mt-0.5 line-clamp-2">{opt.desc}</p>
 
-                {/* Progress bar */}
-                <div className="mt-2.5 h-1 bg-slate-100 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-700 ${opt.progressColor}`}
-                    style={{ width: `${Math.max(3, Math.min(100, opt.progress))}%` }}
-                  />
-                </div>
-                <p className="text-[9px] text-slate-300 font-bold mt-1">{opt.progress}% progress</p>
+                {opt.metricLabel && (
+                  <>
+                    <div className="mt-3 h-1.5 bg-[var(--neutral-100)] rounded-full overflow-hidden" aria-hidden="true">
+                      <div
+                        className={`h-full rounded-full transition-all duration-700 ${opt.progressColor}`}
+                        style={{ width: `${Math.max(3, Math.min(100, opt.progress))}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)] font-medium mt-1">{opt.progress}% · {opt.metricLabel}</p>
+                  </>
+                )}
               </div>
 
-              <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#22C55E] shrink-0 mt-1 transition-colors" />
+              <ChevronRight className="w-4 h-4 text-[var(--text-secondary)] group-hover:text-[var(--brand-800)] shrink-0 mt-1 transition-colors" />
             </Link>
           ))}
         </div>
       </section>
 
       {/* ── Analytics Grid ── */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 dash-fade-up" style={{ animationDelay: '0.24s' }}>
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 dash-fade-up" style={{ animationDelay: '0.16s' }}>
         {/* Accuracy Trend */}
-        <Card className="p-5 sm:p-8 shadow-sm hover:shadow-md transition-shadow">
+        <Card className="p-5 sm:p-7 bg-white border border-[var(--border)] rounded-2xl shadow-card">
           <div className="flex justify-between items-end mb-8">
             <div>
-              <h3 className="text-xl font-bold text-slate-900">{t('dashboard.accuracyTrend')}</h3>
-              <p className="text-sm text-slate-500 font-medium italic">{t('dashboard.historyOfPrecision')}</p>
+              <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">{t('dashboard.accuracyTrend')}</h3>
+              <p className="text-sm text-[var(--text-secondary)]">{t('dashboard.historyOfPrecision')}</p>
             </div>
             <div className="text-right">
-              <span className="text-3xl font-black text-[#22C55E]">{weekAvgAccuracy}%</span>
-              <p className="text-[10px] font-black text-[#16A34A] uppercase tracking-widest mt-1">
+              <span className="text-3xl font-bold text-[var(--brand-800)] tabular-nums">{weekAvgAccuracy}%</span>
+              <p className="text-xs font-semibold text-[var(--text-secondary)] mt-1">
                 {t('dashboard.averageAcc')}
                 {activeDaysThisWeek.length > 0 && (
-                  <span className="text-[#9DBDAA] normal-case font-medium ml-1">
-                    ({activeDaysThisWeek.length} hari aktif)
+                  <span className="text-[var(--text-secondary)] normal-case font-medium ml-1">
+                    ({activeDaysThisWeek.length} {lang === "id" ? "hari aktif" : "active days"})
                   </span>
                 )}
               </p>
@@ -506,13 +510,13 @@ export default function DashboardPage() {
 
                         {hasData && (
                           <motion.div
-                            initial={{ height: 0 }}
+                            initial={reduceMotion ? false : { height: 0 }}
                             animate={{ height: `${normalizedPct}%` }}
-                            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                            transition={reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                             className={`w-full rounded-t-xl relative cursor-pointer ${
                               isToday
-                                ? "bg-[#22C55E] shadow-lg shadow-green-100"
-                                : "bg-[#DCFCE7] hover:bg-[#22C55E]/40"
+                                ? "bg-[#15803D] shadow-lg shadow-green-100"
+                                : "bg-[#DCFCE7] hover:bg-[#15803D]/40"
                             }`}
                           >
                             {/* Tooltip */}
@@ -522,7 +526,7 @@ export default function DashboardPage() {
                           </motion.div>
                         )}
                       </div>
-                      <span className={`text-[10px] font-black tracking-widest transition-colors ${isToday ? "text-[#22C55E]" : "text-slate-400"}`}>
+                      <span className={`text-xs font-semibold transition-colors ${isToday ? "text-[var(--brand-800)]" : "text-[var(--text-secondary)]"}`}>
                         {day.dayName}
                       </span>
                     </div>
@@ -534,11 +538,11 @@ export default function DashboardPage() {
         </Card>
 
         {/* Module Completion Bars — Zeigarnik effect */}
-        <Card className="p-5 sm:p-8 shadow-sm hover:shadow-md transition-shadow border-none">
+        <Card className="p-5 sm:p-7 bg-white border border-[var(--border)] rounded-2xl shadow-card">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-bold tracking-tight text-slate-900">Progres Modul</h3>
-            <Link href="/learn" className="text-xs font-black text-[#22C55E] hover:underline flex items-center gap-1">
-              Semua Modul <ChevronRight className="w-3 h-3" />
+            <h3 className="text-lg sm:text-xl font-bold tracking-tight text-[var(--text-primary)]">{lang === "id" ? "Progres Modul" : "Module progress"}</h3>
+            <Link href="/learn" className="text-sm font-semibold text-[var(--brand-800)] hover:underline flex items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]">
+              {lang === "id" ? "Semua Modul" : "All modules"} <ChevronRight className="w-3 h-3" />
             </Link>
           </div>
           <div className="space-y-4">
@@ -551,19 +555,19 @@ export default function DashboardPage() {
               return (
                 <Link key={mod.id} href={`/learn/${mod.id}`} className="block group">
                   <div className="flex justify-between items-center mb-1.5">
-                    <span className="text-sm font-bold text-slate-700 group-hover:text-[#22C55E] transition-colors truncate max-w-[200px]">
+                    <span className="text-sm font-bold text-slate-700 group-hover:text-[#15803D] transition-colors truncate max-w-[200px]">
                       {mod.title}
                     </span>
-                    <span className={`text-[10px] font-black shrink-0 ml-2 ${isComplete ? "text-[#22C55E]" : "text-slate-400"}`}>
+                    <span className={`text-[10px] font-black shrink-0 ml-2 ${isComplete ? "text-[#15803D]" : "text-slate-400"}`}>
                       {done}/{total}
                     </span>
                   </div>
                   <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                     <motion.div
-                      initial={{ width: 0 }}
+                      initial={reduceMotion ? false : { width: 0 }}
                       animate={{ width: `${pct}%` }}
-                      transition={{ duration: 0.7, delay: 0.05 * parseInt(mod.id) }}
-                      className={`h-full rounded-full ${isComplete ? "bg-[#22C55E]" : pct > 0 ? "bg-amber-400" : "bg-slate-200"}`}
+                      transition={reduceMotion ? { duration: 0 } : { duration: 0.45, delay: 0.03 * parseInt(mod.id) }}
+                      className={`h-full rounded-full ${isComplete ? "bg-[#15803D]" : pct > 0 ? "bg-amber-400" : "bg-slate-200"}`}
                     />
                   </div>
                 </Link>
@@ -573,9 +577,9 @@ export default function DashboardPage() {
         </Card>
 
         {/* Domain Proficiency */}
-        <Card className="p-5 sm:p-8 shadow-sm hover:shadow-md transition-shadow bg-slate-50 border-none">
-          <h3 className="text-xl font-bold tracking-tight text-slate-900 mb-8">
-            Domain Proficiency
+        <Card className="p-5 sm:p-7 shadow-card bg-[var(--surface-subtle)] border border-[var(--border)] rounded-2xl">
+          <h3 className="text-lg sm:text-xl font-bold tracking-tight text-[var(--text-primary)] mb-7">
+            {lang === "id" ? "Kemampuan per Domain" : "Domain proficiency"}
           </h3>
           <div className="space-y-6">
             {displayProficiencies.map((topic) => (
@@ -613,47 +617,48 @@ export default function DashboardPage() {
       {/* ── Scholar's Path ── */}
       {/* ── Level Detail Modal ── */}
       {selectedLevel && (
-        <div className="fixed inset-0 z-[100] bg-[#1A2E1F]/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="bg-white rounded-[2.5rem] w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300 relative">
+        <div className="fixed inset-0 z-[100] bg-[#14251A]/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div role="dialog" aria-modal="true" aria-labelledby="dashboard-level-title" className="bg-white border border-[var(--border)] rounded-2xl w-full max-w-md overflow-hidden shadow-float animate-in zoom-in-95 duration-200 relative">
             <button
               onClick={() => setSelectedLevel(null)}
-              className="absolute top-6 right-6 w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors"
+              aria-label={lang === "id" ? "Tutup detail level" : "Close level details"}
+              className="absolute top-4 right-4 w-10 h-10 bg-[var(--neutral-100)] rounded-xl flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--neutral-200)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="p-10">
-              <div className="flex items-center gap-6 mb-8">
-                <div className="w-20 h-20 bg-[#DCFCE7] rounded-3xl flex items-center justify-center text-5xl shadow-inner">
+            <div className="p-6 sm:p-8">
+              <div className="flex items-center gap-4 mb-7 pr-10">
+                <div className="w-16 h-16 bg-[var(--brand-100)] rounded-2xl flex items-center justify-center text-4xl">
                   {selectedLevel.icon}
                 </div>
                 <div>
-                  <span className="text-[#22C55E] font-black text-xs uppercase tracking-widest mb-1 block">
-                    Level {selectedLevel.id}
+                  <span className="text-[#15803D] font-bold text-xs mb-1 block">
+                    {lang === "id" ? "Level" : "Level"} {selectedLevel.id}
                   </span>
-                  <h3 className="text-3xl font-black text-slate-900">{selectedLevel.name}</h3>
+                  <h3 id="dashboard-level-title" className="text-2xl font-bold text-[var(--text-primary)]">{selectedLevel.name}</h3>
                 </div>
               </div>
 
-              <div className="space-y-4 mb-10">
-                <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+              <div className="space-y-3 mb-7">
+                <div className="p-4 bg-[var(--surface-subtle)] rounded-xl border border-[var(--border)]">
                   <div className="flex items-center gap-3 mb-2">
-                    <Lock className="w-4 h-4 text-slate-400" />
-                    <h4 className="font-bold text-slate-900 text-sm uppercase tracking-wider">Prerequisites</h4>
+                    <Lock className="w-4 h-4 text-[var(--text-secondary)]" />
+                    <h4 className="font-semibold text-[var(--text-primary)] text-sm">{lang === "id" ? "Prasyarat" : "Prerequisites"}</h4>
                   </div>
-                  <p className="text-slate-600 text-sm font-medium leading-relaxed">{selectedLevel.prerequisites}</p>
+                  <p className="text-[var(--text-secondary)] text-sm leading-relaxed">{selectedLevel.prerequisites}</p>
                 </div>
-                <div className="p-5 bg-[#DCFCE7] rounded-2xl border border-[#DCFCE7]">
+                <div className="p-4 bg-[var(--brand-50)] rounded-xl border border-[var(--brand-200)]">
                   <div className="flex items-center gap-3 mb-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#22C55E]" />
-                    <h4 className="font-bold text-[#0D1F15] text-sm uppercase tracking-wider">Mission Benefits</h4>
+                    <CheckCircle2 className="w-4 h-4 text-[#15803D]" />
+                    <h4 className="font-semibold text-[var(--text-primary)] text-sm">{lang === "id" ? "Manfaat level" : "Level benefits"}</h4>
                   </div>
-                  <p className="text-[#16A34A] text-sm font-medium leading-relaxed">{selectedLevel.benefits}</p>
+                  <p className="text-[var(--brand-800)] text-sm leading-relaxed">{selectedLevel.benefits}</p>
                 </div>
               </div>
 
-              <Button onClick={() => setSelectedLevel(null)} className="w-full py-6 rounded-2xl text-lg font-black shadow-lg shadow-green-200">
-                Understood
+              <Button onClick={() => setSelectedLevel(null)} className="w-full min-h-12 py-3 rounded-xl text-sm font-semibold bg-[#15803D] hover:bg-[#166534] shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0369A1]">
+                {lang === "id" ? "Mengerti" : "Got it"}
               </Button>
             </div>
           </div>
