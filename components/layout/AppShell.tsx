@@ -22,6 +22,8 @@ const PAGE_NAMES: Record<string, string> = {
   "/leaderboard":"Leaderboard",
   "/mastery":    "Mastery",
   "/assistant":  "AI Tutor",
+  "/subscription": "Paket Langganan",
+  "/payments":   "Payments",
   "/badges":     "Badge Almanac",
   "/resources":  "Resources",
   "/activity":   "Aktivitas Teman",

@@ -31,6 +31,7 @@ export default function QuickActionsSection() {
   };
 
   const actions = [
+    { href: "/assistant",   icon: BrainCircuit, label: "Asisten UTBK",         sub: "Tanya tutor AI NALARA",   iconBg: "bg-[#E0F2FE]",    iconColor: "text-[#0EA5E9]", featured: false },
     { href: "/practice",    icon: BrainCircuit, label: t('common.practice'),    sub: t('dashboard.jumpIn'),        iconBg: "bg-[#DCFCE7]",    iconColor: "text-[#22C55E]", featured: false },
     { href: "/tryout",      icon: Target,       label: t('common.tryout'),       sub: t('dashboard.irtSystem'),     iconBg: "bg-[#E0F2FE]",    iconColor: "text-[#0EA5E9]", featured: false },
     { href: "/leaderboard", icon: Trophy,       label: t('common.leaderboard'),  sub: t('dashboard.globalRanking'), iconBg: "bg-amber-50",     iconColor: "text-amber-500",  featured: false },

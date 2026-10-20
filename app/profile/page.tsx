@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   X,
   Palette,
+  CreditCard,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useRouter } from 'next/navigation';
@@ -332,10 +333,22 @@ export default function ProfilePage() {
                 <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-[#22C55E] group-hover:translate-x-0.5 transition-all duration-300" />
               </div>
             </Link>
-            <Link href="/profile/edit" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-[#DCFCE7]/40 active:scale-[0.98] transition-all duration-300">
+            <Link href="/subscription" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-[#DCFCE7]/40 active:scale-[0.98] transition-all duration-300">
               <div>
                 <p className="text-[10px] font-bold text-slate-900 uppercase tracking-widest mb-1">Subscription</p>
-                <p className="text-[#22C55E] font-bold group-hover:text-[#0D1F15] transition-colors">Nalara Pro Scholar</p>
+                <p className="text-[#22C55E] font-bold group-hover:text-[#0D1F15] transition-colors">Lihat paket Free, Basic &amp; Plus</p>
+              </div>
+              <div className="w-8 h-8 rounded-full bg-transparent group-hover:bg-white flex items-center justify-center transition-all duration-300 group-hover:shadow-sm">
+                <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-[#22C55E] group-hover:translate-x-0.5 transition-all duration-300" />
+              </div>
+            </Link>
+            <Link href="/payments" className="flex items-center justify-between group cursor-pointer p-4 -mx-4 rounded-2xl hover:bg-[#DCFCE7]/40 active:scale-[0.98] transition-all duration-300">
+              <div className="flex items-center gap-3">
+                <CreditCard className="h-5 w-5 text-slate-400 group-hover:text-[#22C55E] transition-colors" />
+                <div>
+                  <p className="text-[10px] font-bold text-slate-900 uppercase tracking-widest mb-1">Payments</p>
+                  <p className="text-slate-500 text-sm group-hover:text-slate-700 transition-colors">Metode pembayaran &amp; riwayat transaksi</p>
+                </div>
               </div>
               <div className="w-8 h-8 rounded-full bg-transparent group-hover:bg-white flex items-center justify-center transition-all duration-300 group-hover:shadow-sm">
                 <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-[#22C55E] group-hover:translate-x-0.5 transition-all duration-300" />

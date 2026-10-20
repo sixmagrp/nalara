@@ -14,11 +14,11 @@ View your app in AI Studio: https://ai.studio/apps/3fa288a3-fed0-4424-8a12-da39a
 
 1. Install dependencies: `npm install`
 2. Follow [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) to create a Supabase project, run the SQL schema (`supabase/schema.sql`), and populate `.env.local`.
-3. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key.
+3. Configure an LLM gateway in `.env.local`: set `LLM_PROVIDER` to `openrouter` or `kelontongai`, set the matching server-side API key, and set `LLM_MODEL` to a model ID available in that provider account.
 4. Run the app: `npm run dev`
 
 ## Stack
 
 - **Next.js 15** App Router + TypeScript + Tailwind CSS
 - **Supabase** (Postgres + Auth) — see [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md)
-- **Gemini** AI for the assistant
+- **LLM gateway** — OpenRouter or KelontongAI for the assistant

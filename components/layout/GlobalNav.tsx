@@ -8,7 +8,9 @@ import {
   Swords,
   User,
   Zap,
+  BrainCircuit,
   ShieldCheck,
+  CreditCard,
 } from "lucide-react";
 import { useAdmin } from "@/hooks/use-admin";
 
@@ -26,6 +28,8 @@ export default function GlobalNav({
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { name: "Learn", href: "/learn", icon: BookOpen },
     { name: "Practice", href: "/practice", icon: Swords },
+    { name: "Asisten UTBK", href: "/assistant", icon: BrainCircuit },
+    { name: "Paket Langganan", href: "/subscription", icon: CreditCard },
     { name: "1v1 Duel", href: "/duel", icon: Zap },
     ...(isAdmin ? [{ name: "Admin", href: "/admin", icon: ShieldCheck }] : []),
   ];
