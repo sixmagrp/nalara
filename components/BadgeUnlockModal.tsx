@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { BadgeConfig } from "@/lib/badges";
+import ModalPortal from "@/components/ModalPortal";
 
 const TIER_STYLES: Record<string, { gradient: string; glow: string; label: string }> = {
   Bronze:   { gradient: "from-amber-700 via-amber-500 to-yellow-400",    glow: "shadow-amber-400/40",   label: "BRONZE" },
@@ -24,8 +25,9 @@ export default function BadgeUnlockModal({ badges, onClose }: BadgeUnlockModalPr
   const style = TIER_STYLES[badge.tier] ?? TIER_STYLES.Bronze;
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[400] flex items-center justify-center p-4">
+    <ModalPortal>
+      <AnimatePresence>
+      <div className="fixed inset-0 z-[400] flex min-h-[100dvh] w-screen items-center justify-center p-4">
         {/* Backdrop */}
         <motion.div
           key="badge-backdrop"
@@ -107,6 +109,7 @@ export default function BadgeUnlockModal({ badges, onClose }: BadgeUnlockModalPr
           </button>
         </motion.div>
       </div>
-    </AnimatePresence>
+      </AnimatePresence>
+    </ModalPortal>
   );
 }

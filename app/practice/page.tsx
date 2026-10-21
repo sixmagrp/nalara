@@ -4,6 +4,7 @@ import { Suspense, useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { BrainCircuit, ChevronDown, SlidersHorizontal, X, LogIn, LogOut, Loader2, Trophy, Flame, BookOpenCheck, FileText } from "lucide-react";
+import { CheckCircle, WarningCircle } from "iconoir-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Papa from "papaparse";
@@ -12,6 +13,7 @@ import { playSound } from "@/lib/audio";
 import StreakCombo, { MilestonePopup, MILESTONES } from "@/components/StreakCombo";
 import { evaluateUnlockedBadges, BADGE_REGISTRY, type BadgeConfig } from "@/lib/badges";
 import BadgeUnlockModal from "@/components/BadgeUnlockModal";
+import ModalPortal from "@/components/ModalPortal";
 import SessionRecapModal from "@/components/SessionRecapModal";
 import { useRouter, useSearchParams } from "next/navigation";
 import MathRenderer from "@/components/MathRenderer";
@@ -807,11 +809,11 @@ function PracticeContent() {
                     letterClass = "bg-[#22C55E] text-white";
                   } else if (showFeedback) {
                     if (isCorrect) {
-                      stateClass = "bg-green-50 border-green-500";
-                      letterClass = "bg-green-500 text-white";
+                      stateClass = "bg-emerald-50 border-emerald-500";
+                      letterClass = "bg-emerald-600 text-white";
                     } else if (isSelected && !isCorrect) {
-                      stateClass = "bg-red-50 border-red-500";
-                      letterClass = "bg-red-500 text-white";
+                      stateClass = "bg-amber-50 border-amber-500";
+                      letterClass = "bg-amber-600 text-white";
                     } else {
                       stateClass = "bg-slate-50 opacity-50 border-transparent";
                       letterClass = "bg-white text-slate-400";
@@ -868,9 +870,11 @@ function PracticeContent() {
                 {(() => {
                   const isCorrect = selectedAnswer === currentQuestion?.correct;
                   return (
-                    <div className={`p-5 rounded-2xl flex items-center justify-between border ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}`}>
+                    <div className={`p-5 rounded-2xl flex items-center justify-between border ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
                       <div className="flex items-center gap-3">
-                        <span className="text-2xl">{isCorrect ? "✅" : "❌"}</span>
+                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${isCorrect ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`} aria-hidden="true">
+                          {isCorrect ? <CheckCircle className="h-6 w-6" /> : <WarningCircle className="h-6 w-6" />}
+                        </span>
                         <div>
                           <p className="font-black text-lg leading-tight">
                             {isCorrect ? "Jawaban Benar!" : "Jawaban Kurang Tepat"}
@@ -991,6 +995,7 @@ function PracticeContent() {
 
       {/* Level Up Modal */}
       {showLevelUpPopup && (
+        <ModalPortal>
         <div className="fixed inset-0 z-[120] bg-[#1A2E1F]/90 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in duration-500">
           <motion.div 
             initial={{ scale: 0.8, opacity: 0 }}
@@ -1022,6 +1027,7 @@ function PracticeContent() {
             </Button>
           </motion.div>
         </div>
+        </ModalPortal>
       )}
 
       {/* Milestone Celebration — NEW prominent popup */}
@@ -1036,6 +1042,7 @@ function PracticeContent() {
 
       {/* Topic Selection Modal */}
       {isTopicModalOpen && (
+        <ModalPortal>
         <div className="fixed inset-0 z-[100] bg-[#1A2E1F]/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-[2.5rem] w-full max-w-md max-h-[80vh] overflow-hidden shadow-[0_20px_40px_rgba(19,27,46,0.12)] flex flex-col animate-in zoom-in-95 duration-300">
             <div className="p-6 border-b border-slate-100 flex justify-between items-center shrink-0">
@@ -1063,9 +1070,11 @@ function PracticeContent() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
       {/* Difficulty Selection Modal */}
       {isDiffModalOpen && (
+        <ModalPortal>
         <div className="fixed inset-0 z-[100] bg-[#1A2E1F]/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-[2.5rem] w-full max-w-sm overflow-hidden shadow-[0_20px_40px_rgba(19,27,46,0.12)] flex flex-col animate-in zoom-in-95 duration-300">
             <div className="p-6 border-b border-slate-100 flex justify-between items-center shrink-0">
@@ -1094,6 +1103,7 @@ function PracticeContent() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

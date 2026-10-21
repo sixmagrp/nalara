@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { TrendingUp, TrendingDown, Minus, ArrowRight, RotateCcw } from "lucide-react";
 import Link from "next/link";
+import ModalPortal from "@/components/ModalPortal";
 
 interface DomainDelta {
   name: string;
@@ -36,8 +37,9 @@ export default function SessionRecapModal({
   const regressed = domainDeltas.filter(d => d.after < d.before);
 
   return (
+    <ModalPortal>
     <AnimatePresence>
-      <div className="fixed inset-0 z-[350] flex items-end sm:items-center justify-center p-4">
+      <div className="fixed inset-0 z-[350] flex min-h-[100dvh] w-screen items-end sm:items-center justify-center p-4">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -117,5 +119,6 @@ export default function SessionRecapModal({
         </motion.div>
       </div>
     </AnimatePresence>
+    </ModalPortal>
   );
 }

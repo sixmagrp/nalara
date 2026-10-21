@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
+import ModalPortal from "@/components/ModalPortal";
 import { Flame, Zap, Trophy } from "lucide-react";
 
 /**
@@ -49,7 +50,11 @@ export default function StreakCombo({ streak, compact = false }: StreakComboProp
           exit={{ scale: 0.8, opacity: 0 }}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r ${tier.color} text-white shadow-lg font-black text-sm`}
         >
-          <span>{tier.emoji}</span>
+          {tier.label === "STREAK" ? (
+            <Flame className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <span>{tier.emoji}</span>
+          )}
           <span>{streak}</span>
         </motion.div>
       </AnimatePresence>
@@ -77,7 +82,11 @@ export default function StreakCombo({ streak, compact = false }: StreakComboProp
           transition={{ duration: 0.5 }}
           className="text-4xl"
         >
-          {tier.emoji}
+          {tier.label === "STREAK" ? (
+            <Flame className="h-9 w-9 text-white" aria-hidden="true" />
+          ) : (
+            tier.emoji
+          )}
         </motion.div>
         <div className="flex-1 min-w-0">
           <p className="text-[10px] font-black text-white/80 uppercase tracking-widest">
@@ -137,8 +146,9 @@ export function MilestonePopup({ streak, onClose }: MilestonePopupProps) {
   const reward = streak >= 100 ? 1000 : streak >= 50 ? 500 : streak >= 30 ? 200 : streak >= 15 ? 100 : streak >= 10 ? 50 : streak >= 7 ? 25 : streak >= 5 ? 15 : 10;
 
   return (
+    <ModalPortal>
     <AnimatePresence>
-      <div className="fixed inset-0 z-[300] flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-[300] flex min-h-[100dvh] w-screen items-center justify-center p-4">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -203,5 +213,6 @@ export function MilestonePopup({ streak, onClose }: MilestonePopupProps) {
         </motion.div>
       </div>
     </AnimatePresence>
+    </ModalPortal>
   );
 }
