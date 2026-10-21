@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { X, HelpCircle } from "lucide-react";
-import { Flash } from "iconoir-react";
+import { Swords } from "lucide-react";
 import Image from "next/image";
 
 interface WaitingScreenProps {
@@ -34,7 +34,7 @@ export default function WaitingScreen({
   const userLevel = userProfile?.current_level || userProfile?.currentLevel || 1;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-between py-12 px-6 overflow-hidden bg-gradient-to-br from-[#102519] via-[#183b29] to-[#102519] text-white font-sans">
+    <div className="fixed inset-0 z-[120] flex flex-col items-center justify-between overflow-y-auto overscroll-contain px-5 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-10 lg:py-12 bg-gradient-to-br from-[#102519] via-[#183b29] to-[#102519] text-white font-sans">
       {/* Ambient Radial Glows */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-0 opacity-30">
         <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-emerald-600 blur-[160px] rounded-full" />
@@ -50,20 +50,20 @@ export default function WaitingScreen({
       </div>
 
       {/* Top Banner: Category */}
-      <header className="relative z-10 w-full flex flex-col items-center gap-12">
+      <header className="relative z-10 w-full flex flex-col items-center gap-6 sm:gap-10 lg:gap-12">
         <div className="bg-white/10 border border-white/15 backdrop-blur-md px-6 py-2 rounded-full flex items-center gap-2">
           <span className="text-white text-xs md:text-sm font-black tracking-widest flex items-center gap-2 uppercase">
-            <Flash className="w-4 h-4 text-amber-300 animate-pulse" strokeWidth={1.8} aria-hidden="true" />
+            <Swords className="w-4 h-4 text-amber-300 animate-pulse" strokeWidth={1.8} aria-hidden="true" />
             {subtest}
           </span>
         </div>
 
         {/* Duelist Avatar Matchup */}
-        <div className="relative w-full max-w-2xl flex items-center justify-between px-4 md:px-12">
+        <div className="relative w-full max-w-2xl flex items-center justify-between px-1 sm:px-4 md:px-12">
           {/* User Side */}
           <div className="flex flex-col items-center gap-4 z-10">
             <div className="relative">
-              <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-emerald-500 p-1 shadow-[0_0_20px_rgba(34,197,94,0.25)] overflow-hidden bg-slate-900">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 rounded-full border-4 border-emerald-500 p-1 shadow-[0_0_20px_rgba(34,197,94,0.25)] overflow-hidden bg-slate-900">
                 <Image
                   src={userAvatar}
                   alt="You"
@@ -91,7 +91,7 @@ export default function WaitingScreen({
           {/* Searching Side */}
           <div className="flex flex-col items-center gap-4 z-10">
             <div className="relative">
-              <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white/10 p-1 flex items-center justify-center bg-white/5 backdrop-blur-sm shadow-inner">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 rounded-full border-4 border-white/10 p-1 flex items-center justify-center bg-white/5 backdrop-blur-sm shadow-inner">
                 <HelpCircle className="w-12 h-12 md:w-16 md:h-16 text-white/20" />
               </div>
               {/* Spinner Ring */}
@@ -116,8 +116,8 @@ export default function WaitingScreen({
       </header>
 
       {/* Status Messages */}
-      <main className="relative z-10 w-full max-w-lg flex flex-col items-center text-center">
-        <div className="flex gap-2.5 mb-6">
+      <main className="relative z-10 w-full max-w-lg flex flex-col items-center text-center my-6 sm:my-8">
+        <div className="flex gap-2.5 mb-4 sm:mb-6">
           <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: "0.1s" }} />
           <div className="w-2.5 h-2.5 bg-green-300 rounded-full animate-bounce" style={{ animationDelay: "0.2s" }} />
           <div className="w-2.5 h-2.5 bg-emerald-200 rounded-full animate-bounce" style={{ animationDelay: "0.3s" }} />
@@ -125,7 +125,7 @@ export default function WaitingScreen({
         <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-2 tracking-tight">
           Mencari lawan yang sepadan...
         </h2>
-        <p className="text-slate-400 font-medium text-sm mb-8">
+        <p className="text-slate-400 font-medium text-sm mb-5 sm:mb-8">
           Mencocokkan peringkat dan tingkat kemampuan Anda.
         </p>
 
@@ -136,7 +136,7 @@ export default function WaitingScreen({
       </main>
 
       {/* Footer / Controls */}
-      <footer className="relative z-10 w-full max-w-md flex flex-col items-center gap-6">
+      <footer className="relative z-10 w-full max-w-md flex flex-col items-center gap-4 sm:gap-6">
         <div className="flex flex-col items-center">
           <div className="text-4xl font-mono font-bold text-white tracking-widest tabular-nums">
             {formatTime(seconds)}
@@ -147,7 +147,7 @@ export default function WaitingScreen({
         <div className="w-full space-y-4">
           <button
             onClick={onCancel}
-            className="w-full py-4 rounded-2xl border border-white/10 hover:border-white/20 text-white font-bold text-sm tracking-wider hover:bg-white/5 active:scale-95 transition-all duration-200 backdrop-blur-md"
+            className="w-full py-3.5 sm:py-4 rounded-2xl border border-white/10 hover:border-white/20 text-white font-bold text-sm tracking-wider hover:bg-white/5 active:scale-95 transition-all duration-200 backdrop-blur-md"
           >
             Batalkan Pencarian
           </button>

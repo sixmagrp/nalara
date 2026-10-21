@@ -411,6 +411,8 @@ export default function DashboardPage() {
         </div>
       </section>
 
+      {/* ── Recommended Videos ── */}
+      <VideoSection />
       {/* ── Recommendations ── */}
       <section className="space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -627,8 +629,6 @@ export default function DashboardPage() {
       {/* ── Activity Feed ── */}
       <ActivityFeed userId={user.uid} />
 
-      {/* ── Recommended Videos ── */}
-      <VideoSection />
 
       {/* ── Scholar's Path ── */}
       {/* ── Level Detail Modal ── */}

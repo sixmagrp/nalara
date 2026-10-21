@@ -7,11 +7,11 @@ import {
   BookOpen,
   Swords,
   User,
-  Zap,
-  BrainCircuit,
   ShieldCheck,
   CreditCard,
+  BrainCircuit,
 } from "lucide-react";
+import { Flash, Gym } from "iconoir-react";
 import { useAdmin } from "@/hooks/use-admin";
 
 export default function GlobalNav({
@@ -27,10 +27,10 @@ export default function GlobalNav({
   const navItems = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { name: "Learn", href: "/learn", icon: BookOpen },
-    { name: "Practice", href: "/practice", icon: Swords },
+    { name: "Practice", href: "/practice", icon: Gym },
     { name: "Asisten UTBK", href: "/assistant", icon: BrainCircuit },
     { name: "Paket Langganan", href: "/subscription", icon: CreditCard },
-    { name: "1v1 Duel", href: "/duel", icon: Zap },
+    { name: "1v1 Duel", href: "/duel", icon: Swords },
     ...(isAdmin ? [{ name: "Admin", href: "/admin", icon: ShieldCheck }] : []),
   ];
 
@@ -38,8 +38,8 @@ export default function GlobalNav({
   const mobileNavItems = [
     { name: "Home",     href: "/dashboard", icon: LayoutDashboard, highlight: false },
     { name: "Learn",    href: "/learn",     icon: BookOpen,        highlight: false },
-    { name: "Duel",     href: "/duel",      icon: Zap,             highlight: true  },
-    { name: "Practice", href: "/practice",  icon: Swords,          highlight: false },
+    { name: "Duel",     href: "/duel",      icon: Swords,           highlight: true  },
+    { name: "Practice", href: "/practice",  icon: Gym,              highlight: false },
     { name: "Profile",  href: "/profile",   icon: User,            highlight: false },
   ];
 
@@ -66,7 +66,7 @@ export default function GlobalNav({
                   : ""}
                 ${isActive ? "scale-105" : ""}
               `}>
-                <Icon className={`w-5 h-5 transition-colors ${
+                <Icon strokeWidth={1.8} aria-hidden="true" className={`w-5 h-5 transition-colors ${
                   item.highlight
                     ? "text-green-200"
                     : isActive
@@ -104,7 +104,7 @@ export default function GlobalNav({
                 : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
             }`}
           >
-            <Icon className="w-[18px] h-[18px] shrink-0" />
+            <Icon strokeWidth={1.8} aria-hidden="true" className="w-[18px] h-[18px] shrink-0" />
             {!isCollapsed && <span className="truncate text-sm">{item.name}</span>}
           </Link>
         );

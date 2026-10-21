@@ -3,10 +3,10 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Archery, BrainElectricity, Flash, Gym, Trophy as TrophyIcon } from "iconoir-react";
+import { Archery, BrainElectricity, Gym, Trophy as TrophyIcon } from "iconoir-react";
 import {
   BarChart3,
-  ArrowUpRight, ChevronLeft, ChevronRight,
+  ArrowUpRight, ChevronLeft, ChevronRight, Swords,
 } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useDraggableScroll } from "@/hooks/use-draggable-scroll";
@@ -37,7 +37,7 @@ export default function QuickActionsSection() {
     { href: "/practice",    icon: Gym,              label: t('common.practice'),    sub: t('dashboard.jumpIn'),        iconBg: "bg-[#DCFCE7]",    iconColor: "text-[#15803D]", featured: false },
     { href: "/tryout",      icon: Archery,          label: t('common.tryout'),       sub: t('dashboard.irtSystem'),     iconBg: "bg-[#E0F2FE]",    iconColor: "text-[#0369A1]", featured: false },
     { href: "/leaderboard", icon: TrophyIcon,       label: t('common.leaderboard'),  sub: t('dashboard.globalRanking'), iconBg: "bg-amber-50",     iconColor: "text-[#B45309]",  featured: false },
-    { href: "/duel",        icon: Flash,            label: "Duel 1v1",               sub: lang === "id" ? "Tantang siswa lain" : "Challenge another student", iconBg: "bg-amber-50", iconColor: "text-amber-700", featured: true },
+    { href: "/duel",        icon: Swords,           label: "Duel 1v1",               sub: lang === "id" ? "Tantang siswa lain" : "Challenge another student", iconBg: "bg-amber-50", iconColor: "text-amber-700", featured: true },
     { href: "/mastery",     icon: BarChart3,    label: t('common.mastery'),      sub: t('dashboard.trackProgress'), iconBg: "bg-[#DCFCE7]",    iconColor: "text-[#15803D]", featured: false },
   ];
 

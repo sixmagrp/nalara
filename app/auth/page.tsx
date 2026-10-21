@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { useLanguage } from "@/lib/LanguageContext";
 import { Loader2 } from "lucide-react";
+import BrandMark from "@/components/BrandMark";
 
 type Mode = "signin" | "signup" | "reset";
 
@@ -69,13 +70,14 @@ export default function AuthPage() {
     <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F7FEFB] font-sans">
       <div className="mb-8 text-center">
         <Link href="/">
-          <motion.h1
+          <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-4xl font-black tracking-tighter text-[#22C55E] uppercase mb-2"
+            className="mb-2 flex items-center justify-center gap-3 text-4xl font-black tracking-tighter text-[#22C55E]"
           >
-            NALARA
-          </motion.h1>
+            <BrandMark size={52} />
+            <span>NALARA</span>
+          </motion.div>
         </Link>
         <p className="text-slate-500 font-medium tracking-tight">
           The Intellectual Sanctuary

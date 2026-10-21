@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import GlobalNav from "./GlobalNav";
-import { BrainCircuit, ChevronLeft, Gem } from "lucide-react";
+import { ChevronLeft, Gem } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
@@ -11,6 +11,7 @@ const StoreModal = dynamic(() => import("../StoreModal"), { ssr: false });
 const NotificationBell = dynamic(() => import("../notifications/NotificationBell"), { ssr: false });
 import { useAuth } from "../AuthProvider";
 import { OfflineBanner } from "../OfflineBanner";
+import BrandMark from "../BrandMark";
 
 const PAGE_NAMES: Record<string, string> = {
   "/dashboard":  "Dashboard",
@@ -98,9 +99,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </button>
 
         <div className={`h-24 flex items-center overflow-hidden transition-all duration-500 border-b border-slate-100 ${isCollapsed ? "justify-center px-0" : "gap-3 px-8"}`}>
-          <div className="w-10 h-10 bg-[#22C55E] rounded-xl flex items-center justify-center shadow-[0_0_16px_rgba(34,197,94,0.3)] shrink-0">
-            <BrainCircuit className="w-6 h-6 text-white" />
-          </div>
+          <BrandMark size={40} />
           {!isCollapsed && (
             <span className="font-black text-2xl tracking-tighter text-[#0D1F15] uppercase mt-1 animate-in fade-in slide-in-from-left-2 duration-500">
               Nalara

@@ -1,8 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { BrainCircuit, QrCode, ShieldCheck } from "lucide-react";
+import { QrCode, ShieldCheck } from "lucide-react";
 import Image from "next/image";
+import BrandMark from "@/components/BrandMark";
 import { CARD_THEMES } from "@/lib/store";
 import { BADGE_REGISTRY } from "@/lib/badges";
 
@@ -38,9 +39,7 @@ export default function StudentCard({ user, userProfile, themeId = "default", se
         {/* Top Section: Header */}
         <div className="flex justify-between items-start mb-4">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-white/20 backdrop-blur-md rounded-lg flex items-center justify-center border border-white/20">
-              <BrainCircuit className="w-4 h-4 text-white" />
-            </div>
+            <BrandMark size={28} className="rounded-lg border-white/20" />
             <div>
               <h3 className="text-sm font-black tracking-tighter uppercase leading-none">Nalara Academy</h3>
               <p className="text-[8px] font-bold text-white/60 tracking-[0.2em] uppercase mt-0.5">The Intellectual Sanctuary</p>

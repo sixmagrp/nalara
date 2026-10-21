@@ -7,9 +7,9 @@ import {
   Users,
   BarChart3,
   FileText,
-  ShieldCheck,
   ExternalLink,
 } from "lucide-react";
+import BrandMark from "@/components/BrandMark";
 
 const NAV_ITEMS = [
   { href: "/admin", icon: LayoutDashboard, label: "Overview" },
@@ -25,9 +25,7 @@ export default function AdminSidebar() {
     <aside className="w-[260px] shrink-0 h-full flex flex-col bg-white/5 border-r border-white/10">
       {/* Logo */}
       <div className="h-20 flex items-center gap-3 px-6 border-b border-white/10">
-        <div className="w-9 h-9 bg-red-500 rounded-xl flex items-center justify-center shadow-lg shadow-red-900/40">
-          <ShieldCheck className="w-5 h-5 text-white" />
-        </div>
+        <BrandMark size={36} />
         <div>
           <p className="font-black text-white text-sm tracking-tight">NALARA</p>
           <p className="text-[10px] font-bold text-red-400 uppercase tracking-widest">Admin Panel</p>

@@ -16,8 +16,9 @@ export const metadata: Metadata = {
   },
   formatDetection: { telephone: false },
   icons: {
+    icon: "/icons/icon-512x512.png",
     apple: "/icons/apple-touch-icon.png",
-    shortcut: "/favicon.ico",
+    shortcut: "/icons/icon-96x96.png",
   },
   openGraph: {
     type: "website",

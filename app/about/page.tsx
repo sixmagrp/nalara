@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { Navbar } from "@/components/layout/Navbar";
+import BrandMark from "@/components/BrandMark";
 import {
   Lightbulb,
   Heart,
@@ -513,7 +514,9 @@ export default function AboutPage() {
       {/* ── Footer ──────────────────────────────────────────────── */}
       <footer className="py-10 px-6 bg-[#1A2E1F] text-center">
         <div className="max-w-6xl mx-auto">
-          <div className="text-2xl font-black tracking-tighter text-white mb-1">NALARA</div>
+          <div className="mb-1 flex items-center justify-center gap-2 text-2xl font-black tracking-tighter text-white">
+            <BrandMark size={32} /> NALARA
+          </div>
           <p className="text-slate-500 text-sm">Platform Persiapan UTBK · Bukan sekadar hafal, tapi paham.</p>
           <div className="mt-6 pt-6 border-t border-white/10 flex flex-wrap justify-center gap-6 text-sm text-slate-500">
             <Link href="/" className="hover:text-slate-300 transition-colors">Beranda</Link>

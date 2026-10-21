@@ -6,6 +6,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { LogOut, Flame } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/LanguageContext";
+import BrandMark from "@/components/BrandMark";
 
 export function Navbar() {
   const { user, metadata, logout } = useAuth();
@@ -17,9 +18,10 @@ export function Navbar() {
     <header className="fixed top-0 w-full px-6 py-4 flex justify-between items-center bg-white/80 backdrop-blur-xl z-50 border-b border-slate-100">
       <Link
         href="/"
-        className="text-2xl font-black tracking-tighter text-[#22C55E]"
+        className="inline-flex items-center gap-2 text-2xl font-black tracking-tighter text-[#22C55E]"
       >
-        NALARA
+        <BrandMark size={36} />
+        <span>NALARA</span>
       </Link>
       {user && (
         <nav className="hidden md:flex items-center gap-8 font-medium text-slate-600">

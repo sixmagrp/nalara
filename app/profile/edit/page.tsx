@@ -6,6 +6,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import BrandMark from '@/components/BrandMark';
 
 interface UserProfileData {
   thinkMode: boolean;
@@ -126,7 +127,10 @@ export default function EditProfilePage() {
           <Link href="/profile" className="p-2 -ml-2 text-[#0D1F15] hover:bg-[#DCFCE7] rounded-full transition-colors">
             <ArrowLeft className="w-6 h-6" />
           </Link>
-          <span className="text-2xl font-black tracking-tighter text-[#22C55E]">NALARA</span>
+          <div className="flex items-center gap-2 text-2xl font-black tracking-tighter text-[#22C55E]">
+            <BrandMark size={36} />
+            <span>NALARA</span>
+          </div>
         </div>
         <div className="w-9 h-9 rounded-full bg-[#DCFCE7] flex items-center justify-center text-[#22C55E]">
           <User className="w-5 h-5" />
