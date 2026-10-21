@@ -12,7 +12,6 @@ const NotificationBell = dynamic(() => import("../notifications/NotificationBell
 import { useAuth } from "../AuthProvider";
 import { OfflineBanner } from "../OfflineBanner";
 import BrandMark from "../BrandMark";
-import PwaStartupScreen from "../PwaStartupScreen";
 
 const PAGE_NAMES: Record<string, string> = {
   "/dashboard":  "Dashboard",
@@ -84,7 +83,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-screen bg-[#F7FEFB] overflow-hidden selection:bg-[#22C55E]/30 font-sans text-slate-900">
       <OfflineBanner />
-      <PwaStartupScreen />
       {/* Sidebar (Desktop) */}
       <aside
         className={`hidden lg:flex flex-col bg-white border-r border-slate-100 shrink-0 transition-all duration-500 ease-in-out relative z-[100] shadow-sm ${

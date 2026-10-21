@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "NALARA — Persiapan UTBK",
+    name: "NALARA",
     short_name: "NALARA",
     description: "Platform persiapan UTBK adaptif. Bukan hafal, tapi paham.",
     start_url: "/dashboard",
