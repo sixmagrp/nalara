@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import BrandMark from "@/components/BrandMark";
 import { useAuth } from "@/components/AuthProvider";
 
 export default function PwaStartupScreen() {
   const { loading } = useAuth();
-  const [isStandalone, setIsStandalone] = useState(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(display-mode: standalone)");
-    const isIosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    setIsStandalone(mediaQuery.matches || isIosStandalone);
-  }, []);
+  const isStandalone = useSyncExternalStore(
+    (onChange) => {
+      const mediaQuery = window.matchMedia("(display-mode: standalone)");
+      mediaQuery.addEventListener("change", onChange);
+      return () => mediaQuery.removeEventListener("change", onChange);
+    },
+    () =>
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true,
+    () => false,
+  );
 
   if (!isStandalone || !loading) return null;
 

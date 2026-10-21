@@ -39,114 +39,119 @@ export default function WelcomePopup({
   const [cards, setCards] = useState<WelcomeCardConfig[]>([]);
   const [hasNewFeature, setHasNewFeature] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
-
-  useEffect(() => {
-    setPortalTarget(document.body);
-  }, []);
+  const portalTarget = typeof document === "undefined" ? null : document.body;
 
   // Build cards based on conditions
   useEffect(() => {
+    let cancelled = false;
+
     const buildCards = async () => {
-      const supabase = createClient();
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
+      let cardsList: WelcomeCardConfig[] = [];
+      let foundNewFeature = false;
 
-      const cardsList: WelcomeCardConfig[] = [];
+      try {
+        const supabase = createClient();
+        const { data: { session } } = await supabase.auth.getSession();
 
-      // Card 1: Daily Challenge (highest priority)
-      if (isDailyChallengePending) {
-        cardsList.push({
-          id: "daily_challenge",
-          icon: "📅",
-          title: "Daily Challenge Tersedia!",
-          description:
-            "Soal hari ini: Penalaran Matematika\n\n⏱️ Estimasi: 10 menit\n🏆 Reward: +100 XP + badge eksklusif",
-          cta: {
-            label: "Mulai Sekarang",
-            href: "/daily-challenge",
-          },
-          secondary: {
-            label: "Nanti",
-          },
-        });
+        if (session) {
+          // Card 1: Daily Challenge (highest priority)
+          if (isDailyChallengePending) {
+            cardsList.push({
+              id: "daily_challenge",
+              icon: "📅",
+              title: "Daily Challenge Tersedia!",
+              description:
+                "Soal hari ini: Penalaran Matematika\n\n⏱️ Estimasi: 10 menit\n🏆 Reward: +100 XP + badge eksklusif",
+              cta: {
+                label: "Mulai Sekarang",
+                href: "/daily-challenge",
+              },
+              secondary: {
+                label: "Nanti",
+              },
+            });
+          }
+
+          const { data: userFeatureSeen } = await supabase
+            .from("user_feature_seen")
+            .select("flag_id")
+            .eq("user_id", session.user.id);
+
+          const seenFlags = (userFeatureSeen || []).map((row) => row.flag_id);
+          const { data: features } = await supabase
+            .from("feature_flags")
+            .select("*")
+            .eq("active", true);
+
+          const newFeature = (features || []).find((feature) => !seenFlags.includes(feature.id));
+          if (newFeature?.cta_url) {
+            cardsList.push({
+              id: newFeature.id,
+              icon: "✨",
+              title: "Update Baru!",
+              description: newFeature.description || newFeature.title,
+              cta: {
+                label: newFeature.cta_label || "Coba Sekarang",
+                href: newFeature.cta_url,
+              },
+              secondary: {
+                label: "Tutup",
+              },
+            });
+            foundNewFeature = true;
+          }
+
+          // Card 3: Duel Reminder
+          if (duelInviteCount > 0) {
+            cardsList.push({
+              id: "duel_reminder",
+              icon: "⚔️",
+              title: "Tantangan Menunggumu!",
+              description: `Kamu memiliki ${duelInviteCount} tantangan duel yang belum dijawab.\nTantangan berakhir dalam waktu singkat!`,
+              cta: {
+                label: "Lihat Tantangan",
+                href: "/duel",
+              },
+              secondary: {
+                label: "Abaikan",
+              },
+            });
+          }
+
+          // Card 4: Streak Warning
+          if (streakDaysLeft === 1 || streakDaysLeft === 0) {
+            cardsList.push({
+              id: "streak_warning",
+              icon: "🔥",
+              title: "Streak-mu Hampir Putus!",
+              description: `Kamu sudah mengumpulkan streak selama beberapa hari.\nKerjakan 1 soal hari ini untuk menjaga streak-mu!`,
+              cta: {
+                label: "Latihan Sekarang",
+                href: "/practice",
+              },
+              secondary: {
+                label: "Tutup",
+              },
+            });
+          }
+        }
+      } catch (error) {
+        console.error("[WELCOME] Failed to load welcome cards:", error);
       }
 
-      // Card 2: New Feature (check feature flags)
-      const { data: userFeatureSeen } = await supabase
-        .from("user_feature_seen")
-        .select("flag_id")
-        .eq("user_id", session.user.id);
-
-      const seenFlags = (userFeatureSeen || []).map((row) => row.flag_id);
-
-      const { data: features } = await supabase
-        .from("feature_flags")
-        .select("*")
-        .eq("active", true);
-
-      const newFeature = (features || []).find((f) => !seenFlags.includes(f.id));
-      if (newFeature && newFeature.cta_url) {
-        cardsList.push({
-          id: newFeature.id,
-          icon: "✨",
-          title: "Update Baru!",
-          description: newFeature.description || newFeature.title,
-          cta: {
-            label: newFeature.cta_label || "Coba Sekarang",
-            href: newFeature.cta_url,
-          },
-          secondary: {
-            label: "Tutup",
-          },
-        });
-        setHasNewFeature(true);
-      }
-
-      // Card 3: Duel Reminder
-      if (duelInviteCount > 0) {
-        cardsList.push({
-          id: "duel_reminder",
-          icon: "⚔️",
-          title: "Tantangan Menunggumu!",
-          description: `Kamu memiliki ${duelInviteCount} tantangan duel yang belum dijawab.\nTantangan berakhir dalam waktu singkat!`,
-          cta: {
-            label: "Lihat Tantangan",
-            href: "/duel",
-          },
-          secondary: {
-            label: "Abaikan",
-          },
-        });
-      }
-
-      // Card 4: Streak Warning
-      if (streakDaysLeft === 1 || streakDaysLeft === 0) {
-        cardsList.push({
-          id: "streak_warning",
-          icon: "🔥",
-          title: "Streak-mu Hampir Putus!",
-          description: `Kamu sudah mengumpulkan streak selama beberapa hari.\nKerjakan 1 soal hari ini untuk menjaga streak-mu!`,
-          cta: {
-            label: "Latihan Sekarang",
-            href: "/practice",
-          },
-          secondary: {
-            label: "Tutup",
-          },
-        });
-      }
-
-      // Only show if at least one condition is met
-      if (cardsList.length > 0) {
+      Promise.resolve().then(() => {
+        if (cancelled) return;
         setCards(cardsList);
-      }
-      setLoading(false);
+        setHasNewFeature(foundNewFeature);
+        setLoading(false);
+      });
     };
 
-    buildCards();
+    void buildCards();
+    return () => {
+      cancelled = true;
+    };
   }, [isDailyChallengePending, duelInviteCount, streakDaysLeft]);
-
   // Handle dismiss
   const handleDismiss = async () => {
     const supabase = createClient();
