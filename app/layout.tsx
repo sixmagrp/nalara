@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   },
   formatDetection: { telephone: false },
   icons: {
-    icon: "/icons/icon-512x512.png",
+    icon: "/favicon.ico",
     apple: "/icons/apple-touch-icon.png",
     shortcut: "/icons/icon-96x96.png",
   },
