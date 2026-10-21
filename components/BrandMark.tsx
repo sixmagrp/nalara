@@ -9,11 +9,11 @@ interface BrandMarkProps {
 export default function BrandMark({ size = 40, className = "" }: BrandMarkProps) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-white ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl ${className}`}
       style={{ width: size, height: size }}
     >
       <Image
-        src="/icons/icon-512x512.png"
+        src="/icons/logo-transparent.png"
         alt=""
         aria-hidden="true"
         width={size}

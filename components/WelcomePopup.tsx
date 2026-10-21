@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import WelcomeCard from "@/components/welcome/WelcomeCard";
@@ -38,6 +39,11 @@ export default function WelcomePopup({
   const [cards, setCards] = useState<WelcomeCardConfig[]>([]);
   const [hasNewFeature, setHasNewFeature] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setPortalTarget(document.body);
+  }, []);
 
   // Build cards based on conditions
   useEffect(() => {
@@ -168,22 +174,22 @@ export default function WelcomePopup({
     onDismiss?.();
   };
 
-  if (loading || cards.length === 0) {
+  if (loading || cards.length === 0 || !portalTarget) {
     return null;
   }
 
   const currentCard = cards[currentIndex];
 
-  return (
+  return createPortal((
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
+        className="fixed inset-0 z-[500] h-[100dvh] w-screen bg-black/40 backdrop-blur-sm"
         onClick={handleDismiss}
       />
 
       {/* Modal */}
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-[501] flex h-[100dvh] w-screen items-center justify-center p-4">
         <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden relative">
           {/* Close button */}
           <button
@@ -266,5 +272,5 @@ export default function WelcomePopup({
         </div>
       </div>
     </>
-  );
+  ), portalTarget);
 }
